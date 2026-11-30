@@ -22,6 +22,17 @@ export const HOME_COPY = {
   regionsDescription: "어느 권역에 가도 산·바다·체험이 다 있어요. 하루에 한 권역씩 돌아보세요.",
   regionsTimeNote: "공항에서 대표 관광지까지 걸리는 대략적인 시간이에요.",
 
+  westTitle: "서부 한 바퀴",
+  westDescription: "서쪽은 노을과 바위산, 녹차밭으로 시작해요. 하루에 다 돌 수 있는 거리예요.",
+  westScenery: "경치",
+  westNoPhoto: "사진 준비 중",
+
+  oreumTitle: "오름",
+  oreumDescription:
+    "오름은 한라산 둘레에 흩어진 작은 화산이에요. 대부분 30분이면 정상에 올라 섬과 바다를 함께 볼 수 있어요.",
+  oreumCountLabel: "제주의 오름",
+  oreumTimeNote: "오르는 시간은 보통 걸음 기준의 대략적인 값이에요.",
+
   whyTitle: "왜 지금 제주인가요?",
   whyProverb: "달걀을 한 바구니에 담지 마세요.",
   whyProverbNote:
@@ -37,4 +48,9 @@ export const HOME_COPY = {
     "며칠, 누구와, 이동 수단만 고르면 하루에 한 권역씩 날씨에 맞춰 일정을 짜 드려요. 실제로 있는 장소만 넣어요.",
   plannerButton: "일정 짜기",
   plannerSoon: "준비 중",
+
+  // 마무리: 발표의 결론과 같은 문장입니다.
+  closingTitle: "마무리",
+  closingText:
+    "처음 찾은 제주에서 불편 없이 만족스러운 여행을 하면, 장기적으로 제주에 대한 좋은 이미지와 더불어 '한국도 좋은 나라구나'라는 생각까지 줄 수 있는 긍정적인 효과가 있을 것으로 예상됩니다.",
 };
