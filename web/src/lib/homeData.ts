@@ -124,7 +124,18 @@ export const WEST_SPOTS: WestSpot[] = [
     scenery:
       "끝없이 펼쳐진 녹차밭 사이를 걸을 수 있어요. 옆의 티뮤지엄에서 차 문화 전시를 보고, 녹차 아이스크림·롤케이크 같은 녹차 디저트를 맛볼 수 있어요.",
   },
+  {
+    id: "carbonated-spring",
+    title: "산방산 탄산온천",
+    place: "서귀포시 안덕면 사계리",
+    // 공개 라이선스 사진을 아직 구하지 못해 대체 그림으로 보여 줍니다.
+    scenery:
+      "국내에서 보기 드문 탄산 온천이에요. 물속에서 작은 기포가 몸에 붙는 느낌이 특징이라, 녹차밭과 바닷가를 걸은 뒤 하루를 마무리하기 좋아요.",
+  },
 ];
+
+// 산방산 권역으로 한꺼번에 묶어 보여 줄 곳 (서로 차로 15분 안쪽)
+export const SANBANG_BUNDLE_IDS = ["sanbangsan", "osulloc", "carbonated-spring"];
 
 // 제주 방문객 구성 (2025년, 제주도관광협회 집계, 단위: 만 명)
 export const VISITORS_2025 = { domestic: 1162, foreign: 224 };
@@ -212,6 +223,39 @@ export const OREUMS: Oreum[] = [
     region: "제주시",
     highlight: "공항·시내와 가까운 바닷가 오름. 노을과 제주항 전망",
     climb: "약 15분",
+  },
+];
+
+// 육해공 먹거리: 취향에 맞게 땅·바다·하늘(날개 달린 것)의 음식을 다 맛볼 수 있다는 점을 보여 줍니다.
+export type FoodGroup = {
+  id: "land" | "sea" | "air";
+  title: string;
+  subtitle: string;
+  items: string[];
+  note: string;
+};
+
+export const FOOD_GROUPS: FoodGroup[] = [
+  {
+    id: "land",
+    title: "육",
+    subtitle: "땅에서",
+    items: ["흑돼지", "소고기", "양고기", "말고기"],
+    note: "흑돼지와 소고기가 무척 맛있고, 기호에 따라 양고기와 말고기도 맛볼 수 있어요.",
+  },
+  {
+    id: "sea",
+    title: "해",
+    subtitle: "바다에서",
+    items: ["옥돔", "갈치", "방어", "문어", "해물라면", "전복", "딱새우", "한치"],
+    note: "사면이 바다인 섬이라 철마다 다른 해산물을 다양하게 즐길 수 있어요.",
+  },
+  {
+    id: "air",
+    title: "공",
+    subtitle: "날개 달린 것",
+    items: ["치킨", "삼계탕"],
+    note: "익숙한 치킨 프랜차이즈(bhc, 교촌 등)와 배달 서비스가 잘 갖춰져 있어, 낯선 음식이 부담스러운 날에도 걱정 없어요.",
   },
 ];
 

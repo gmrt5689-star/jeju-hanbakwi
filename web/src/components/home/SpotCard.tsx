@@ -89,7 +89,7 @@ export function SpotCard({ spot }: { spot: WestSpot }) {
 export function SpotCards({ spots, ids }: { spots: WestSpot[]; ids: string[] }) {
   const picked = ids.map((id) => spots.find((s) => s.id === id)).filter((s): s is WestSpot => Boolean(s));
   return (
-    <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <ul className={`grid grid-cols-1 gap-4 md:grid-cols-2 ${picked.length >= 3 ? "lg:grid-cols-3" : ""}`}>
       {picked.map((spot) => (
         <li key={spot.id}>
           <SpotCard spot={spot} />

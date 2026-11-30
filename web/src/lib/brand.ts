@@ -22,8 +22,8 @@ export const HOME_COPY = {
   regionsDescription: "어느 권역에 가도 산·바다·체험이 다 있어요. 하루에 한 권역씩 돌아보세요.",
   regionsTimeNote: "공항에서 대표 관광지까지 걸리는 대략적인 시간이에요.",
 
-  westTitle: "서부 한 바퀴",
-  westDescription: "서쪽은 노을과 바위산, 녹차밭으로 시작해요. 하루에 다 돌 수 있는 거리예요.",
+  westTitle: "수월봉과 갈치조림",
+  westDescription: "제주 서쪽 끝에서 노을을 보고, 저녁은 제주 은갈치로 마무리해요.",
   westScenery: "경치",
   westNoPhoto: "사진 준비 중",
 
@@ -48,6 +48,13 @@ export const HOME_COPY = {
 
   legendTitle: "설문대할망이 만든 섬",
   legendDescription: "제주의 산과 오름에는 저마다 이야기가 있어요. 이야기를 알고 보면 같은 풍경도 다르게 보여요.",
+  bundleTitle: "산방산 권역 한 번에",
+  bundleDescription:
+    "산방산과 형제섬, 오설록 녹차밭, 탄산온천은 서로 차로 15분 안쪽이라 반나절에 묶어 돌 수 있어요. 경치 → 녹차 → 온천 순서로 하루를 천천히 마무리해 보세요.",
+
+  foodTitle: "육해공 제주 먹거리",
+  foodDescription:
+    "제주는 취향에 맞는 땅·바다·하늘의 음식을 다 맛볼 수 있는 곳이에요. 여행에서 무엇을 먹을지 고르는 즐거움이 큰 장점이에요.",
 
   languageTitle: "언어 걱정 없이",
   languageDescription: "기계 번역이 틀리기 쉬운 제주 음식과 자주 쓰는 문장을 정해진 번역으로 보여 드려요.",

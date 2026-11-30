@@ -1,5 +1,5 @@
-// 서부 한 바퀴의 시작: 수월봉(+갈치조림).
-// 산방산과 형제섬·오설록은 "왜 제주" 지표와 설문대할망 이야기 뒤(LegendSection)에 이어집니다.
+// 수월봉과 갈치조림.
+// 산방산 권역(산방산과 형제섬·오설록·탄산온천)은 "왜 서구권" 지표와 설문대할망 이야기 뒤(LegendSection)에 묶어 둡니다.
 import { HOME_COPY } from "@/lib/brand";
 import { WEST_SPOTS } from "@/lib/homeData";
 import { SpotCards } from "./SpotCard";

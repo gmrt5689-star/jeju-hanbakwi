@@ -1,0 +1,47 @@
+// 육해공 제주 먹거리: 땅(육)·바다(해)·날개 달린 것(공) 세 묶음.
+// 다양하게 먹는 즐거움이 제주의 큰 장점이라는 점을 보여 주고, 아래 "언어 걱정 없이"의 메뉴 카드로 이어집니다.
+import { Beef, Drumstick, Fish } from "lucide-react";
+import { HOME_COPY } from "@/lib/brand";
+import { FOOD_GROUPS, type FoodGroup } from "@/lib/homeData";
+
+const ICONS: Record<FoodGroup["id"], typeof Beef> = { land: Beef, sea: Fish, air: Drumstick };
+
+export function FoodSection() {
+  return (
+    <section id="food" aria-labelledby="food-title" className="scroll-mt-4 space-y-3">
+      <div className="space-y-1">
+        <h2 id="food-title" className="text-lg font-bold">
+          {HOME_COPY.foodTitle}
+        </h2>
+        <p className="text-sm text-muted">{HOME_COPY.foodDescription}</p>
+      </div>
+
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        {FOOD_GROUPS.map((group) => {
+          const Icon = ICONS[group.id];
+          return (
+            <li key={group.id} className="space-y-3 rounded-card border border-line bg-surface p-4">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                <p>
+                  <span className="text-xl font-extrabold">{group.title}</span>{" "}
+                  <span className="text-sm text-muted">{group.subtitle}</span>
+                </p>
+              </div>
+              <ul className="flex flex-wrap gap-1.5" aria-label={`${group.title} 음식`}>
+                {group.items.map((item) => (
+                  <li key={item} className="rounded-pill border border-line bg-sand px-3 py-1 text-sm">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-sm text-muted">{group.note}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
