@@ -10,6 +10,10 @@ export function Closing() {
         <h2 id="closing-title" className="font-bold">
           {HOME_COPY.closingTitle}
         </h2>
+        {/* 여행의 의미를 먼저 강조하고, 그다음 제주·한국에 남는 효과로 마무리합니다. */}
+        <p className="mx-auto max-w-2xl text-base font-semibold leading-relaxed text-primary">
+          {HOME_COPY.closingEmphasis}
+        </p>
         <p className="mx-auto max-w-2xl text-sm leading-relaxed">{HOME_COPY.closingText}</p>
       </div>
     </section>

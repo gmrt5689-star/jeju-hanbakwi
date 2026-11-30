@@ -87,10 +87,6 @@ export const WEST_SPOTS: WestSpot[] = [
     },
     scenery:
       "제주 서쪽 끝의 낮은 봉우리예요. 바닷가 절벽에 화산재가 켜켜이 쌓인 줄무늬 지층이 드러나 있고, 정상에서는 차귀도 너머로 지는 노을을 볼 수 있어요.",
-    story: {
-      title: "수월이와 녹고 이야기",
-      text: "아픈 어머니의 약초를 캐러 온 남매 중 누이 수월이가 절벽에서 떨어지자, 동생 녹고가 슬피 울었고 그 눈물이 절벽의 샘물이 되었다는 전설이 내려와요.",
-    },
     extra: {
       title: "갈치조림",
       nameEn: "Galchi-jorim (Braised hairtail with radish)",
@@ -129,6 +125,36 @@ export const WEST_SPOTS: WestSpot[] = [
       "끝없이 펼쳐진 녹차밭 사이를 걸을 수 있어요. 옆의 티뮤지엄에서 차 문화 전시를 보고, 녹차 아이스크림·롤케이크 같은 녹차 디저트를 맛볼 수 있어요.",
   },
 ];
+
+// 제주 방문객 구성 (2025년, 제주도관광협회 집계, 단위: 만 명)
+export const VISITORS_2025 = { domestic: 1162, foreign: 224 };
+
+// 외국인 관광객의 국적 비율 (2025년, %). group 으로 중국어권·서구권·그 밖을 나눠 색을 다르게 칠합니다.
+export type CountryGroup = "chinese" | "western" | "other";
+export const FOREIGN_SHARE_2025: { label: string; percent: number; group: CountryGroup }[] = [
+  { label: "중국", percent: 70.2, group: "chinese" },
+  { label: "대만", percent: 10.4, group: "chinese" },
+  { label: "홍콩", percent: 2.2, group: "chinese" },
+  { label: "일본", percent: 3.7, group: "other" },
+  { label: "미국", percent: 2.5, group: "western" },
+  { label: "싱가포르", percent: 2.1, group: "other" },
+  { label: "기타", percent: 8.9, group: "other" },
+];
+
+// 한쪽에 쏠렸을 때 위험하다고 보는 기준선(%)
+export const DEPENDENCY_LIMIT = 80;
+
+// 사드 갈등 전후 제주 외국인 관광객 (단위: 만 명)
+export const THAAD_DROP = { beforeYear: 2016, before: 360, afterYear: 2017, after: 123 };
+
+// 제주 신화: 설문대할망. 산방산 이야기로 들어가기 전에 보여 줍니다.
+export const SEOLMUNDAE_STORY = {
+  title: "설문대할망 이야기",
+  paragraphs: [
+    "아주 먼 옛날, 몸집이 어마어마하게 큰 설문대할망이 치마폭에 흙을 담아 날라 바다 한가운데에 제주섬을 만들고, 가운데에 흙을 높이 쌓아 한라산을 만들었다고 해요.",
+    "치마의 터진 구멍으로 흙이 조금씩 흘러내렸는데, 그 흙덩이들이 섬 곳곳의 오름이 되었대요. 그래서 제주의 산과 오름에는 저마다 이야기가 깃들어 있어요.",
+  ],
+};
 
 // 제주의 오름(작은 화산) 수. 제주도가 흔히 밝히는 숫자입니다. 조사 기준에 따라 조금씩 다릅니다.
 export const OREUM_COUNT = 368;
@@ -186,25 +212,6 @@ export const OREUMS: Oreum[] = [
     region: "제주시",
     highlight: "공항·시내와 가까운 바닷가 오름. 노을과 제주항 전망",
     climb: "약 15분",
-  },
-];
-
-// "왜 제주인가요?" 숫자. 출처를 함께 적어 두어 나중에 고칠 때 찾기 쉽게 합니다.
-export const WHY_STATS = [
-  {
-    label: "제주까지 가는 서양 방한객",
-    value: "3~5%",
-    note: "추정 — 미국인 방한객 대비 제주 방문 미국인으로 어림",
-  },
-  {
-    label: "제주 외국인 관광객 중 중국인",
-    value: "70.2%",
-    note: "2025년 제주도관광협회 집계",
-  },
-  {
-    label: "공항에서 주요 관광지까지",
-    value: "약 1시간",
-    note: "렌터카 기준",
   },
 ];
 

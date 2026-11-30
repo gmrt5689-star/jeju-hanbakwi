@@ -1,0 +1,40 @@
+// 원그래프와 지표에 쓰는 계산을 모은 순수 함수입니다. 화면 없이 테스트합니다.
+// 그래프 라이브러리를 더하지 않고 CSS conic-gradient 로 원그래프를 그립니다.
+
+export type Slice = { label: string; value: number; color: string };
+
+/** 값들을 전체 대비 백분율(소수 첫째 자리)로 바꿉니다. 합이 0 이하면 모두 0. */
+export function toPercents(values: number[]): number[] {
+  const total = values.reduce((sum, v) => sum + Math.max(0, v), 0);
+  if (total <= 0) return values.map(() => 0);
+  return values.map((v) => Math.round((Math.max(0, v) / total) * 1000) / 10);
+}
+
+/** 조각들을 CSS conic-gradient 값으로 바꿉니다. 각 조각이 값의 비율만큼 원을 차지합니다. */
+export function conicGradient(slices: Slice[]): string {
+  const total = slices.reduce((sum, s) => sum + Math.max(0, s.value), 0);
+  if (total <= 0) return "conic-gradient(var(--color-line) 0% 100%)";
+  let start = 0;
+  const stops = slices.map((s) => {
+    const end = start + (Math.max(0, s.value) / total) * 100;
+    const stop = `${s.color} ${round2(start)}% ${round2(end)}%`;
+    start = end;
+    return stop;
+  });
+  return `conic-gradient(${stops.join(", ")})`;
+}
+
+/** 전보다 몇 % 늘거나 줄었는지(정수). 전 값이 0 이하면 0. */
+export function changePercent(before: number, after: number): number {
+  if (before <= 0) return 0;
+  return Math.round(((after - before) / before) * 100);
+}
+
+/** 조건에 맞는 항목의 비율을 더합니다(소수 첫째 자리). 예: 중국어권 합계 */
+export function sumPercent<T extends { percent: number }>(items: T[], pick: (item: T) => boolean): number {
+  return Math.round(items.filter(pick).reduce((sum, i) => sum + i.percent, 0) * 10) / 10;
+}
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
