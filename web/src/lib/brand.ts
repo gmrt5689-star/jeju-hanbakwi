@@ -9,9 +9,10 @@ export const BRAND = {
 
 // 첫 화면 문구. 한국에 온 서양 여행자에게 "다음 여행지는 제주"를 알리는 것이 이 화면의 목적입니다.
 // 공항 이름(인천)보다 나라 이름이 여행자 머릿속 출발점에 가까워서 "한국"으로 적었습니다.
+// 서양 여행자가 먼저 읽도록 영어를 큰 제목으로, 한국어를 부제로 둡니다.
 export const HOME_COPY = {
-  heroTitle: "한국, 다음은 제주",
-  heroTitleEn: "Korea, then Jeju",
+  heroTitle: "Korea, then Jeju",
+  heroTitleKo: "한국, 다음은 제주",
   heroDescription:
     "서울·부산에서 비행기로 1시간, 섬 안에서도 1시간이면 산과 바다를 모두 만날 수 있어요.",
   heroPrimary: "2박 3일 일정 보기",
