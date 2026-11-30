@@ -137,6 +137,35 @@ export const WEST_SPOTS: WestSpot[] = [
 // 산방산 권역으로 한꺼번에 묶어 보여 줄 곳 (서로 차로 15분 안쪽)
 export const SANBANG_BUNDLE_IDS = ["sanbangsan", "osulloc", "carbonated-spring"];
 
+// 제주 내국인 관광객 (단위: 만 명). 2024·2025년은 기사로 확인한 값,
+// 그 이전은 연도별 전체 관광객에서 외국인을 뺀 대략값입니다.
+export const DOMESTIC_TREND: { year: number; value: number }[] = [
+  { year: 2011, value: 769 },
+  { year: 2012, value: 801 },
+  { year: 2013, value: 852 },
+  { year: 2014, value: 896 },
+  { year: 2015, value: 1104 },
+  { year: 2016, value: 1225 },
+  { year: 2017, value: 1352 },
+  { year: 2018, value: 1309 },
+  { year: 2019, value: 1356 },
+  { year: 2020, value: 1002 },
+  { year: 2021, value: 1191 },
+  { year: 2022, value: 1380 },
+  { year: 2023, value: 1264 },
+  { year: 2024, value: 1186 },
+  { year: 2025, value: 1162 },
+];
+
+// 흐름을 네 구간으로 나눠 색을 다르게 칠합니다. (from~to 년도 포함)
+export type TrendPhase = { label: string; from: number; to: number; color: string };
+export const DOMESTIC_PHASES: TrendPhase[] = [
+  { label: "꾸준한 성장", from: 2011, to: 2019, color: "var(--color-secondary)" },
+  { label: "코로나로 감소", from: 2020, to: 2021, color: "var(--color-muted)" },
+  { label: "해외여행이 막혀 반짝 증가", from: 2022, to: 2022, color: "var(--chart-domestic)" },
+  { label: "점점 감소", from: 2023, to: 2025, color: "var(--color-primary)" },
+];
+
 // 제주 방문객 구성 (2025년, 제주도관광협회 집계, 단위: 만 명)
 export const VISITORS_2025 = { domestic: 1162, foreign: 224 };
 

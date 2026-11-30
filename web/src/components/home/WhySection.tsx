@@ -1,18 +1,28 @@
-// 왜 서구권 여행자인가요: 방문객 구성 원그래프 → 쏠림 지표(80% 기준선, 사드 전후) → "달걀을 한 바구니에".
-// 발표에서 "왜 서구권인가"를 숫자로 보여 주는 구역입니다.
+// 왜 서구권 여행자인가요: 내국인 추세 막대그래프 → 방문객 구성 원그래프 → 쏠림 지표(80% 기준선, 사드 전후)
+// → "달걀을 한 바구니에". 발표에서 "왜 서구권인가"를 숫자로 보여 주는 구역입니다.
 import { Egg, TrendingDown } from "lucide-react";
 import { HOME_COPY } from "@/lib/brand";
-import { DEPENDENCY_LIMIT, FOREIGN_SHARE_2025, THAAD_DROP, VISITORS_2025, type CountryGroup } from "@/lib/homeData";
+import {
+  DEPENDENCY_LIMIT,
+  DOMESTIC_PHASES,
+  DOMESTIC_TREND,
+  FOREIGN_SHARE_2025,
+  THAAD_DROP,
+  VISITORS_2025,
+  type CountryGroup,
+} from "@/lib/homeData";
 import { changePercent, sumPercent, type Slice } from "@/lib/chart";
 import { Donut } from "./Donut";
+import { TrendBars } from "./TrendBars";
 
-// 중국어권은 주황 계열, 서구권은 바다 틸, 그 밖은 회색 계열로 칠합니다. 값은 globals.css 의 토큰에서 가져옵니다.
+// 두 원그래프가 헷갈리지 않게 색을 나눕니다.
+// ① 전체 방문객: 내국인 = 짙은 파랑, 외국인 = 주황 / ② 국적: 중국어권 = 주황 계열, 서구권 = 보라, 그 밖 = 회색.
 const PRIMARY_SHADES = ["var(--color-primary)", "color-mix(in srgb, var(--color-primary) 65%, white)", "color-mix(in srgb, var(--color-primary) 40%, white)"];
 const OTHER_SHADES = ["color-mix(in srgb, var(--color-muted) 70%, white)", "color-mix(in srgb, var(--color-muted) 50%, white)", "var(--color-line)"];
 
 function colorFor(group: CountryGroup, indexInGroup: number): string {
   if (group === "chinese") return PRIMARY_SHADES[indexInGroup % PRIMARY_SHADES.length];
-  if (group === "western") return "var(--color-secondary)";
+  if (group === "western") return "var(--chart-western)";
   return OTHER_SHADES[indexInGroup % OTHER_SHADES.length];
 }
 
@@ -24,7 +34,7 @@ function foreignSlices(): Slice[] {
 export function WhySection() {
   const total = VISITORS_2025.domestic + VISITORS_2025.foreign;
   const visitorSlices: Slice[] = [
-    { label: "내국인", value: VISITORS_2025.domestic, color: "var(--color-secondary)" },
+    { label: "내국인", value: VISITORS_2025.domestic, color: "var(--chart-domestic)" },
     { label: "외국인", value: VISITORS_2025.foreign, color: "var(--color-primary)" },
   ];
   const chinese = sumPercent(FOREIGN_SHARE_2025, (c) => c.group === "chinese");
@@ -36,11 +46,31 @@ export function WhySection() {
         <h2 id="why-title" className="text-lg font-bold">
           {HOME_COPY.whyTitle}
         </h2>
-        <p className="text-sm text-muted">{HOME_COPY.whyDescription}</p>
       </div>
 
+      {/* 운을 띄우는 한마디. 듣는 사람이 아는 말로 시작해야 뒤의 숫자가 와닿습니다. */}
+      <blockquote className="space-y-1 border-l-4 border-primary bg-surface px-4 py-3">
+        <p className="text-lg font-bold">{HOME_COPY.whyHook}</p>
+        <p className="text-sm text-muted">{HOME_COPY.whyHookNote}</p>
+      </blockquote>
+
+      <div className="space-y-3 rounded-card border border-line bg-surface p-4">
+        <h3 className="text-sm font-semibold">{HOME_COPY.trendTitle}</h3>
+        <TrendBars
+          data={DOMESTIC_TREND}
+          phases={DOMESTIC_PHASES}
+          label={HOME_COPY.trendTitle}        />
+        <p className="text-sm text-muted">{HOME_COPY.trendNote}</p>
+      </div>
+
+      <p className="text-sm text-muted">{HOME_COPY.whyDescription}</p>
+
+      {/* 두 원그래프는 위쪽 색 띠와 바탕을 달리해 서로 다른 그래프라는 걸 분명히 합니다. */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <div className="space-y-3 rounded-card border border-line bg-surface p-4">
+        <div
+          className="space-y-3 rounded-card border border-line border-t-4 bg-surface p-4"
+          style={{ borderTopColor: "var(--chart-domestic)" }}
+        >
           <h3 className="text-sm font-semibold">{HOME_COPY.whyVisitorsLabel}</h3>
           <Donut
             slices={visitorSlices}
@@ -49,7 +79,7 @@ export function WhySection() {
             label={HOME_COPY.whyVisitorsLabel}
           />
         </div>
-        <div className="space-y-3 rounded-card border border-line bg-surface p-4">
+        <div className="space-y-3 rounded-card border border-line border-t-4 border-t-primary bg-primary/5 p-4">
           <h3 className="text-sm font-semibold">{HOME_COPY.whyForeignLabel}</h3>
           <Donut
             slices={foreignSlices()}

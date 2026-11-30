@@ -20,6 +20,8 @@
 | line | `#E7E2DA` | 테두리 |
 | sand | `#FAF7F2` | 페이지 바탕 |
 | surface | `#FFFFFF` | 카드 바탕 |
+| chart-domestic | `#2F5D8C` (짙은 파랑) | 그래프: 내국인, 2022년 반짝 증가 (웹 `--chart-domestic`) |
+| chart-western | `#6D4BC3` (보라) | 그래프: 서구권 (웹 `--chart-western`) |
 | 카드 모서리 | 16px | |
 | 버튼·칩·검색바 모서리 | 999px (알약) | |
 | 글꼴 | Pretendard (없으면 시스템 기본) | |

@@ -21,6 +21,16 @@
     "Noto Sans KR", "Malgun Gothic", sans-serif;
 }
 
+/*
+  그래프 전용 색: 주황(외국인·중국어권)·청록(성장)과 겹치지 않게 따로 둡니다.
+  그래프는 style 속성에서 var() 로만 쓰는데, Tailwind 는 클래스에 쓰이지 않은 @theme 값을
+  CSS 에서 빼 버립니다. 그래서 @theme 이 아니라 :root 에 두고, 이름도 --color- 로 시작하지 않게 합니다.
+*/
+:root {
+  --chart-domestic: #2f5d8c; /* 내국인 (짙은 파랑) */
+  --chart-western: #6d4bc3; /* 서구권 (보라) */
+}
+
 body {
   background: var(--color-sand);
   color: var(--color-ink);

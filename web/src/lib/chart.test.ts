@@ -1,5 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { changePercent, conicGradient, sumPercent, toPercents } from "./chart";
+import { barHeights, changePercent, conicGradient, phaseOf, sumPercent, toPercents } from "./chart";
+
+describe("barHeights", () => {
+  it("가장 큰 값을 100 으로 맞춘다", () => {
+    expect(barHeights([1380, 690])).toEqual([100, 50]);
+  });
+
+  it("빈 목록이나 모두 0 이면 0", () => {
+    expect(barHeights([])).toEqual([]);
+    expect(barHeights([0, 0])).toEqual([0, 0]);
+  });
+});
+
+describe("phaseOf", () => {
+  const phases = [
+    { label: "성장", from: 2011, to: 2019 },
+    { label: "코로나", from: 2020, to: 2021 },
+  ];
+
+  it("구간의 처음과 끝 년도도 포함한다", () => {
+    expect(phaseOf(2011, phases)?.label).toBe("성장");
+    expect(phaseOf(2019, phases)?.label).toBe("성장");
+    expect(phaseOf(2020, phases)?.label).toBe("코로나");
+  });
+
+  it("어느 구간에도 없으면 undefined", () => {
+    expect(phaseOf(2030, phases)).toBeUndefined();
+  });
+});
 
 describe("toPercents", () => {
   it("전체 대비 비율을 소수 첫째 자리로 돌려준다", () => {

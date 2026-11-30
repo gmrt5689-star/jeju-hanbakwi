@@ -35,6 +35,18 @@ export function sumPercent<T extends { percent: number }>(items: T[], pick: (ite
   return Math.round(items.filter(pick).reduce((sum, i) => sum + i.percent, 0) * 10) / 10;
 }
 
+/** 막대 높이(가장 큰 값 = 100). 값이 없거나 모두 0 이하면 0. */
+export function barHeights(values: number[]): number[] {
+  const max = Math.max(0, ...values);
+  if (max <= 0) return values.map(() => 0);
+  return values.map((v) => Math.round((Math.max(0, v) / max) * 1000) / 10);
+}
+
+/** 해당 년도가 들어가는 구간을 찾습니다. 없으면 undefined. */
+export function phaseOf<T extends { from: number; to: number }>(year: number, phases: T[]): T | undefined {
+  return phases.find((p) => year >= p.from && year <= p.to);
+}
+
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
