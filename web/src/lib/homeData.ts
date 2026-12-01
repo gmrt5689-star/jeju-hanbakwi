@@ -314,8 +314,3 @@ export const FOOD_GROUPS: FoodGroup[] = [
   },
 ];
 
-// 식당에서 화면을 보여 주며 쓰는 문장.
-export const PHRASES = [
-  { ko: "견과류 알레르기가 있어요", en: "I'm allergic to nuts" },
-  { ko: "고기는 빼 주세요", en: "No meat, please" },
-];
