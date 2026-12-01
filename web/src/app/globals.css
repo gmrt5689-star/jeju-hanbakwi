@@ -50,3 +50,38 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/*
+  모션 효과 초안 — 동영상처럼 화면에 들어올 때·스크롤에 맞춰 움직입니다. 자바스크립트 없이 CSS 만 씁니다.
+  - "움직임 줄이기"를 켠 사람에게는 효과를 끕니다(어지럼증 배려).
+  - 스크롤 연동(animation-timeline)을 모르는 브라우저에서는 효과 없이 그대로 보입니다.
+*/
+@keyframes title-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); letter-spacing: 0.2em; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(40px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ken-burns {
+  from { transform: scale(1.15); }
+  to { transform: scale(1); }
+}
+/* 크게 보기가 갑자기 툭 뜨지 않도록, 어두운 배경과 창이 0.5초 동안 서서히 나타납니다 */
+@keyframes photo-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.photo-dialog[open],
+.photo-dialog[open]::backdrop {
+  animation: photo-fade-in 0.5s ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main h1 { animation: title-in 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @supports (animation-timeline: view()) {
+    main section > h2, main section > div > h2 { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    main section li, main section article { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    main figure button img { animation: ken-burns linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+}

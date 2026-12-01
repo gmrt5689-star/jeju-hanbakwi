@@ -1,11 +1,22 @@
 // 관광지 카드 한 장: 사진(+출처) → 이름·위치 → 경치 → 유래 → 곁들이는 것.
 // 공개 라이선스 사진은 저작자·라이선스를 꼭 함께 보여 줘야 하므로 사진 바로 아래에 출처를 둡니다.
-import Image from "next/image";
 import { BookOpen, ImageOff, MapPin, UtensilsCrossed } from "lucide-react";
 import { HOME_COPY } from "@/lib/brand";
 import type { Photo, WestSpot } from "@/lib/homeData";
+import { ZoomablePhoto } from "./ZoomablePhoto";
 
-function SpotPhoto({ photo, title }: { photo?: Photo; title: string }) {
+function Credit({ photo }: { photo: Photo }) {
+  if (!photo.sourceUrl) return <>{photo.credit}</>;
+  return (
+    <a href={photo.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">
+      {photo.credit}
+    </a>
+  );
+}
+
+// 사진은 누르면 크게 볼 수 있습니다(ZoomablePhoto).
+// 사진이 두 장이면 같은 칸을 반반(5 : 5)으로 나눠 붙입니다. (sidePhoto 가 왼쪽)
+function SpotPhoto({ photo, sidePhoto, title }: { photo?: Photo; sidePhoto?: Photo; title: string }) {
   if (!photo) {
     // 사진이 없을 때의 대체 그림 (docs/design.md: 부드러운 바탕 + 가운데 작은 아이콘)
     return (
@@ -17,22 +28,27 @@ function SpotPhoto({ photo, title }: { photo?: Photo; title: string }) {
       </div>
     );
   }
+  const photos = sidePhoto ? [sidePhoto, photo] : [photo];
   return (
     <figure>
-      <div className="relative aspect-[16/9] bg-sand">
-        <Image
-          src={photo.src}
-          alt={photo.alt}
-          fill
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          className="object-cover"
-        />
+      <div className={`grid aspect-[16/9] gap-0.5 bg-sand ${sidePhoto ? "grid-cols-2" : "grid-cols-1"}`}>
+        {photos.map((p) => (
+          <div key={p.src} className="relative">
+            <ZoomablePhoto
+              photo={p}
+              sizes={sidePhoto ? "(min-width: 768px) 25vw, 50vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+            />
+          </div>
+        ))}
       </div>
       <figcaption className="px-4 pt-1 text-[11px] text-muted">
         사진:{" "}
-        <a href={photo.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">
-          {photo.credit}
-        </a>
+        {photos.map((p, i) => (
+          <span key={p.src}>
+            {i > 0 && " / "}
+            <Credit photo={p} />
+          </span>
+        ))}
       </figcaption>
     </figure>
   );
@@ -41,7 +57,7 @@ function SpotPhoto({ photo, title }: { photo?: Photo; title: string }) {
 export function SpotCard({ spot }: { spot: WestSpot }) {
   return (
     <article className="overflow-hidden rounded-card border border-line bg-surface">
-      <SpotPhoto photo={spot.photo} title={spot.title} />
+      <SpotPhoto photo={spot.photo} sidePhoto={spot.sidePhoto} title={spot.title} />
       <div className="space-y-3 p-4">
         <div>
           <h3 className="font-bold">{spot.title}</h3>

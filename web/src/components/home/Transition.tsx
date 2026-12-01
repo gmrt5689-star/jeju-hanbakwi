@@ -1,4 +1,4 @@
-// 발표의 문제(왜 고객을 넓혀야 하나) 부분과 해결(방향별 장소·음식·계획) 부분 사이에 두는 다리 문장.
+// 발표의 문제(왜 고객을 넓혀야 하나) 부분과 해결(권역별 장소·음식·계획) 부분 사이에 두는 다리 문장.
 import { ArrowDown } from "lucide-react";
 import { HOME_COPY } from "@/lib/brand";
 

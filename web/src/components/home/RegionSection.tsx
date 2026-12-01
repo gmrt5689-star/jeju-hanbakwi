@@ -1,21 +1,18 @@
 "use client";
 
-// 1시간 섬: 네 권역 카드와 이동 수단(렌터카·버스) 고르기.
-// 버스는 더 오래 걸린다는 걸 보여 주는 것이 목적이라, 고르면 시간이 바로 바뀝니다.
-// 권역 카드를 누르면 아래에 그 권역의 추천 장소 5곳이 서버(DB)에서 불러와져 나옵니다.
+// 1시간 섬: 제주공항에서 출발하면 어느 권역이든 약 1시간이라는 것을 가장 크게 보여 줍니다.
+// 그다음 이웃 권역끼리는 30~50분이면 옮겨 갈 수 있다는 것을 보여 주어, 하루에 두 권역도 무리가 없다는 걸 알립니다.
+// 이동 수단(렌터카·버스)을 고르면 시간이 바로 바뀌어, 버스는 조금 더 걸린다는 것도 함께 보입니다.
+// 마지막에 권역은 나눠 보는 기준일 뿐 순서대로 돌 필요는 없다는 안내를 덧붙입니다.
 import { useState } from "react";
-import { Clock, MapPin, Mountain, Waves } from "lucide-react";
+import { ArrowLeftRight, Clock, Heart, MapPin, Mountain, Plane, Waves } from "lucide-react";
 import { HOME_COPY } from "@/lib/brand";
-import { REGIONS, TRAVEL_MODES, type TravelMode } from "@/lib/homeData";
+import { NEIGHBOR_HOPS, REGIONS, TRAVEL_MODES, type TravelMode } from "@/lib/homeData";
 import { formatMinutes } from "@/lib/travelTime";
-import type { RegionId } from "@/lib/regionArea";
 import { chip } from "@/components/ui";
-import { RegionSpots } from "./RegionSpots";
 
 export function RegionSection() {
   const [mode, setMode] = useState<TravelMode>("car");
-  const [selected, setSelected] = useState<RegionId>("east");
-  const selectedRegion = REGIONS.find((r) => r.id === selected);
 
   return (
     <section id="regions" aria-labelledby="regions-title" className="scroll-mt-28 space-y-3">
@@ -41,48 +38,58 @@ export function RegionSection() {
         <span className="text-xs text-muted">{HOME_COPY.regionsTimeNote}</span>
       </div>
 
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <h3 className="flex items-center gap-2 pt-1 text-xl font-extrabold text-primary">
+        <Plane size={22} aria-hidden="true" />
+        {HOME_COPY.regionsAirportTitle}
+      </h3>
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="공항에서 네 권역까지">
         {REGIONS.map((region) => (
-          <li key={region.id}>
-            <button
-              type="button"
-              aria-pressed={selected === region.id}
-              onClick={() => setSelected(region.id as RegionId)}
-              className={`h-full w-full space-y-2 rounded-card border bg-surface p-4 text-left transition-colors ${
-                selected === region.id ? "border-primary ring-2 ring-primary/30" : "border-line hover:border-primary"
-              }`}
-            >
+          <li key={region.id} className="space-y-2 rounded-card border border-line bg-surface p-3">
             <div>
               <p className="font-bold">{region.name}</p>
               <p className="text-xs text-muted">{region.area}</p>
             </div>
-            <ul className="space-y-1 text-sm">
-              <li className="flex items-center gap-2">
-                <Mountain size={16} className="text-secondary" aria-label="산·오름" />
+            <p className="flex items-center gap-1 text-lg font-extrabold text-primary">
+              <Clock size={16} aria-hidden="true" />
+              {formatMinutes(region.minutes[mode])}
+            </p>
+            <ul className="space-y-1 text-xs">
+              <li className="flex items-center gap-1.5">
+                <Mountain size={14} className="shrink-0 text-secondary" aria-label="산·오름" />
                 {region.mountain}
               </li>
-              <li className="flex items-center gap-2">
-                <Waves size={16} className="text-secondary" aria-label="바다" />
+              <li className="flex items-center gap-1.5">
+                <Waves size={14} className="shrink-0 text-secondary" aria-label="바다" />
                 {region.sea}
               </li>
-              <li className="flex items-center gap-2">
-                <MapPin size={16} className="text-secondary" aria-label="체험" />
+              <li className="flex items-center gap-1.5">
+                <MapPin size={14} className="shrink-0 text-secondary" aria-label="체험" />
                 {region.activity}
               </li>
             </ul>
-            <p className="flex items-center gap-1 text-sm font-semibold text-primary">
-              <Clock size={14} aria-hidden="true" />
-              {formatMinutes(region.minutes[mode])}
-            </p>
-            </button>
           </li>
         ))}
       </ul>
 
-      <h3 className="pt-2 font-bold">
-        {selectedRegion?.name} 추천 장소 <span className="text-sm font-normal text-muted">(카드를 눌러 권역을 바꿔 보세요)</span>
+      <h3 className="flex items-center gap-2 pt-1 font-bold">
+        <ArrowLeftRight size={18} className="text-secondary" aria-hidden="true" />
+        {HOME_COPY.regionsNeighborTitle}
       </h3>
-      <RegionSpots region={selected} regionName={selectedRegion?.name ?? ""} />
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="이웃 권역 사이 이동 시간">
+        {NEIGHBOR_HOPS.map((hop) => (
+          <li key={`${hop.from}-${hop.to}`} className="rounded-card bg-surface p-3 ring-1 ring-line">
+            <p className="text-sm font-semibold">
+              {hop.from} ↔ {hop.to}
+            </p>
+            <p className="text-lg font-extrabold text-secondary">{formatMinutes(hop.minutes[mode])}</p>
+          </li>
+        ))}
+      </ul>
+
+      <p className="flex items-start gap-2 rounded-card border border-primary/30 bg-surface p-3 text-sm font-semibold">
+        <Heart size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+        {HOME_COPY.regionsTasteNote}
+      </p>
     </section>
   );
 }

@@ -6,7 +6,7 @@
 - 화면에서는 상세 화면의 사진 아래에 출처를 보여 줍니다(`image_credit`, `image_source_url`).
 - 사진마다 아래 표의 라이선스가 그대로 적용됩니다(저장소의 다른 코드와 별개). CC BY-SA 사진을 고쳐서 다시 배포하면 같은 라이선스를 붙여야 합니다.
 - 사진이 있는 곳 55 / 전체 68. 알맞은 공개 사진을 찾지 못한 곳은 대체 그림으로 나옵니다.
-- `my-jeju` 브랜치의 내 주제 데이터 20곳(`supabase/seed_topic.sql`)의 사진 `S001 · S002 · S003 · S004 · S005 · S007 · S009 · S015 · S019 · S020 · S021 · S024 · S031 · S032 · S034 · S039 · S041 · S049 · S052 · S060` 은 `api/static/photos/` 에 있고, 서버가 `/photos/S001.jpg` 주소로 내줍니다. 첫 화면 "서부 권역" 카드가 쓰는 `S009 · S024 · S052` 는 `web/public/photos/` 에도 있습니다. 저작자·라이선스는 아래 표와 같고, DB 의 `image_credit` 에도 넣어 화면의 사진 아래에 표시합니다. 이 중 저작권이 없는 사진(CC0·퍼블릭 도메인)은 S007·S021·S031·S039·S041 이고, 나머지는 저작자 표시가 필요한 CC BY·CC BY-SA 입니다.
+- `my-jeju` 브랜치의 내 주제 데이터 20곳(`supabase/seed_topic.sql`)의 사진 `S001 · S002 · S003 · S004 · S005 · S007 · S009 · S015 · S019 · S020 · S021 · S024 · S031 · S032 · S034 · S039 · S041 · S049 · S052 · S060` 은 `api/static/photos/` 에 있고, 서버가 `/photos/S001.jpg` 주소로 내줍니다. 첫 화면 "서부 권역" 카드가 쓰는 `S009 · S052` 는 `web/public/photos/` 에도 있습니다. 저작자·라이선스는 아래 표와 같고, DB 의 `image_credit` 에도 넣어 화면의 사진 아래에 표시합니다. 이 중 저작권이 없는 사진(CC0·퍼블릭 도메인)은 S007·S021·S031·S039·S041 이고, 나머지는 저작자 표시가 필요한 CC BY·CC BY-SA 입니다.
 - 내 주제로 바꿀 때는 직접 찍은 사진이나 TourAPI 사진(한국관광공사, 공공누리 조건 확인)을 쓰세요.
 
 | 파일 | 관광지 | 저작자 | 라이선스 | 원본 |
@@ -20,6 +20,10 @@
 | `S007.jpg` | 정방폭포 | Abasaa | Public domain | [보기](https://commons.wikimedia.org/wiki/File:Jeongbang_Waterfall_01.JPG) |
 | `S008.jpg` | 섭지코지 | song songroov | CC BY 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Seopjikoji-ro,_Seongsan-eup,_Seogwipo-si,_Jeju-do,_South_Korea_-_panoramio_-_song_songroov_(7).jpg) |
 | `S009.jpg` | 오설록 티뮤지엄 | 골뱅이 | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:O%27Sulloc_Tea_Museum,_Jeju_(%EC%98%A4%EC%84%A4%EB%A1%9D_%EB%85%B9%EC%B0%A8%EB%B0%95%EB%AC%BC%EA%B4%80,_%EC%A0%9C%EC%A3%BC)_-_panoramio.jpg) |
+| `web/public/photos/osulloc-field-original.jpg` | 오설록 녹차밭(티뮤지엄 전망대에서) | 제주특별자치도 (제주데이터허브 「제주특별자치도_무장애여행정보_오설록」) | ⏳ 데이터 페이지에 이용 조건이 적혀 있지 않음 — 공공기관 공개 자료로 출처를 표시해 씀 | [보기](https://jejudatahub.net/data/view/data/TOURISM/635) · 원본 그대로(크기만 1600×1200 으로 줄임) |
+| `web/public/photos/suwolbong-view-mine.jpg` | 수월봉에서 내려다본 차귀도와 바다 | 직접 촬영 | 직접 찍은 사진(저작권 본인) | 크기만 1600px 너비로 줄임 |
+| `web/public/photos/sanbangsan-olle10.jpg` | 제주올레 10코스에서 본 사계 해안과 산방산 | Jeju Olle Foundation (사단법인 제주올레) | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Jejuolle_Route_10.jpg) · 크기만 1600×1067 로 줄임 |
+| `web/public/photos/hyeongjeseom-kto.jpg` | 사계 바닷가에서 본 형제섬 | 제주관광공사 비짓제주 (한국관광공사 관광정보, 위기브 "형제섬" 페이지에 실림) | ⏳ 공공누리 유형 미확인(관광공사 사진은 보통 제1유형 또는 제3유형) — 바꾸지 않고 출처를 밝혀 씀 | [보기](https://www.wegive.co.kr/contents/wetownDetail/128793) · 원본 그대로(940×627), 사진 속 © 표시 유지 |
 | `S010.jpg` | 아쿠아플라넷 제주 | Camodr25 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Hanwha_Aquaplanet_Jeju_Island_Entrance.JPG) |
 | `S011.jpg` | 제주민속촌 | G41rn8 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_Folk_Village_IMG_2127.jpg) |
 | `S012.jpg` | 국립제주박물관 | Republic of Korea from Seoul, Republic of Korea | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Island_20141129_10_(15926202611).jpg) |

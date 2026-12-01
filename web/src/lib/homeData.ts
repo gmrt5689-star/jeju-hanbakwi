@@ -11,7 +11,7 @@ export type Region = {
   mountain: string; // 산·오름
   sea: string; // 바다
   activity: string; // 체험·문화
-  // 공항에서 대표 관광지까지 걸리는 대략적인 시간(분). 길 상황에 따라 달라집니다.
+  // 제주공항에서 이 권역의 대표 관광지까지 걸리는 대략적인 시간(분). 길 상황에 따라 달라집니다.
   minutes: Record<TravelMode, number>;
 };
 
@@ -54,21 +54,36 @@ export const REGIONS: Region[] = [
   },
 ];
 
+// 이웃한 권역끼리 옮겨 가는 대략적인 시간(분). 섬을 둘러 가며 이웃한 순서(동부 → 남부 → 서부 → 제주시 → 동부)입니다.
+// 공항에서 1시간이면 어디든 가고, 이웃 권역끼리는 그보다 가깝다는 것을 보여 주려고 둡니다.
+export type NeighborHop = { from: string; to: string; minutes: Record<TravelMode, number> };
+
+export const NEIGHBOR_HOPS: NeighborHop[] = [
+  { from: "동부", to: "남부", minutes: { car: 50, bus: 80 } },
+  { from: "남부", to: "서부", minutes: { car: 30, bus: 50 } },
+  { from: "서부", to: "제주시", minutes: { car: 40, bus: 60 } },
+  { from: "제주시", to: "동부", minutes: { car: 40, bus: 60 } },
+];
+
 export const TRAVEL_MODES: { id: TravelMode; label: string }[] = [
   { id: "car", label: "렌터카" },
   { id: "bus", label: "버스" },
 ];
 
 // 서부 한 바퀴: 서쪽 여행을 시작하는 대표 장소 세 곳.
-// 사진은 main 브랜치의 공개 라이선스 사진(위키미디어 공용)을 그대로 쓰고, 저작자·라이선스를 화면에 함께 보여 줍니다.
-// 사진이 없는 것(갈치조림, 형제섬)은 photo 를 비워 두고 대체 그림으로 보여 줍니다.
-export type Photo = { src: string; alt: string; credit: string; sourceUrl: string };
+// 사진은 공개 라이선스 사진(위키미디어 공용 등)을 쓰고, 저작자·라이선스를 화면에 함께 보여 줍니다.
+// 사진이 없으면 photo 를 비워 두고 대체 그림으로 보여 줍니다.
+// sourceUrl 이 없으면 출처를 글자로만 보여 줍니다(직접 받은 사진 등).
+// focus: 칸에 맞게 잘려 보일 때 어느 쪽을 보여 줄지(CSS object-position, 예: "80% 50%"). 비우면 가운데.
+export type Photo = { src: string; alt: string; credit: string; sourceUrl?: string; focus?: string };
 
 export type WestSpot = {
   id: string;
   title: string;
   place: string; // 주소 대략
   photo?: Photo;
+  // 같은 칸을 반반으로 나눠 왼쪽에 붙일 사진. photo 는 오른쪽에 들어갑니다.
+  sidePhoto?: Photo;
   scenery: string; // 경치
   story?: { title: string; text: string }; // 유래·전설
   extra?: { title: string; nameEn?: string; text: string }; // 곁들이는 것 (음식 등)
@@ -79,7 +94,14 @@ export const WEST_SPOTS: WestSpot[] = [
     id: "suwolbong",
     title: "수월봉",
     place: "제주시 한경면 고산리",
+    // 정상에서 차귀도 쪽 바다를 본 풍경(오른쪽, 직접 찍은 사진)과 바닷가 지층 절벽(왼쪽)을 같은 칸에 반반으로 붙입니다.
     photo: {
+      src: "/photos/suwolbong-view-mine.jpg",
+      alt: "수월봉 언덕에서 내려다본 차귀도와 푸른 바다, 오른쪽의 고산 해안",
+      credit: "직접 촬영",
+      focus: "20% 50%", // 반 칸에서도 왼쪽의 차귀도와 가운데 섬이 함께 보이도록
+    },
+    sidePhoto: {
       src: "/photos/S052.jpg",
       alt: "바다 쪽으로 드러난 수월봉의 화산재 지층 절벽",
       credit: "Sohyeon Bak · CC BY-SA 3.0",
@@ -87,34 +109,47 @@ export const WEST_SPOTS: WestSpot[] = [
     },
     scenery:
       "제주 서쪽 끝의 낮은 봉우리예요. 바닷가 절벽에 화산재가 켜켜이 쌓인 줄무늬 지층이 드러나 있고, 정상에서는 차귀도 너머로 지는 노을을 볼 수 있어요.",
-    extra: {
-      title: "갈치조림",
-      nameEn: "Galchi-jorim (Braised hairtail with radish)",
-      text: "제주 은갈치를 무와 함께 매콤하게 졸인 요리예요. 서쪽 바닷가를 돈 뒤 저녁으로 많이 먹어요.",
-    },
   },
   {
     id: "sanbangsan",
     title: "산방산과 형제섬",
     place: "서귀포시 안덕면 사계리",
+    // 왼쪽은 올레 10코스에서 본 사계 해안과 산방산, 오른쪽은 사계 바닷가에서 본 형제섬. 형제섬 사진은 한국관광공사 관광정보에 실린 제주관광공사 사진으로,
+    // 사진에 찍힌 표시(© 제주관광공사 비짓제주)를 지우지 않고 원본 그대로 씁니다.
     photo: {
-      src: "/photos/S024.jpg",
-      alt: "들판 너머로 우뚝 솟은 종 모양의 산방산",
-      credit: "Korea.net / Korean Culture and Information Service · CC BY-SA 2.0",
-      sourceUrl: "https://commons.wikimedia.org/wiki/File:Sanbangsan_(5983281424).jpg",
+      src: "/photos/hyeongjeseom-kto.jpg",
+      alt: "사계 바닷가 검은 바위 너머 바다에 나란히 떠 있는 형제섬",
+      credit: "제주관광공사 비짓제주 (한국관광공사 관광정보)",
+      sourceUrl: "https://www.wegive.co.kr/contents/wetownDetail/128793",
+    },
+    sidePhoto: {
+      src: "/photos/sanbangsan-olle10.jpg",
+      alt: "제주올레 10코스에서 본 사계 해안과 바다 너머의 산방산",
+      credit: "Jeju Olle Foundation · CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Jejuolle_Route_10.jpg",
+      focus: "82% 50%", // 산방산이 사진 오른쪽에 있어 반 칸에서도 보이도록
     },
     scenery:
       "종 모양으로 솟은 바위산이에요. 중턱의 산방굴사에 오르면 용머리해안과 바다가 보여요. 사계 앞바다에는 두 섬이 형제처럼 나란히 떠 있는 형제섬이 있어, 해돋이 사진 명소로 꼽혀요.",
     story: {
       title: "산방산의 유래",
-      text: "사냥꾼이 쏜 화살이 하늘의 옥황상제를 맞히자, 화가 난 옥황상제가 한라산 봉우리를 뽑아 던졌는데 그것이 산방산이 되고 뽑힌 자리가 백록담이 되었다는 전설이 있어요. 형제섬은 두 섬이 형제처럼 마주 보고 있어 붙은 이름이에요.",
+      // 위 설문대할망 이야기와 이어지도록 설문대할망 쪽 전설을 씁니다. (옥황상제가 던졌다는 이야기 등 다른 전해 오는 이야기도 있어요)
+      text: "한라산을 만든 설문대할망이 산꼭대기가 너무 뾰족해 불편하다며 봉우리를 꺾어 던졌는데, 그 봉우리가 날아가 떨어진 것이 산방산이고 꺾인 자리가 움푹 파여 백록담이 되었다고 전해져요. 그래서 산방산을 백록담 자리에 거꾸로 엎어 보면 꼭 맞는다는 이야기도 있어요. 형제섬은 두 섬이 형제처럼 마주 보고 있어 붙은 이름이에요.",
     },
   },
   {
     id: "osulloc",
     title: "오설록 녹차밭",
     place: "서귀포시 안덕면 서광리",
+    // 티뮤지엄 전망대에서 내려다본 녹차밭. 제주데이터허브의 무장애여행정보(오설록) 사진을 자르거나 고치지 않고 원본 그대로 씁니다(크기만 줄임). 칸에서는 가운데가 보이고, 누르면 전체가 보입니다.
     photo: {
+      src: "/photos/osulloc-field-original.jpg",
+      alt: "티뮤지엄 전망대에서 내려다본 오설록 녹차밭과 잔디밭",
+      credit: "제주특별자치도 · 제주데이터허브 무장애여행정보(오설록)",
+      sourceUrl: "https://jejudatahub.net/data/view/data/TOURISM/635",
+    },
+    // 티뮤지엄 건물은 왼쪽 반 칸에 둡니다.
+    sidePhoto: {
       src: "/photos/S009.jpg",
       alt: "넓은 녹차밭 옆에 있는 오설록 티뮤지엄",
       credit: "골뱅이 · CC BY-SA 3.0",
@@ -124,18 +159,10 @@ export const WEST_SPOTS: WestSpot[] = [
     scenery:
       "끝없이 펼쳐진 녹차밭 사이를 걸을 수 있어요. 옆의 티뮤지엄에서 차 문화 전시를 보고, 녹차 아이스크림·롤케이크 같은 녹차 디저트를 맛볼 수 있어요.",
   },
-  {
-    id: "carbonated-spring",
-    title: "산방산 탄산온천",
-    place: "서귀포시 안덕면 사계리",
-    // 공개 라이선스 사진을 아직 구하지 못해 대체 그림으로 보여 줍니다.
-    scenery:
-      "국내에서 보기 드문 탄산 온천이에요. 물속에서 작은 기포가 몸에 붙는 느낌이 특징이라, 녹차밭과 바닷가를 걸은 뒤 하루를 마무리하기 좋아요.",
-  },
 ];
 
 // 수월봉·대정·산방산 권역으로 한꺼번에 묶어 보여 줄 곳 (서로 차로 30분 안쪽)
-export const WEST_BUNDLE_IDS = ["suwolbong", "sanbangsan", "osulloc", "carbonated-spring"];
+export const WEST_BUNDLE_IDS = ["suwolbong", "sanbangsan", "osulloc"];
 
 // 제주 내국인 관광객 (단위: 만 명). 2024·2025년은 기사로 확인한 값,
 // 그 이전은 연도별 전체 관광객에서 외국인을 뺀 대략값입니다.
@@ -194,65 +221,6 @@ export const SEOLMUNDAE_STORY = {
   ],
 };
 
-// 제주의 오름(작은 화산) 수. 제주도가 흔히 밝히는 숫자입니다. 조사 기준에 따라 조금씩 다릅니다.
-export const OREUM_COUNT = 368;
-
-export type Oreum = {
-  name: string;
-  region: string; // 권역 (위 REGIONS 의 이름과 맞춤)
-  highlight: string; // 볼거리
-  climb: string; // 오르는 데 걸리는 대략적인 시간
-  note?: string; // 미리 알아 둘 점
-};
-
-// 권역마다 한두 개씩 골랐습니다. 오르는 시간은 보통 걸음 기준의 대략적인 값입니다.
-export const OREUMS: Oreum[] = [
-  {
-    name: "성산일출봉",
-    region: "동부",
-    highlight: "바다에서 솟은 분화구와 해돋이. 유네스코 세계자연유산",
-    climb: "약 30분",
-    note: "입장료가 있어요",
-  },
-  {
-    name: "다랑쉬오름",
-    region: "동부",
-    highlight: "'오름의 여왕'이라 불리는 깊은 분화구, 정상에서 보는 동쪽 오름 풍경",
-    climb: "약 30분",
-  },
-  {
-    name: "거문오름",
-    region: "제주시",
-    highlight: "만장굴 등 용암동굴을 만든 화산. 숲길과 분화구 탐방",
-    climb: "약 2시간 30분 (탐방 코스)",
-    note: "미리 예약해야 들어갈 수 있어요",
-  },
-  {
-    name: "새별오름",
-    region: "서부",
-    highlight: "가을 억새가 언덕 전체를 덮는 풍경, 해 질 녘 노을",
-    climb: "약 30분",
-  },
-  {
-    name: "금오름",
-    region: "서부",
-    highlight: "분화구 안의 작은 못, 서쪽 바다와 비양도가 보이는 정상",
-    climb: "약 20분",
-  },
-  {
-    name: "군산오름",
-    region: "남부",
-    highlight: "산방산과 남쪽 바다, 한라산이 한눈에 보이는 전망",
-    climb: "약 10분 (정상 가까이까지 차로)",
-  },
-  {
-    name: "사라봉",
-    region: "제주시",
-    highlight: "공항·시내와 가까운 바닷가 오름. 노을과 제주항 전망",
-    climb: "약 15분",
-  },
-];
-
 // 육해공 먹거리: 취향에 맞게 땅·바다·하늘(날개 달린 것)의 음식을 다 맛볼 수 있다는 점을 보여 줍니다.
 export type FoodGroup = {
   id: "land" | "sea" | "air";
@@ -284,12 +252,6 @@ export const FOOD_GROUPS: FoodGroup[] = [
     items: ["치킨", "삼계탕"],
     note: "익숙한 치킨 프랜차이즈(bhc, 교촌 등)와 배달 서비스가 잘 갖춰져 있어, 낯선 음식이 부담스러운 날에도 걱정 없어요.",
   },
-];
-
-// 기계 번역이 틀리기 쉬운 제주 음식. 이름은 소리 나는 대로, 뜻은 짧은 설명으로 적습니다.
-export const MENU_CARDS = [
-  { ko: "몸국", romanized: "Momguk", en: "Pork broth soup with gulfweed" },
-  { ko: "고기국수", romanized: "Gogi-guksu", en: "Noodles in pork bone broth" },
 ];
 
 // 식당에서 화면을 보여 주며 쓰는 문장.
