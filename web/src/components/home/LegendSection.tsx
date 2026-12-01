@@ -1,7 +1,8 @@
 // 설문대할망 이야기로 시작해 수월봉·대정·산방산 권역(수월봉, 산방산과 형제섬, 오설록 녹차밭)으로 이어집니다.
 // 숫자(왜 고객을 넓혀야 하나) 다음에 이야기를 두어, 발표가 다시 제주의 풍경으로 돌아오게 합니다.
 import { HOME_COPY } from "@/lib/brand";
-import { WEST_BUNDLE_IDS, SEOLMUNDAE_STORY, WEST_SPOTS } from "@/lib/homeData";
+import { SEOLMUNDAE_STORY, SOUTH_BUNDLE_IDS, SOUTH_SPOTS, WEST_BUNDLE_IDS, WEST_SPOTS } from "@/lib/homeData";
+import { ServerSpots } from "./ServerSpots";
 import { SpotCards } from "./SpotCard";
 
 export function LegendSection() {
@@ -28,6 +29,16 @@ export function LegendSection() {
         <p className="text-sm text-muted">{HOME_COPY.bundleDescription}</p>
       </div>
       <SpotCards spots={WEST_SPOTS} ids={WEST_BUNDLE_IDS} />
+
+      {/* 남쪽 중문·서귀포도 같은 방식으로 하루 코스로 묶어 보여 줍니다. */}
+      <div className="space-y-1 pt-6">
+        <h3 className="font-bold">{HOME_COPY.southTitle}</h3>
+        <p className="text-sm text-muted">{HOME_COPY.southDescription}</p>
+      </div>
+      <SpotCards spots={SOUTH_SPOTS} ids={SOUTH_BUNDLE_IDS} />
+
+      {/* 위 카드는 화면에 적어 둔 내용이고, 아래는 실제 서버·DB 에서 불러온 서귀포 관광지입니다. */}
+      <ServerSpots area="서귀포시" title="서버(DB)에서 불러온 서귀포 관광지" />
     </section>
   );
 }

@@ -3,7 +3,7 @@
 const SECTIONS = [
   { href: "#why", label: "왜 넓혀야 할까" },
   { href: "#regions", label: "1시간 섬" },
-  { href: "#legend", label: "서부 권역" },
+  { href: "#legend", label: "서부·남부" },
   { href: "#food", label: "먹거리" },
   { href: "#language", label: "언어 도움" },
   { href: "#planner", label: "AI 플래너" },

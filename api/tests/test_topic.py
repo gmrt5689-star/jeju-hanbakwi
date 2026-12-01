@@ -73,3 +73,18 @@ def test_seed_uses_allowed_values_and_existing_photos_with_credit():
         assert area in AREAS
         assert (PHOTO_DIR / Path(image_url).name).exists(), image_url
         assert " · " in credit  # "저작자 · 라이선스"
+
+
+def test_dummy_seed_saekdal_uses_allowed_values_and_photo():
+    """더미 데이터(seed_saekdal.sql)도 허용된 분류·권역·테마를 쓰고, 사진 파일과 출처가 있어야 합니다."""
+    from constants import AREAS, CATEGORIES, THEMES
+
+    text = (SEED.parent / "seed_saekdal.sql").read_text(encoding="utf-8")
+    rows = re.findall(r"^\s*\('dummy', '(D\d{3})', '[^']*', '([^']*)', '([^']*)'.*?'(/photos/D\d{3}\.jpg)', '([^']*)'.*?array\[([^\]]*)\]", text, re.M)
+    assert len(rows) == 1
+    source_id, category, area, image_url, credit, tags = rows[0]
+    assert category in CATEGORIES
+    assert area in AREAS
+    assert (PHOTO_DIR / Path(image_url).name).exists(), image_url
+    assert " · " in credit
+    assert all(t.strip("'") in THEMES for t in tags.split(","))

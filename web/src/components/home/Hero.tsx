@@ -11,7 +11,9 @@ export function Hero() {
         </h1>
         <p className="text-lg font-semibold text-secondary">{HOME_COPY.heroTitleKo}</p>
       </div>
+      {/* 제주를 짧게 소개한 뒤 "그런데 요즘은 줄고 있다"로 끝내, 아래 "왜 넓혀야 할까요?"가 그 답으로 이어지게 합니다 */}
       <p className="mx-auto max-w-2xl text-muted">{HOME_COPY.heroDescription}</p>
+      <p className="mx-auto max-w-2xl font-semibold">{HOME_COPY.heroDecline}</p>
       <div className="flex flex-wrap justify-center gap-2">
         <a
           href="#why"

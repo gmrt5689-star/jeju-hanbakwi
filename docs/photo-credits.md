@@ -24,6 +24,12 @@
 | `web/public/photos/suwolbong-view-mine.jpg` | 수월봉에서 내려다본 차귀도와 바다 | 직접 촬영 | 직접 찍은 사진(저작권 본인) | 크기만 1600px 너비로 줄임 |
 | `web/public/photos/sanbangsan-olle10.jpg` | 제주올레 10코스에서 본 사계 해안과 산방산 | Jeju Olle Foundation (사단법인 제주올레) | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Jejuolle_Route_10.jpg) · 크기만 1600×1067 로 줄임 |
 | `web/public/photos/hyeongjeseom-kto.jpg` | 사계 바닷가에서 본 형제섬 | 제주관광공사 비짓제주 (한국관광공사 관광정보, 위기브 "형제섬" 페이지에 실림) | ⏳ 공공누리 유형 미확인(관광공사 사진은 보통 제1유형 또는 제3유형) — 바꾸지 않고 출처를 밝혀 씀 | [보기](https://www.wegive.co.kr/contents/wetownDetail/128793) · 원본 그대로(940×627), 사진 속 © 표시 유지 |
+| `api/static/photos/D001.jpg` | 중문색달해수욕장 (더미 데이터용, 위 사진과 같은 파일) | Yoo Chung | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Beach_at_Jungmun_Tourism_Complex.jpg) |
+| `web/public/photos/saekdal-beach.jpg` | 중문색달해수욕장 | Jisoo-U | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Jungmun_Beach_1.jpg) · 원본 그대로(1440×810) |
+| `web/public/photos/daepo-jusangjeolli.jpg` | 대포 주상절리대 | Jocelyndurrey | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EB%8C%80%ED%8F%AC_%EC%A3%BC%EC%83%81%EC%A0%88%EB%A6%AC_(3).jpg) · 크기만 줄임 |
+| `web/public/photos/saeyeongyo.jpg` | 새연교 | Jocelyndurrey | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EC%83%88%EC%97%B0%EA%B5%90_(3).jpg) · 크기만 줄임(최대 1600px) |
+| `web/public/photos/soesokkak-5.jpg` | 쇠소깍 | Jocelyndurrey | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EC%87%A0%EC%86%8C%EA%B9%8D_(5).jpg) · 크기만 줄임 |
+| `web/public/photos/S006.jpg` | 천지연폭포 (main 브랜치 사진 그대로) | Martin Chen | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korea-Jeju-Cheonjiyeon_Waterfall-01.jpg) · 크기만 줄임(최대 1600px) |
 | `S010.jpg` | 아쿠아플라넷 제주 | Camodr25 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Hanwha_Aquaplanet_Jeju_Island_Entrance.JPG) |
 | `S011.jpg` | 제주민속촌 | G41rn8 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_Folk_Village_IMG_2127.jpg) |
 | `S012.jpg` | 국립제주박물관 | Republic of Korea from Seoul, Republic of Korea | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Island_20141129_10_(15926202611).jpg) |

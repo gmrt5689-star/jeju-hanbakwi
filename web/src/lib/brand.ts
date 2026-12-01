@@ -15,8 +15,9 @@ export const HOME_COPY = {
   heroTitle: "Korea, then Jeju",
   heroTitleKo: "한국, 다음은 제주",
   heroDescription:
-    "서울·부산에서 비행기로 1시간, 섬 안에서도 1시간이면 산과 바다를 모두 만날 수 있어요.",
-  heroSecondary: "왜 넓혀야 할까요?",
+    "한라산과 바다, 360개가 넘는 오름이 어우러진 섬. 한 해 1,300만 명 넘게 찾는 한국의 대표 관광지예요.",
+  heroDecline: "그런데 요즘, 제주를 찾는 내국인은 3년 연속 줄고 외국인은 늘고 있어요.",
+  heroSecondary: "무슨 일이 있는 걸까요?",
 
   regionsTitle: "1시간 섬",
   regionsDescription: "제주공항에서 출발하면 동부·서부·남부 어느 권역이든 차로 1시간 안팎이에요.",
@@ -53,8 +54,10 @@ export const HOME_COPY = {
 
   legendTitle: "설문대할망이 만든 섬",
   legendDescription: "이야기를 알고 보면 같은 풍경도 다르게 보여요.",
-  bundleTitle: "수월봉·산방산 권역 한 번에",
+  bundleTitle: "수월봉·산방산 권역 [서부]",
   bundleDescription: "서쪽 끝 수월봉부터 산방산까지는 차로 30분 안쪽이라 하루 코스로 묶을 수 있어요. 산방산과 형제섬 → 오설록 녹차 → 수월봉 노을 순서로 하루를 천천히 마무리해 보세요.",
+  southTitle: "중문·서귀포 권역 [남부]",
+  southDescription: "중문부터 서귀포 시내까지는 차로 30분 남짓이에요. 바다·폭포·오름을 하루에 고루 즐길 수 있어요.",
 
   foodTitle: "육해공 제주 먹거리",
   foodDescription: "땅·바다·하늘의 음식을 취향대로 골라 먹는 즐거움이 제주의 큰 장점이에요.",

@@ -164,6 +164,66 @@ export const WEST_SPOTS: WestSpot[] = [
 // 수월봉·대정·산방산 권역으로 한꺼번에 묶어 보여 줄 곳 (서로 차로 30분 안쪽)
 export const WEST_BUNDLE_IDS = ["sanbangsan", "osulloc", "suwolbong"];
 
+// 중문·서귀포 권역 [남부]: 서로 차로 30분 남짓이라 하루에 묶어 돌 수 있는 곳들.
+// 사진은 공개 라이선스 사진(위키미디어 공용)만 쓰고 저작자·라이선스를 함께 보여 줍니다. (비짓제주 사진은 이용 허락이 없어 쓰지 않음)
+export const SOUTH_SPOTS: WestSpot[] = [
+  {
+    id: "jungmun",
+    title: "중문색달해수욕장과 주상절리대",
+    place: "서귀포시 중문동·대포동",
+    sidePhoto: {
+      src: "/photos/saekdal-beach.jpg",
+      alt: "중문색달해수욕장의 넓은 모래 해변과 파도",
+      credit: "Jisoo-U · CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Jungmun_Beach_1.jpg",
+    },
+    photo: {
+      src: "/photos/daepo-jusangjeolli.jpg",
+      alt: "대포 해안을 따라 늘어선 육각형 돌기둥 절벽",
+      credit: "Jocelyndurrey · CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:%EB%8C%80%ED%8F%AC_%EC%A3%BC%EC%83%81%EC%A0%88%EB%A6%AC_(3).jpg",
+    },
+    scenery:
+      "중문관광단지 앞 모래 해변은 파도가 좋아 서핑하는 사람이 많아요. 가까운 대포 해안에는 용암이 식으며 갈라진 육각형 돌기둥이 늘어선 주상절리대가 있어, 파도가 부딪칠 때 장관이에요.",
+  },
+  {
+    id: "seogwipo-sea",
+    title: "새연교와 쇠소깍",
+    place: "서귀포시 서홍동·하효동",
+    sidePhoto: {
+      src: "/photos/saeyeongyo.jpg",
+      alt: "서귀포항과 새섬을 잇는 새연교",
+      credit: "Jocelyndurrey · CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:%EC%83%88%EC%97%B0%EA%B5%90_(3).jpg",
+      focus: "35% 50%", // 다리의 돛 모양 기둥이 반 칸에서도 보이도록
+    },
+    photo: {
+      src: "/photos/soesokkak-5.jpg",
+      alt: "숲과 바위 절벽 사이로 맑은 물이 고인 쇠소깍",
+      credit: "Jocelyndurrey · CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:%EC%87%A0%EC%86%8C%EA%B9%8D_(5).jpg",
+    },
+    scenery:
+      "새연교는 서귀포항과 새섬을 잇는 다리로, 제주 전통 배 '테우'를 본뜬 모양이고 밤에는 조명이 켜져요. 쇠소깍은 한라산에서 흘러온 물이 바다와 만나는 곳이라, 맑은 물 위에서 카약이나 테우를 탈 수 있어요.",
+  },
+  {
+    id: "cheonjiyeon-gogeunsan",
+    title: "천지연폭포와 고근산",
+    place: "서귀포시 천지동·서호동",
+    // 고근산은 공개 라이선스 사진을 찾지 못해, 천지연폭포 사진만 둡니다.
+    photo: {
+      src: "/photos/S006.jpg",
+      alt: "숲 사이로 떨어지는 천지연폭포",
+      credit: "Martin Chen · CC BY 2.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Korea-Jeju-Cheonjiyeon_Waterfall-01.jpg",
+    },
+    scenery:
+      "천지연폭포는 서귀포 시내 가까이에서 평탄한 숲길을 따라 들어가는 폭포로, 밤에도 조명을 켜고 문을 열어요. 가까운 고근산은 30분쯤 오르면 서귀포 앞바다와 범섬이 내려다보이는 오름이에요.",
+  },
+];
+export const SOUTH_BUNDLE_IDS = ["jungmun", "seogwipo-sea", "cheonjiyeon-gogeunsan"];
+// 제주월드컵경기장·군산오름은 뒤에 테마파크 등 다른 묶음으로 옮길 예정이라 지금은 뺐습니다.
+
 // 제주 내국인 관광객 (단위: 만 명). 2024·2025년은 기사로 확인한 값,
 // 그 이전은 연도별 전체 관광객에서 외국인을 뺀 대략값입니다.
 export const DOMESTIC_TREND: { year: number; value: number }[] = [
