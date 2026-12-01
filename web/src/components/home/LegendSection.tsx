@@ -7,7 +7,7 @@ import { SpotCards } from "./SpotCard";
 
 export function LegendSection() {
   return (
-    <section id="legend" aria-labelledby="legend-title" className="scroll-mt-4 space-y-3">
+    <section id="legend" aria-labelledby="legend-title" className="scroll-mt-28 space-y-3">
       <div className="space-y-1">
         <h2 id="legend-title" className="text-lg font-bold">
           {HOME_COPY.legendTitle}

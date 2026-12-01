@@ -4,7 +4,7 @@ import { HOME_COPY } from "@/lib/brand";
 
 export function Closing() {
   return (
-    <section id="closing" aria-labelledby="closing-title" className="scroll-mt-4">
+    <section id="closing" aria-labelledby="closing-title" className="scroll-mt-28">
       <div className="space-y-2 rounded-card border border-line bg-surface p-5 text-center">
         <Heart size={24} className="mx-auto text-primary" aria-hidden="true" />
         <h2 id="closing-title" className="font-bold">

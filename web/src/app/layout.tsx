@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import "./globals.css";
+import { Header } from "@/components/Header";
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -21,24 +21,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen antialiased">
-        <header className="border-b border-line bg-surface">
-          <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
-            <Link href="/" className="shrink-0 text-lg font-extrabold text-primary">
-              {BRAND.name}
-            </Link>
-            {/* 첫 화면 안의 구역으로 이동하는 메뉴. 좁은 화면에서는 가로로 밀어서 봅니다. */}
-            <nav aria-label="첫 화면 구역" className="no-scrollbar flex gap-4 overflow-x-auto text-sm text-muted">
-              <a href="#why" className="shrink-0 hover:text-ink">왜 넓혀야 할까</a>
-              <a href="#regions" className="shrink-0 hover:text-ink">권역 일정</a>
-              <a href="#legend" className="shrink-0 hover:text-ink">서부 권역</a>
-              <a href="#oreum" className="shrink-0 hover:text-ink">오름</a>
-              <a href="#food" className="shrink-0 hover:text-ink">먹거리</a>
-              <a href="#language" className="shrink-0 hover:text-ink">언어 도움</a>
-              <a href="#planner" className="shrink-0 hover:text-ink">AI 플래너</a>
-            </nav>
-          </div>
-        </header>
-        <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">{children}</main>
+        {/* 모든 화면에 같은 머리말(홈·탐색). 첫 화면 안의 구역 메뉴는 홈 화면의 SectionNav 에 있습니다. */}
+        <Header />
+        {/* 아래 pb-24 는 좁은 화면에서 하단 탭에 내용이 가리지 않게 하는 여백 */}
+        <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 md:pb-12">{children}</main>
       </body>
     </html>
   );

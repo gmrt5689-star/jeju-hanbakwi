@@ -80,9 +80,19 @@ export const HOME_COPY = {
   plannerSoon: "준비 중",
 
   // 마무리: 발표의 결론과 같은 문장입니다.
+  // step-2 의 홈(검색·테마·추천)을 첫 화면의 한 구역으로 옮겨 둔 것
+  exploreTitle: "직접 찾아보기",
+  exploreDescription: "관광지 이름이나 테마로 찾아보세요. 탐색 화면에서 더 많은 곳을 볼 수 있어요.",
+
   closingTitle: "마무리",
   closingEmphasis:
     "여행은 결국 새로운 문화와 경험을 통해 시야를 넓혀 가는 과정이에요. 그래서 다양하게 보고, 먹고, 즐기는 것 또한 중요해요.",
   closingText:
     "처음 찾은 제주에서 불편 없이 만족스러운 여행을 하면, 장기적으로 제주에 대한 좋은 이미지와 더불어 '한국도 좋은 나라구나'라는 생각까지 줄 수 있는 긍정적인 효과가 있을 것으로 예상됩니다.",
 };
+
+// 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록
+export const NAV_ITEMS = [
+  { href: "/", label: "홈", icon: "home" },
+  { href: "/explore", label: "탐색", icon: "compass" },
+] as const;

@@ -5,7 +5,7 @@ import { HOME_COPY } from "@/lib/brand";
 
 export function PlannerCta() {
   return (
-    <section id="planner" aria-labelledby="planner-title" className="scroll-mt-4">
+    <section id="planner" aria-labelledby="planner-title" className="scroll-mt-28">
       <div className="flex flex-col gap-3 rounded-card border border-primary/30 bg-primary/5 p-5 sm:flex-row sm:items-center">
         <Sparkles size={24} className="shrink-0 text-primary" aria-hidden="true" />
         <div className="flex-1 space-y-1">

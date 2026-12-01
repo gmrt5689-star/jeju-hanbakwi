@@ -13,7 +13,7 @@ export function RegionSection() {
   const [mode, setMode] = useState<TravelMode>("car");
 
   return (
-    <section id="regions" aria-labelledby="regions-title" className="scroll-mt-4 space-y-3">
+    <section id="regions" aria-labelledby="regions-title" className="scroll-mt-28 space-y-3">
       <div className="space-y-1">
         <h2 id="regions-title" className="text-lg font-bold">
           {HOME_COPY.regionsTitle}

@@ -42,7 +42,7 @@ export function WhySection() {
   const drop = changePercent(THAAD_DROP.before, THAAD_DROP.after);
 
   return (
-    <section id="why" aria-labelledby="why-title" className="scroll-mt-4 space-y-4">
+    <section id="why" aria-labelledby="why-title" className="scroll-mt-28 space-y-4">
       <div className="space-y-1">
         <h2 id="why-title" className="text-lg font-bold">
           {HOME_COPY.whyTitle}

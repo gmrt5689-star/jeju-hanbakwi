@@ -6,7 +6,7 @@ import { MENU_CARDS, PHRASES } from "@/lib/homeData";
 
 export function LanguageSection() {
   return (
-    <section id="language" aria-labelledby="language-title" className="scroll-mt-4 space-y-3">
+    <section id="language" aria-labelledby="language-title" className="scroll-mt-28 space-y-3">
       <div className="space-y-1">
         <h2 id="language-title" className="text-lg font-bold">
           {HOME_COPY.languageTitle}

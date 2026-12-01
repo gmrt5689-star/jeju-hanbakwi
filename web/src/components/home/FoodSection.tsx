@@ -8,7 +8,7 @@ const ICONS: Record<FoodGroup["id"], typeof Beef> = { land: Beef, sea: Fish, air
 
 export function FoodSection() {
   return (
-    <section id="food" aria-labelledby="food-title" className="scroll-mt-4 space-y-3">
+    <section id="food" aria-labelledby="food-title" className="scroll-mt-28 space-y-3">
       <div className="space-y-1">
         <h2 id="food-title" className="text-lg font-bold">
           {HOME_COPY.foodTitle}
