@@ -5,7 +5,7 @@
 // 이동 수단(렌터카·버스)을 고르면 시간이 바로 바뀌어, 버스는 조금 더 걸린다는 것도 함께 보입니다.
 // 마지막에 권역은 나눠 보는 기준일 뿐 순서대로 돌 필요는 없다는 안내를 덧붙입니다.
 import { useState } from "react";
-import { ArrowLeftRight, Clock, Heart, MapPin, Mountain, Plane, Waves } from "lucide-react";
+import { ArrowLeftRight, Clock, Droplets, Heart, MapPin, Mountain, Plane, Trees, Waves } from "lucide-react";
 import { HOME_COPY } from "@/lib/brand";
 import { NEIGHBOR_HOPS, REGIONS, TRAVEL_MODES, type TravelMode } from "@/lib/homeData";
 import { formatMinutes } from "@/lib/travelTime";
@@ -55,7 +55,11 @@ export function RegionSection() {
             </p>
             <ul className="space-y-1 text-xs">
               <li className="flex items-center gap-1.5">
-                <Mountain size={14} className="shrink-0 text-secondary" aria-label="산·오름" />
+                {region.mountainKind === "waterfall" ? (
+                  <Droplets size={14} className="shrink-0 text-secondary" aria-label="폭포" />
+                ) : (
+                  <Mountain size={14} className="shrink-0 text-secondary" aria-label="산·오름" />
+                )}
                 {region.mountain}
               </li>
               <li className="flex items-center gap-1.5">
@@ -63,7 +67,11 @@ export function RegionSection() {
                 {region.sea}
               </li>
               <li className="flex items-center gap-1.5">
-                <MapPin size={14} className="shrink-0 text-secondary" aria-label="체험" />
+                {region.activityKind === "forest" ? (
+                  <Trees size={14} className="shrink-0 text-secondary" aria-label="숲" />
+                ) : (
+                  <MapPin size={14} className="shrink-0 text-secondary" aria-label="체험" />
+                )}
                 {region.activity}
               </li>
             </ul>

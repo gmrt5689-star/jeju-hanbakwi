@@ -30,6 +30,19 @@
 | `web/public/photos/saeyeongyo.jpg` | 새연교 | Jocelyndurrey | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EC%83%88%EC%97%B0%EA%B5%90_(3).jpg) · 크기만 줄임(최대 1600px) |
 | `web/public/photos/soesokkak-5.jpg` | 쇠소깍 | Jocelyndurrey | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EC%87%A0%EC%86%8C%EA%B9%8D_(5).jpg) · 크기만 줄임 |
 | `web/public/photos/S006.jpg` | 천지연폭포 (main 브랜치 사진 그대로) | Martin Chen | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korea-Jeju-Cheonjiyeon_Waterfall-01.jpg) · 크기만 줄임(최대 1600px) |
+| `web/public/photos/seongsan-ilchulbong.jpg` | 성산일출봉 | Justin De La Ornellas | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Jeju_Island_%EC%A0%9C%EC%A3%BC%EB%8F%84.jpg) · 크기만 줄임(긴 변 1600px) |
+| `web/public/photos/udo-sunrise-peak.jpg` | 우도에서 본 성산일출봉 | gary4now | CC BY 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Sunrise_peak_from_Udo_island_-_panoramio.jpg) · 크기만 줄임(긴 변 1600px) |
+| `web/public/photos/seopjikoji.jpg` | 섭지코지 | song songroov | CC BY 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Seopjikoji-ro,_Seongsan-eup,_Seogwipo-si,_Jeju-do,_South_Korea_-_panoramio.jpg) · 크기만 줄임(긴 변 1600px) |
+| `web/public/photos/pyoseon-beach.jpg` | 표선해수욕장 | Jocelyndurrey | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%ED%91%9C%EC%84%A0%ED%95%B4%EB%B9%84%EC%B9%98%ED%95%B4%EB%B3%80_(1).jpg) · 크기만 줄임(긴 변 1600px) |
+| `web/public/photos/bijarim.jpg` | 비자림 | ProjectManhattan | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Bijarim_forest,_Jeju.jpg) · 크기만 줄임(긴 변 1600px) |
+| `web/public/photos/food-galchi-jorim.jpg` | 먹거리: 갈치조림 | Dr 방원장 | CC BY 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Galchi-aehobak-jorim.jpg) · 크기만 줄임(짧은 변 640px) |
+| `web/public/photos/food-gogi-guksu.jpg` | 먹거리: 고기국수 | 신동혁 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Gogi-guksu.jpg) · 크기만 줄임(짧은 변 640px) |
+| `web/public/photos/food-pork-ssam.jpg` | 먹거리: 돼지고기 쌈 | 대경라이프 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Samgyeopsal-gui-ssam.jpg) · 크기만 줄임(짧은 변 640px) |
+| `web/public/photos/food-seafood.jpg` | 먹거리: 해산물 모둠 | LWY (flickr) | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean.cuisine-Hoe-01.jpg) · 크기만 줄임(짧은 변 640px) |
+| `web/public/photos/food-haemul-ramyeon.jpg` | 먹거리: 해물라면 | lazy fri13th | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Haemul-ramyeon.jpg) · 크기만 줄임(짧은 변 640px) |
+| `web/public/photos/food-haejangguk.jpg` | 먹거리: 해장국 | lazy fri13th | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Haejang-guk_3.jpg) · 크기만 줄임(짧은 변 640px) |
+| `web/public/photos/food-samgyetang.jpg` | 먹거리: 삼계탕 | ayustety | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean.food-Samgyetang-01.jpg) · 크기만 줄임(짧은 변 640px) |
+| `web/public/photos/food-chicken.jpg` | 먹거리: 치킨(반반) | ewhity | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_fried_chicken_(banban).jpg) · 크기만 줄임(짧은 변 640px) |
 | `S010.jpg` | 아쿠아플라넷 제주 | Camodr25 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Hanwha_Aquaplanet_Jeju_Island_Entrance.JPG) |
 | `S011.jpg` | 제주민속촌 | G41rn8 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_Folk_Village_IMG_2127.jpg) |
 | `S012.jpg` | 국립제주박물관 | Republic of Korea from Seoul, Republic of Korea | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Island_20141129_10_(15926202611).jpg) |

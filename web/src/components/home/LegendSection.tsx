@@ -1,7 +1,7 @@
 // 설문대할망 이야기로 시작해 수월봉·대정·산방산 권역(수월봉, 산방산과 형제섬, 오설록 녹차밭)으로 이어집니다.
 // 숫자(왜 고객을 넓혀야 하나) 다음에 이야기를 두어, 발표가 다시 제주의 풍경으로 돌아오게 합니다.
 import { HOME_COPY } from "@/lib/brand";
-import { SEOLMUNDAE_STORY, SOUTH_BUNDLE_IDS, SOUTH_SPOTS, WEST_BUNDLE_IDS, WEST_SPOTS } from "@/lib/homeData";
+import { EAST_BUNDLE_IDS, EAST_SPOTS, SEOLMUNDAE_STORY, SOUTH_BUNDLE_IDS, SOUTH_SPOTS, WEST_BUNDLE_IDS, WEST_SPOTS } from "@/lib/homeData";
 import { SpotCards } from "./SpotCard";
 
 export function LegendSection() {
@@ -35,6 +35,13 @@ export function LegendSection() {
         <p className="text-sm text-muted">{HOME_COPY.southDescription}</p>
       </div>
       <SpotCards spots={SOUTH_SPOTS} ids={SOUTH_BUNDLE_IDS} />
+
+      {/* 동쪽 성산·표선도 같은 방식으로 하루 코스로 묶어 보여 줍니다. */}
+      <div className="space-y-1 pt-6">
+        <h3 className="font-bold">{HOME_COPY.eastTitle}</h3>
+        <p className="text-sm text-muted">{HOME_COPY.eastDescription}</p>
+      </div>
+      <SpotCards spots={EAST_SPOTS} ids={EAST_BUNDLE_IDS} />
 
     </section>
   );

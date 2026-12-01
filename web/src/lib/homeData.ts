@@ -8,7 +8,9 @@ export type Region = {
   id: string;
   name: string; // 권역 이름
   area: string; // 대표 지역
-  mountain: string; // 산·오름
+  mountain: string; // 산·오름 (남부처럼 폭포를 넣을 때는 mountainKind 를 "waterfall" 로)
+  mountainKind?: "waterfall"; // 첫 칸 아이콘을 산 대신 폭포(물방울)로
+  activityKind?: "forest"; // 셋째 칸 아이콘을 위치 표시 대신 숲(나무)으로
   sea: string; // 바다
   activity: string; // 체험·문화
   // 제주공항에서 이 권역의 대표 관광지까지 걸리는 대략적인 시간(분). 길 상황에 따라 달라집니다.
@@ -21,8 +23,9 @@ export const REGIONS: Region[] = [
     name: "동부",
     area: "성산·구좌",
     mountain: "성산일출봉",
-    sea: "함덕·우도",
-    activity: "해녀 공연",
+    sea: "우도",
+    activity: "비자림",
+    activityKind: "forest",
     minutes: { car: 60, bus: 100 },
   },
   {
@@ -38,9 +41,10 @@ export const REGIONS: Region[] = [
     id: "south",
     name: "남부",
     area: "서귀포·중문",
-    mountain: "한라산 영실",
+    mountain: "천지연폭포",
+    mountainKind: "waterfall",
     sea: "주상절리",
-    activity: "정방폭포",
+    activity: "새연교",
     minutes: { car: 60, bus: 70 },
   },
   {
@@ -221,6 +225,63 @@ export const SOUTH_SPOTS: WestSpot[] = [
   },
 ];
 export const SOUTH_BUNDLE_IDS = ["jungmun", "seogwipo-sea", "cheonjiyeon"];
+
+// 성산·표선 권역 [동부]: 성산일출봉·우도·섭지코지·표선·비자림을 하루에 묶어 볼 수 있는 곳들. 사진은 사용자가 위키미디어 후보 중에서 골랐습니다.
+export const EAST_SPOTS: WestSpot[] = [
+  {
+    id: "seongsan-udo",
+    title: "성산일출봉과 우도",
+    place: "서귀포시 성산읍·제주시 우도면",
+    sidePhoto: {
+      src: "/photos/seongsan-ilchulbong.jpg",
+      alt: "바다 위로 솟은 성산일출봉 분화구",
+      credit: "Justin De La Ornellas · CC BY 2.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Seongsan_Jeju_Island_%EC%A0%9C%EC%A3%BC%EB%8F%84.jpg",
+    },
+    photo: {
+      src: "/photos/udo-sunrise-peak.jpg",
+      alt: "우도 바닷가 검은 바위 너머로 보이는 성산일출봉",
+      credit: "gary4now · CC BY 3.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Sunrise_peak_from_Udo_island_-_panoramio.jpg",
+      focus: "50% 30%", // 세로 사진이라 위쪽의 성산일출봉이 반 칸에서도 보이도록
+    },
+    scenery:
+      "성산일출봉은 바다에서 솟은 분화구로, 30분쯤 계단을 오르면 정상에서 해돋이를 볼 수 있는 유네스코 세계자연유산이에요. 성산항에서 배로 15분이면 닿는 우도에서는 바다 건너 성산일출봉이 한눈에 보여요.",
+  },
+  {
+    id: "seopjikoji-pyoseon",
+    title: "섭지코지와 표선해수욕장",
+    place: "서귀포시 성산읍 고성리·표선면 표선리",
+    sidePhoto: {
+      src: "/photos/seopjikoji.jpg",
+      alt: "섭지코지 언덕에서 내려다본 푸른 바다와 해안선",
+      credit: "song songroov · CC BY 3.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Seopjikoji-ro,_Seongsan-eup,_Seogwipo-si,_Jeju-do,_South_Korea_-_panoramio.jpg",
+    },
+    photo: {
+      src: "/photos/pyoseon-beach.jpg",
+      alt: "넓고 얕은 표선해수욕장의 백사장",
+      credit: "Jocelyndurrey · CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:%ED%91%9C%EC%84%A0%ED%95%B4%EB%B9%84%EC%B9%98%ED%95%B4%EB%B3%80_(1).jpg",
+    },
+    scenery:
+      "섭지코지는 바다로 길게 뻗은 언덕길을 따라 걸으며 성산일출봉과 등대를 함께 볼 수 있는 곳이에요. 표선해수욕장은 썰물 때 넓은 백사장이 드러나는 얕은 해변이라 아이와 물놀이하기 좋아요.",
+  },
+  {
+    id: "bijarim",
+    title: "비자림",
+    place: "제주시 구좌읍 평대리",
+    photo: {
+      src: "/photos/bijarim.jpg",
+      alt: "초록 잎이 우거진 비자림 숲",
+      credit: "ProjectManhattan · CC BY-SA 3.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Bijarim_forest,_Jeju.jpg",
+    },
+    scenery:
+      "수백 년 된 비자나무 2,800여 그루가 모여 있는 숲이에요. 평탄한 숲길을 한 시간쯤 천천히 걸으며 맑은 공기를 마실 수 있어요.",
+  },
+];
+export const EAST_BUNDLE_IDS = ["seongsan-udo", "seopjikoji-pyoseon", "bijarim"];
 // 제주월드컵경기장·군산오름은 뒤에 테마파크 등 다른 묶음으로 옮길 예정이라 지금은 뺐습니다.
 
 // 제주 내국인 관광객 (단위: 만 명). 2024·2025년은 기사로 확인한 값,
@@ -319,3 +380,39 @@ export const FOOD_GROUPS: FoodGroup[] = [
   },
 ];
 
+// 먹거리 구역 맨 아래의 실제 음식 사진 8장. 사용자가 위키미디어 후보 중에서 골랐습니다.
+// 특정 가게 사진이 아니라 같은 음식의 공개 라이선스 사진이라, 이름도 음식 이름으로만 적습니다.
+export const FOOD_PHOTOS: { name: string; photo: Photo }[] = [
+  {
+    name: "갈치조림",
+    photo: { src: "/photos/food-galchi-jorim.jpg", alt: "애호박과 함께 매콤하게 졸인 갈치조림", credit: "Dr 방원장 · CC BY 4.0", sourceUrl: "https://commons.wikimedia.org/wiki/File:Galchi-aehobak-jorim.jpg" },
+  },
+  {
+    name: "고기국수",
+    photo: { src: "/photos/food-gogi-guksu.jpg", alt: "돼지고기 수육을 올린 고기국수", credit: "신동혁 · CC0", sourceUrl: "https://commons.wikimedia.org/wiki/File:Gogi-guksu.jpg" },
+  },
+  {
+    name: "돼지고기 쌈",
+    photo: { src: "/photos/food-pork-ssam.jpg", alt: "깻잎에 구운 돼지고기를 싼 쌈", credit: "대경라이프 · CC BY-SA 4.0", sourceUrl: "https://commons.wikimedia.org/wiki/File:Samgyeopsal-gui-ssam.jpg" },
+  },
+  {
+    name: "해산물 모둠",
+    photo: { src: "/photos/food-seafood.jpg", alt: "굴·멍게 등 여러 가지 날해산물을 담은 모둠 접시", credit: "LWY · CC BY 2.0", sourceUrl: "https://commons.wikimedia.org/wiki/File:Korean.cuisine-Hoe-01.jpg" },
+  },
+  {
+    name: "해물라면",
+    photo: { src: "/photos/food-haemul-ramyeon.jpg", alt: "조개와 새우가 들어간 해물라면", credit: "lazy fri13th · CC BY 2.0", sourceUrl: "https://commons.wikimedia.org/wiki/File:Haemul-ramyeon.jpg" },
+  },
+  {
+    name: "해장국",
+    photo: { src: "/photos/food-haejangguk.jpg", alt: "뚝배기에 담긴 해장국", credit: "lazy fri13th · CC BY 2.0", sourceUrl: "https://commons.wikimedia.org/wiki/File:Haejang-guk_3.jpg" },
+  },
+  {
+    name: "삼계탕",
+    photo: { src: "/photos/food-samgyetang.jpg", alt: "뚝배기에 담긴 삼계탕", credit: "ayustety · CC BY-SA 2.0", sourceUrl: "https://commons.wikimedia.org/wiki/File:Korean.food-Samgyetang-01.jpg" },
+  },
+  {
+    name: "치킨",
+    photo: { src: "/photos/food-chicken.jpg", alt: "양념치킨과 후라이드치킨 반반", credit: "ewhity · CC0", sourceUrl: "https://commons.wikimedia.org/wiki/File:Korean_fried_chicken_(banban).jpg" },
+  },
+];

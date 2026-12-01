@@ -2,7 +2,8 @@
 // 다양하게 먹는 즐거움이 제주의 큰 장점이라는 점을 보여 주고, 아래 "언어 걱정 없이"의 메뉴 카드로 이어집니다.
 import { Beef, Drumstick, Fish } from "lucide-react";
 import { HOME_COPY } from "@/lib/brand";
-import { FOOD_GROUPS, type FoodGroup } from "@/lib/homeData";
+import { FOOD_GROUPS, FOOD_PHOTOS, type FoodGroup } from "@/lib/homeData";
+import { ZoomablePhoto } from "./ZoomablePhoto";
 
 const ICONS: Record<FoodGroup["id"], typeof Beef> = { land: Beef, sea: Fish, air: Drumstick };
 
@@ -44,6 +45,27 @@ export function FoodSection() {
             </li>
           );
         })}
+      </ul>
+
+      {/* 실제 음식 사진: 너무 크지 않게 작은 칸으로 한 줄에 늘어놓고, 누르면 크게 볼 수 있습니다. */}
+      <ul className="grid grid-cols-4 gap-2 lg:grid-cols-8" aria-label="제주에서 맛볼 수 있는 음식 사진">
+        {FOOD_PHOTOS.map(({ name, photo }) => (
+          <li key={name} className="overflow-hidden rounded-card border border-line bg-surface">
+            <div className="relative aspect-square">
+              <ZoomablePhoto photo={photo} sizes="(min-width: 1024px) 13vw, 25vw" />
+            </div>
+            <p className="px-2 pt-1.5 text-center text-xs font-semibold">{name}</p>
+            <p className="truncate px-2 pb-1.5 text-center text-[10px] text-muted">
+              {photo.sourceUrl ? (
+                <a href={photo.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">
+                  {photo.credit}
+                </a>
+              ) : (
+                photo.credit
+              )}
+            </p>
+          </li>
+        ))}
       </ul>
     </section>
   );
