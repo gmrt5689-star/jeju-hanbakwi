@@ -1,6 +1,5 @@
 // 설문대할망 이야기로 시작해 수월봉·대정·산방산 권역(수월봉, 산방산과 형제섬, 오설록 녹차밭)으로 이어집니다.
 // 숫자(왜 고객을 넓혀야 하나) 다음에 이야기를 두어, 발표가 다시 제주의 풍경으로 돌아오게 합니다.
-import { Sparkles } from "lucide-react";
 import { HOME_COPY } from "@/lib/brand";
 import { WEST_BUNDLE_IDS, SEOLMUNDAE_STORY, WEST_SPOTS } from "@/lib/homeData";
 import { SpotCards } from "./SpotCard";
@@ -16,10 +15,6 @@ export function LegendSection() {
       </div>
 
       <div className="space-y-2 rounded-card bg-sand p-5 ring-1 ring-line">
-        <p className="flex items-center gap-2 font-bold">
-          <Sparkles size={18} className="text-primary" aria-hidden="true" />
-          {SEOLMUNDAE_STORY.title}
-        </p>
         {SEOLMUNDAE_STORY.paragraphs.map((text) => (
           <p key={text} className="text-sm leading-relaxed">
             {text}

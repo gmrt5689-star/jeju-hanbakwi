@@ -25,6 +25,11 @@
 | 카드 모서리 | 16px | |
 | 버튼·칩·검색바 모서리 | 999px (알약) | |
 | 글꼴 | Pretendard (없으면 시스템 기본) | |
+| section-why | `#EEF2F6` (회청) | 첫 화면 구역 띠: 왜 넓혀야 할까 (웹 `--section-why`) |
+| section-regions | `#E7F3FA` (하늘·바다) | 구역 띠: 1시간 섬 (`--section-regions`) |
+| section-legend | `#ECF5E8` (녹차·오름) | 구역 띠: 설문대할망·서부 권역 (`--section-legend`) |
+| section-food | `#FDF0E2` (감귤) | 구역 띠: 육해공 먹거리 (`--section-food`) |
+| section-language | `#E6F3F1` (바다 틸) | 구역 띠: 언어 걱정 없이 (`--section-language`) |
 
 사진이 없는 관광지(`image_url` 이 null)는 **대체 그림**을 보여 줍니다: 테마에 따라 색이 다른 부드러운 그라데이션 바탕 + 가운데 작은 아이콘. (바다 = 틸 계열, 오름·숲 = 초록 계열, 그 밖 = 오렌지·모래 계열)
 

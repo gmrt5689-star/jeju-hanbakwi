@@ -104,9 +104,6 @@ export function WhySection() {
             <div className="h-3 bg-primary" style={{ width: `${Math.min(china, 100)}%` }} />
             <div className="h-3 bg-primary/40" style={{ width: `${Math.max(0, chineseSphere - china)}%` }} />
           </div>
-          <p className="text-xs text-muted">
-            {HOME_COPY.whyDependencyBreakdown} {chineseSphere}%
-          </p>
           <p className="text-xs text-muted">{HOME_COPY.whyDependencyNote}</p>
         </div>
 

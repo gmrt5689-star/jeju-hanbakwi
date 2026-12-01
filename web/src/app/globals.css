@@ -29,6 +29,29 @@
 :root {
   --chart-domestic: #2f5d8c; /* 내국인 (짙은 파랑) */
   --chart-western: #6d4bc3; /* 서구권 (보라) */
+
+  /* 구역별 배경색: 제주의 색(바다·하늘·녹차·감귤)으로 "장이 바뀐다"는 걸 색으로 보여 줍니다. 카드는 흰색이라 위에서 또렷이 뜹니다 */
+  --section-why: #eef2f6; /* 왜 넓혀야 할까 — 차분한 회청색(데이터) */
+  --section-regions: #e7f3fa; /* 1시간 섬 — 하늘·바다 */
+  --section-legend: #ecf5e8; /* 설문대할망·서부 권역 — 녹차밭·오름 */
+  --section-food: #fdf0e2; /* 육해공 먹거리 — 감귤 */
+  --section-language: #e6f3f1; /* 언어 걱정 없이 — 바다 틸 */
+}
+
+/*
+  구역 띠: 화면 가로 전체에 배경색을 깔고, 위아래 여백을 줍니다.
+  내용 폭은 그대로 두고 그림자(box-shadow)로 양옆까지 색을 늘린 뒤, clip-path 로 위아래로 번지지 않게 자릅니다.
+*/
+#why { --section-bg: var(--section-why); }
+#regions { --section-bg: var(--section-regions); }
+#legend { --section-bg: var(--section-legend); }
+#food { --section-bg: var(--section-food); }
+#language { --section-bg: var(--section-language); }
+main section:is(#why, #regions, #legend, #food, #language) {
+  background: var(--section-bg);
+  box-shadow: 0 0 0 100vmax var(--section-bg);
+  clip-path: inset(0 -100vmax);
+  padding-block: 2.5rem;
 }
 
 body {
@@ -84,4 +107,9 @@ body {
     main section li, main section article { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
     main figure button img { animation: ken-burns linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
   }
+}
+
+/* 시험: 구역 제목과 짧은 소개 문장만 가운데 정렬. (카드 안의 긴 글은 읽기 편하게 왼쪽 정렬 그대로) */
+main section > div.space-y-1:first-child {
+  text-align: center;
 }
