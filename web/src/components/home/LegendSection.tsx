@@ -2,7 +2,6 @@
 // 숫자(왜 고객을 넓혀야 하나) 다음에 이야기를 두어, 발표가 다시 제주의 풍경으로 돌아오게 합니다.
 import { HOME_COPY } from "@/lib/brand";
 import { SEOLMUNDAE_STORY, SOUTH_BUNDLE_IDS, SOUTH_SPOTS, WEST_BUNDLE_IDS, WEST_SPOTS } from "@/lib/homeData";
-import { ServerSpots } from "./ServerSpots";
 import { SpotCards } from "./SpotCard";
 
 export function LegendSection() {
@@ -37,8 +36,6 @@ export function LegendSection() {
       </div>
       <SpotCards spots={SOUTH_SPOTS} ids={SOUTH_BUNDLE_IDS} />
 
-      {/* 위 카드는 화면에 적어 둔 내용이고, 아래는 실제 서버·DB 에서 불러온 서귀포 관광지입니다. */}
-      <ServerSpots area="서귀포시" title="서버(DB)에서 불러온 서귀포 관광지" />
     </section>
   );
 }

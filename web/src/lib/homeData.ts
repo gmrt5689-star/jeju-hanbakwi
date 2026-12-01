@@ -207,10 +207,9 @@ export const SOUTH_SPOTS: WestSpot[] = [
       "새연교는 서귀포항과 새섬을 잇는 다리로, 제주 전통 배 '테우'를 본뜬 모양이고 밤에는 조명이 켜져요. 쇠소깍은 한라산에서 흘러온 물이 바다와 만나는 곳이라, 맑은 물 위에서 카약이나 테우를 탈 수 있어요.",
   },
   {
-    id: "cheonjiyeon-gogeunsan",
-    title: "천지연폭포와 고근산",
-    place: "서귀포시 천지동·서호동",
-    // 고근산은 공개 라이선스 사진을 찾지 못해, 천지연폭포 사진만 둡니다.
+    id: "cheonjiyeon",
+    title: "천지연폭포",
+    place: "서귀포시 천지동",
     photo: {
       src: "/photos/S006.jpg",
       alt: "숲 사이로 떨어지는 천지연폭포",
@@ -218,10 +217,10 @@ export const SOUTH_SPOTS: WestSpot[] = [
       sourceUrl: "https://commons.wikimedia.org/wiki/File:Korea-Jeju-Cheonjiyeon_Waterfall-01.jpg",
     },
     scenery:
-      "천지연폭포는 서귀포 시내 가까이에서 평탄한 숲길을 따라 들어가는 폭포로, 밤에도 조명을 켜고 문을 열어요. 가까운 고근산은 30분쯤 오르면 서귀포 앞바다와 범섬이 내려다보이는 오름이에요.",
+      "천지연폭포는 서귀포 시내 가까이에서 평탄한 숲길을 따라 들어가는 폭포로, 밤에도 조명을 켜고 문을 열어요.",
   },
 ];
-export const SOUTH_BUNDLE_IDS = ["jungmun", "seogwipo-sea", "cheonjiyeon-gogeunsan"];
+export const SOUTH_BUNDLE_IDS = ["jungmun", "seogwipo-sea", "cheonjiyeon"];
 // 제주월드컵경기장·군산오름은 뒤에 테마파크 등 다른 묶음으로 옮길 예정이라 지금은 뺐습니다.
 
 // 제주 내국인 관광객 (단위: 만 명). 2024·2025년은 기사로 확인한 값,
