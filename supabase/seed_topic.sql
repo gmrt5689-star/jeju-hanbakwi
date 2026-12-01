@@ -1,0 +1,42 @@
+-- seed_topic.sql — 내 주제("Korea, then Jeju") 데이터: 방향(권역)별 관광지 20곳 (동부·서부·서귀포시·제주시 5곳씩)
+-- 001·002 다음에 실행합니다. step-2 의 seed_step2.sql 대신 씁니다. (여러 번 실행해도 안전)
+--   로컬 Docker:  Get-Content supabase/seed_topic.sql | docker compose -f dev/docker-compose.yml exec -T db psql -U postgres
+--   Supabase   :  SQL Editor 에 붙여 넣고 실행
+--
+-- 출처: main 브랜치 api/data/sample_spots.json (한국관광공사 TourAPI 형식 샘플)에서 골랐습니다.
+--   공공데이터포털의 제주 관광지 자료(TourAPI·비짓제주)는 인증키가 필요한 API 라, 이 단계에서는 샘플을 씁니다.
+-- 사진: 위키미디어 공용의 공개 라이선스 사진. 파일은 api/static/photos/ 에 있고, 서버가 /photos/S001.jpg 주소로 내줍니다.
+--   공개 라이선스 사진은 저작자·라이선스를 함께 보여 줘야 하므로 image_credit 에 적어 둡니다.
+
+-- 1) 이 주제의 20곳 말고 남아 있는 샘플(예: step-2 의 12건 중 겹치지 않는 곳)은 지웁니다.
+delete from public.spots where source = 'sample' and source_id not in ('S001', 'S003', 'S005', 'S021', 'S015', 'S052', 'S024', 'S034', 'S009', 'S004', 'S007', 'S031', 'S041', 'S049', 'S020', 'S002', 'S019', 'S032', 'S039', 'S060');
+
+-- 2) 20곳을 넣습니다. 같은 원본(source, source_id)이 이미 있으면 새 값으로 덮어씁니다.
+insert into public.spots
+  (source, source_id, title, category, area, address, lat, lng, image_url, image_credit, image_source_url, overview, one_liner, theme_tags, indoor)
+values
+  ('sample', 'S001', '성산일출봉', '관광지', '동부', '제주특별자치도 서귀포시 성산읍', 33.4581, 126.9426, '/photos/S001.jpg', 'Korea.net / Korean Culture and Information Service · CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_air.jpg', '바다 위로 솟은 분화구에 올라 일출을 보는 제주의 대표 명소입니다. 정상까지 계단길로 30분쯤 걸리며 유네스코 세계자연유산입니다.', '바다 위로 솟은 분화구에 올라 일출을 보는 제주의 대표 명소입니다.', array['오름','바다','사진']::text[], false),
+  ('sample', 'S003', '만장굴', '관광지', '동부', '제주특별자치도 제주시 구좌읍', 33.5284, 126.7716, '/photos/S003.jpg', 'Gary Cycles · CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Manjanggul_Lava_tube.jpg', '용암이 흘러 만든 길이 수 킬로미터의 용암동굴입니다. 동굴 안은 일 년 내내 서늘하고 비가 와도 둘러볼 수 있습니다.', '용암이 흘러 만든 길이 수 킬로미터의 용암동굴입니다.', array['역사']::text[], true),
+  ('sample', 'S005', '우도', '관광지', '동부', '제주특별자치도 제주시 우도면', 33.506, 126.953, '/photos/S005.jpg', 'Integral · CC BY-SA 2.0 kr', 'https://commons.wikimedia.org/wiki/File:Red_algal_nodule_beach.JPG', '성산항에서 배로 15분이면 닿는 섬입니다. 자전거나 전기차로 해안도로를 한 바퀴 돌며 하얀 해변과 등대를 둘러봅니다.', '성산항에서 배로 15분이면 닿는 섬입니다.', array['바다','드라이브']::text[], false),
+  ('sample', 'S021', '함덕해수욕장', '관광지', '동부', '제주특별자치도 제주시 조천읍', 33.5433, 126.6694, '/photos/S021.jpg', 'Hong Da Hyeon · CC0', 'https://commons.wikimedia.org/wiki/File:Hamdeok_Beach.jpg', '맑고 얕은 바다와 서우봉 산책로가 이어지는 해변입니다. 해변 앞에 카페가 많아 쉬어 가기 좋습니다.', '맑고 얕은 바다와 서우봉 산책로가 이어지는 해변입니다.', array['바다','아이와']::text[], false),
+  ('sample', 'S015', '비자림', '관광지', '동부', '제주특별자치도 제주시 구좌읍', 33.4898, 126.8114, '/photos/S015.jpg', 'Sgroey · CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Bijarim_nutmeg_forest_jeju_korea_3.jpg', '수백 년 된 비자나무가 모여 있는 숲입니다. 붉은 화산송이 길을 따라 40분쯤 가볍게 산책할 수 있습니다.', '수백 년 된 비자나무가 모여 있는 숲입니다.', array['숲']::text[], false),
+  ('sample', 'S052', '수월봉', '관광지', '서부', '제주특별자치도 제주시 한경면', 33.295, 126.163, '/photos/S052.jpg', 'Sohyeon Bak · CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Suwol_Peak_Geo_Park_3.jpg', '제주 서쪽 끝의 낮은 봉우리입니다. 화산재가 쌓인 절벽 지층과 차귀도로 지는 노을을 볼 수 있습니다.', '제주 서쪽 끝의 낮은 봉우리입니다.', array['오름','바다','사진']::text[], false),
+  ('sample', 'S024', '산방산', '관광지', '서부', '제주특별자치도 서귀포시 안덕면', 33.241, 126.313, '/photos/S024.jpg', 'Korea.net / Korean Culture and Information Service · CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Sanbangsan_(5983281424).jpg', '종 모양으로 우뚝 솟은 바위산입니다. 중턱의 산방굴사까지 오르면 용머리해안과 바다가 한눈에 보입니다.', '종 모양으로 우뚝 솟은 바위산입니다.', array['오름','사진']::text[], false),
+  ('sample', 'S034', '송악산 둘레길', '관광지', '서부', '제주특별자치도 서귀포시 대정읍', 33.1996, 126.2905, '/photos/S034.jpg', 'Lcarrion88 · CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Songaksan.jpg', '바다 절벽을 따라 한 바퀴 도는 둘레길입니다. 가파르지 않고 마라도와 산방산이 보이는 풍경이 이어집니다.', '바다 절벽을 따라 한 바퀴 도는 둘레길입니다.', array['바다','오름']::text[], false),
+  ('sample', 'S009', '오설록 티뮤지엄', '문화시설', '서부', '제주특별자치도 서귀포시 안덕면', 33.3059, 126.2895, '/photos/S009.jpg', '골뱅이 · CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:O%27Sulloc_Tea_Museum,_Jeju_(%EC%98%A4%EC%84%A4%EB%A1%9D_%EB%85%B9%EC%B0%A8%EB%B0%95%EB%AC%BC%EA%B4%80,_%EC%A0%9C%EC%A3%BC)_-_panoramio.jpg', '넓은 녹차밭 옆에 있는 차 박물관이자 카페입니다. 차 문화 전시를 보고 녹차 디저트를 맛볼 수 있습니다.', '넓은 녹차밭 옆에 있는 차 박물관이자 카페입니다.', array['카페','체험']::text[], true),
+  ('sample', 'S004', '협재해수욕장', '관광지', '서부', '제주특별자치도 제주시 한림읍', 33.394, 126.2397, '/photos/S004.jpg', 'Lcarrion88 · CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Hyeopjae_Beach_Scenery.jpg', '에메랄드빛 얕은 바다와 흰 모래, 건너편 비양도 풍경으로 사랑받는 해변입니다. 물이 얕아 아이와 놀기에도 좋습니다.', '에메랄드빛 얕은 바다와 흰 모래, 건너편 비양도 풍경으로 사랑받는 해변입니다.', array['바다','아이와']::text[], false),
+  ('sample', 'S007', '정방폭포', '관광지', '서귀포시', '제주특별자치도 서귀포시 동홍동', 33.2448, 126.5718, '/photos/S007.jpg', 'Abasaa · Public domain', 'https://commons.wikimedia.org/wiki/File:Jeongbang_Waterfall_01.JPG', '폭포수가 바다로 바로 떨어지는 보기 드문 해안 폭포입니다. 계단을 내려가면 폭포 가까이에서 물보라를 느낄 수 있습니다.', '폭포수가 바다로 바로 떨어지는 보기 드문 해안 폭포입니다.', array['폭포','바다']::text[], false),
+  ('sample', 'S031', '대포 주상절리대', '관광지', '서귀포시', '제주특별자치도 서귀포시 중문동', 33.2378, 126.425, '/photos/S031.jpg', 'Bernard Gagnon · CC0', 'https://commons.wikimedia.org/wiki/File:Daepo_Jusangjeolli_Cliff_02.jpg', '육각형 돌기둥이 병풍처럼 늘어선 해안 절벽입니다. 전망대에서 파도가 기둥에 부딪히는 모습을 볼 수 있습니다.', '육각형 돌기둥이 병풍처럼 늘어선 해안 절벽입니다.', array['바다','사진']::text[], false),
+  ('sample', 'S041', '천제연폭포', '관광지', '서귀포시', '제주특별자치도 서귀포시 중문동', 33.252, 126.418, '/photos/S041.jpg', 'Abasaa · Public domain', 'https://commons.wikimedia.org/wiki/File:Cheonjeyeon_Waterfall_02.JPG', '세 단으로 떨어지는 폭포와 선임교 다리가 있는 곳입니다. 계단이 많은 편이니 편한 신발이 좋습니다.', '세 단으로 떨어지는 폭포와 선임교 다리가 있는 곳입니다.', array['폭포','숲']::text[], false),
+  ('sample', 'S049', '외돌개', '관광지', '서귀포시', '제주특별자치도 서귀포시 서홍동', 33.24, 126.545, '/photos/S049.jpg', 'Grapesurgeon · CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Oedolgae_2026_02.jpg', '바다 한가운데 홀로 선 바위기둥입니다. 올레길 해안 산책로를 따라 걸으며 절벽과 바다 풍경을 봅니다.', '바다 한가운데 홀로 선 바위기둥입니다.', array['바다','사진']::text[], false),
+  ('sample', 'S020', '서귀포매일올레시장', '쇼핑', '서귀포시', '제주특별자치도 서귀포시 서귀동', 33.25, 126.5637, '/photos/S020.jpg', 'Seefooddiet · CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Seogwipo_Maeil_Olle_Market_03.jpg', '서귀포 시내에 있는 지붕 덮인 시장입니다. 회와 흑돼지 꼬치 같은 먹거리가 많아 저녁 산책 겸 들르기 좋습니다.', '서귀포 시내에 있는 지붕 덮인 시장입니다.', array['시장']::text[], false),
+  ('sample', 'S002', '한라산 어리목 탐방로', '관광지', '제주시', '제주특별자치도 제주시 해안동', 33.393, 126.496, '/photos/S002.jpg', 'Basile Morin · CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Wooden_staircase_steps_in_the_forest_of_Hallasan_Park_Eorimok_Trail_at_dusk_on_Jeju_Island_in_South_Korea.jpg', '한라산 윗세오름까지 이어지는 탐방로입니다. 숲길과 탁 트인 고원 풍경을 함께 볼 수 있어 걷기를 좋아하는 여행자에게 맞습니다.', '한라산 윗세오름까지 이어지는 탐방로입니다.', array['숲','오름']::text[], false),
+  ('sample', 'S019', '동문재래시장', '쇼핑', '제주시', '제주특별자치도 제주시 이도일동', 33.512, 126.5283, '/photos/S019.jpg', 'thddbwnd · CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:Jeju_dongmun_market_4.JPG', '제주시에서 가장 큰 재래시장입니다. 해산물과 감귤, 야시장 먹거리를 구경하며 간단히 식사하기 좋습니다.', '제주시에서 가장 큰 재래시장입니다.', array['시장']::text[], false),
+  ('sample', 'S032', '용두암', '관광지', '제주시', '제주특별자치도 제주시 용담이동', 33.5161, 126.5119, '/photos/S032.jpg', 'Bohao Zhao · CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%A3%BC_%ED%95%B4%EC%95%88_Yongduam_Rock_-_panoramio.jpg', '용이 머리를 든 모양의 바위입니다. 공항에서 가까워 여행 첫날이나 마지막 날 잠깐 들르기 좋습니다.', '용이 머리를 든 모양의 바위입니다.', array['바다','사진']::text[], false),
+  ('sample', 'S039', '제주돌문화공원', '문화시설', '제주시', '제주특별자치도 제주시 조천읍', 33.45, 126.66, '/photos/S039.jpg', 'Bernard Gagnon · CC0', 'https://commons.wikimedia.org/wiki/File:Jeju_Stone_Park_11.jpg', '제주의 돌과 설화를 주제로 한 넓은 공원과 박물관입니다. 돌하르방과 전통 초가를 보며 제주의 역사를 느낍니다.', '제주의 돌과 설화를 주제로 한 넓은 공원과 박물관입니다.', array['역사','박물관']::text[], false),
+  ('sample', 'S060', '국수문화거리', '음식점', '제주시', '제주특별자치도 제주시 일도이동', 33.5045, 126.533, '/photos/S060.jpg', 'Seefooddiet · CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Gogi-guksu_2024.jpg', '제주 고기국수 식당이 모여 있는 거리입니다. 돼지 뼈 육수에 수육을 올린 고기국수를 맛볼 수 있습니다.', '제주 고기국수 식당이 모여 있는 거리입니다.', array['시장']::text[], false)
+on conflict (source, source_id) do update set
+  title = excluded.title, category = excluded.category, area = excluded.area, address = excluded.address,
+  lat = excluded.lat, lng = excluded.lng, image_url = excluded.image_url, image_credit = excluded.image_credit,
+  image_source_url = excluded.image_source_url, overview = excluded.overview, one_liner = excluded.one_liner,
+  theme_tags = excluded.theme_tags, indoor = excluded.indoor, updated_at = now();

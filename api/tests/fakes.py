@@ -42,9 +42,10 @@ class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
 
-    def list_spots(self, page=1, size=20):
+    def list_spots(self, page=1, size=20, area=None):
+        rows = [s for s in self.spots if area is None or s["area"] == area]
         start = (page - 1) * size
-        return self.spots[start : start + size], len(self.spots)
+        return rows[start : start + size], len(rows)
 
     def get_spot(self, spot_id):
         return next((s for s in self.spots if s["id"] == spot_id), None)
