@@ -35,6 +35,13 @@ export function LanguageSection() {
             </li>
           ))}
         </ul>
+        <p className="text-sm">
+          {HOME_COPY.languageStoryReverse.before}{" "}
+          <span lang="en" className="rounded bg-sand px-1.5 py-0.5 font-semibold">
+            “{HOME_COPY.languageStoryReverse.english}”
+          </span>
+          {HOME_COPY.languageStoryReverse.after}
+        </p>
         <p className="text-sm font-semibold text-primary">{HOME_COPY.languageStoryLesson}</p>
       </div>
 

@@ -71,6 +71,12 @@ export const HOME_COPY = {
   languageStory:
     "최근 홍콩 여행에서 정산하려고 영수증을 번역기로 비춰 봤더니, 무엇을 샀는지 알 수가 없었어요.",
   languageStoryExamples: ["가쿠 카사 다우사 다우사 탕수수", "금레주 고력 3분말"],
+  // 반대 입장: 제주에 온 외국인도 같은 일을 겪을 수 있다는 예. 몸국(모자반을 넣은 돼지고기 국)이 글자 그대로 번역되면 이렇게 됩니다.
+  languageStoryReverse: {
+    before: "반대로 외국인도 '원조 할머니 몸국'이",
+    english: "Original Grandmother Body Soup",
+    after: "이라고 번역돼 나온다면 깜짝 놀랄 거예요.",
+  },
   languageStoryLesson:
     "공식 번역이 있었다면 이런 일을 막고, 더 계획적이고 재밌고 맛있게 여행을 즐길 수 있었을 거예요.",
   qrTitle: "QR 하나로, 같은 공식 번역",
