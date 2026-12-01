@@ -1,7 +1,9 @@
 // 언어 걱정 없이: QR 하나로 어디서나 같은 공식 번역본을 본다는 것을 가장 크게 보여 줍니다.
 // 여행 오는 사람은 거의 모두 휴대폰이 있으니, 종이 메뉴 카드보다 "찍으면 열리는 하나의 번역"이 더 확실하기 때문입니다.
-import { CheckCircle2, QrCode, Smartphone } from "lucide-react";
+import { CheckCircle2, QrCode, ReceiptText, Smartphone } from "lucide-react";
 import { HOME_COPY } from "@/lib/brand";
+import { LANGUAGE_STORY_PHOTO } from "@/lib/homeData";
+import { ZoomablePhoto } from "./ZoomablePhoto";
 
 export function LanguageSection() {
   return (
@@ -11,6 +13,29 @@ export function LanguageSection() {
           {HOME_COPY.languageTitle}
         </h2>
         <p className="text-sm text-muted">{HOME_COPY.languageDescription}</p>
+      </div>
+
+      {/* 발표자의 경험을 먼저 보여 주고(문제), 바로 아래 QR 공식 번역(해결)으로 이어지게 합니다. */}
+      <div className="space-y-2 rounded-card border border-line bg-surface p-4">
+        <p className="flex items-center gap-2 font-bold">
+          <ReceiptText size={18} className="text-secondary" aria-hidden="true" />
+          {HOME_COPY.languageStoryTitle}
+        </p>
+        <p className="text-sm">{HOME_COPY.languageStory}</p>
+        <figure className="max-w-md space-y-1">
+          <div className="relative aspect-[71/30] overflow-hidden rounded-xl ring-1 ring-line">
+            <ZoomablePhoto photo={LANGUAGE_STORY_PHOTO} sizes="(min-width: 768px) 448px, 100vw" />
+          </div>
+          <figcaption className="text-[11px] text-muted">사진: {LANGUAGE_STORY_PHOTO.credit} (가게·결제 정보는 잘라 냄)</figcaption>
+        </figure>
+        <ul className="flex flex-wrap gap-1.5" aria-label="번역기가 옮긴 영수증 품목">
+          {HOME_COPY.languageStoryExamples.map((text) => (
+            <li key={text} className="rounded-pill bg-sand px-2.5 py-1 text-xs text-muted">
+              “{text}”
+            </li>
+          ))}
+        </ul>
+        <p className="text-sm font-semibold text-primary">{HOME_COPY.languageStoryLesson}</p>
       </div>
 
       <div>

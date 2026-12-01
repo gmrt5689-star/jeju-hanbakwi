@@ -416,3 +416,11 @@ export const FOOD_PHOTOS: { name: string; photo: Photo }[] = [
     photo: { src: "/photos/food-chicken.jpg", alt: "양념치킨과 후라이드치킨 반반", credit: "ewhity · CC0", sourceUrl: "https://commons.wikimedia.org/wiki/File:Korean_fried_chicken_(banban).jpg" },
   },
 ];
+
+// 언어 도움 "직접 겪어 보니" 카드의 사진: 발표자가 홍콩에서 받은 영수증을 번역기로 비춘 화면.
+// 품목 줄만 남기고 가게 번호·전화·결제 번호·날짜·바코드는 잘라 냈습니다.
+export const LANGUAGE_STORY_PHOTO: Photo = {
+  src: "/photos/hongkong-receipt-items.jpg",
+  alt: "번역기로 비춘 홍콩 편의점 영수증. 품목이 \"가쿠 카사 다우사 다우사 탕수수\"처럼 알아볼 수 없게 번역됨",
+  credit: "직접 촬영",
+};

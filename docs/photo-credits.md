@@ -22,6 +22,7 @@
 | `S009.jpg` | 오설록 티뮤지엄 | 골뱅이 | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:O%27Sulloc_Tea_Museum,_Jeju_(%EC%98%A4%EC%84%A4%EB%A1%9D_%EB%85%B9%EC%B0%A8%EB%B0%95%EB%AC%BC%EA%B4%80,_%EC%A0%9C%EC%A3%BC)_-_panoramio.jpg) |
 | `web/public/photos/osulloc-field-original.jpg` | 오설록 녹차밭(티뮤지엄 전망대에서) | 제주특별자치도 (제주데이터허브 「제주특별자치도_무장애여행정보_오설록」) | ⏳ 데이터 페이지에 이용 조건이 적혀 있지 않음 — 공공기관 공개 자료로 출처를 표시해 씀 | [보기](https://jejudatahub.net/data/view/data/TOURISM/635) · 원본 그대로(크기만 1600×1200 으로 줄임) |
 | `web/public/photos/suwolbong-view-mine.jpg` | 수월봉에서 내려다본 차귀도와 바다 | 직접 촬영 | 직접 찍은 사진(저작권 본인) | 크기만 1600px 너비로 줄임 |
+| `web/public/photos/hongkong-receipt-items.jpg` | 언어 도움: 홍콩 영수증을 번역기로 비춘 화면 | 직접 촬영 | 직접 찍은 사진(저작권 본인) | 품목 줄만 잘라 냄(가게 번호·전화·결제 번호·날짜·바코드 제외) |
 | `web/public/photos/sanbangsan-olle10.jpg` | 제주올레 10코스에서 본 사계 해안과 산방산 | Jeju Olle Foundation (사단법인 제주올레) | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Jejuolle_Route_10.jpg) · 크기만 1600×1067 로 줄임 |
 | `web/public/photos/hyeongjeseom-kto.jpg` | 사계 바닷가에서 본 형제섬 | 제주관광공사 비짓제주 (한국관광공사 관광정보, 위기브 "형제섬" 페이지에 실림) | ⏳ 공공누리 유형 미확인(관광공사 사진은 보통 제1유형 또는 제3유형) — 바꾸지 않고 출처를 밝혀 씀 | [보기](https://www.wegive.co.kr/contents/wetownDetail/128793) · 원본 그대로(940×627), 사진 속 © 표시 유지 |
 | `api/static/photos/D001.jpg` | 중문색달해수욕장 (더미 데이터용, 위 사진과 같은 파일) | Yoo Chung | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Beach_at_Jungmun_Tourism_Complex.jpg) |
