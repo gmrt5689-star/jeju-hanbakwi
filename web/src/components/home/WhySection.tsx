@@ -1,9 +1,8 @@
-// 왜 서구권 여행자인가요: 내국인 추세 막대그래프 → 방문객 구성 원그래프 → 쏠림 지표(80% 기준선, 사드 전후)
-// → "달걀을 한 바구니에". 발표에서 "왜 서구권인가"를 숫자로 보여 주는 구역입니다.
+// 왜 여러 나라로 고객을 넓혀야 할까요: 내국인 추세 막대그래프 → 방문객 구성 원그래프
+// → 쏠림 지표(중국 한 나라 70.2%, 사드 전후) → "달걀을 한 바구니에". 발표에서 "왜 분산인가"를 숫자로 보여 주는 구역입니다.
 import { Egg, TrendingDown } from "lucide-react";
 import { HOME_COPY } from "@/lib/brand";
 import {
-  DEPENDENCY_LIMIT,
   DOMESTIC_PHASES,
   DOMESTIC_TREND,
   FOREIGN_SHARE_2025,
@@ -37,7 +36,9 @@ export function WhySection() {
     { label: "내국인", value: VISITORS_2025.domestic, color: "var(--chart-domestic)" },
     { label: "외국인", value: VISITORS_2025.foreign, color: "var(--color-primary)" },
   ];
-  const chinese = sumPercent(FOREIGN_SHARE_2025, (c) => c.group === "chinese");
+  // 외교 문제로 흔들릴 수 있는 건 중국 한 나라, 중국어권 합계는 참고로만 보여 줍니다.
+  const china = sumPercent(FOREIGN_SHARE_2025, (c) => c.label === "중국");
+  const chineseSphere = sumPercent(FOREIGN_SHARE_2025, (c) => c.group === "chinese");
   const drop = changePercent(THAAD_DROP.before, THAAD_DROP.after);
 
   return (
@@ -91,20 +92,20 @@ export function WhySection() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {/* 쏠림 지표: 막대에 80% 기준선을 그어 넘어선 것을 한눈에 보이게 합니다. */}
+        {/* 쏠림 지표: 진한 막대는 중국 한 나라, 옅은 부분은 대만·홍콩(같은 언어권)입니다. */}
         <div className="space-y-2 rounded-card bg-surface p-4 ring-1 ring-line">
           <p className="text-sm text-muted">{HOME_COPY.whyDependencyLabel}</p>
-          <p className="text-2xl font-extrabold text-primary">{chinese}%</p>
+          <p className="text-2xl font-extrabold text-primary">{china}%</p>
           <div
-            className="relative h-3 rounded-pill bg-sand"
+            className="flex h-3 overflow-hidden rounded-pill bg-sand"
             role="img"
-            aria-label={`중국어권 ${chinese}%, 기준선 ${DEPENDENCY_LIMIT}% 넘음`}
+            aria-label={`중국 ${china}%, 대만·홍콩까지 합치면 ${chineseSphere}%`}
           >
-            <div className="h-3 rounded-pill bg-primary" style={{ width: `${Math.min(chinese, 100)}%` }} />
-            <div className="absolute -top-1 h-5 w-0.5 bg-ink" style={{ left: `${DEPENDENCY_LIMIT}%` }} />
+            <div className="h-3 bg-primary" style={{ width: `${Math.min(china, 100)}%` }} />
+            <div className="h-3 bg-primary/40" style={{ width: `${Math.max(0, chineseSphere - china)}%` }} />
           </div>
-          <p className="text-right text-[11px] text-muted" style={{ paddingRight: `${100 - DEPENDENCY_LIMIT - 4}%` }}>
-            {DEPENDENCY_LIMIT}%
+          <p className="text-xs text-muted">
+            {HOME_COPY.whyDependencyBreakdown} {chineseSphere}%
           </p>
           <p className="text-xs text-muted">{HOME_COPY.whyDependencyNote}</p>
         </div>

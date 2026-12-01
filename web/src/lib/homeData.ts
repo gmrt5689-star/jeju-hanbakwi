@@ -134,8 +134,8 @@ export const WEST_SPOTS: WestSpot[] = [
   },
 ];
 
-// 산방산 권역으로 한꺼번에 묶어 보여 줄 곳 (서로 차로 15분 안쪽)
-export const SANBANG_BUNDLE_IDS = ["sanbangsan", "osulloc", "carbonated-spring"];
+// 수월봉·대정·산방산 권역으로 한꺼번에 묶어 보여 줄 곳 (서로 차로 30분 안쪽)
+export const WEST_BUNDLE_IDS = ["suwolbong", "sanbangsan", "osulloc", "carbonated-spring"];
 
 // 제주 내국인 관광객 (단위: 만 명). 2024·2025년은 기사로 확인한 값,
 // 그 이전은 연도별 전체 관광객에서 외국인을 뺀 대략값입니다.
@@ -170,6 +170,7 @@ export const DOMESTIC_PHASES: TrendPhase[] = [
 export const VISITORS_2025 = { domestic: 1162, foreign: 224 };
 
 // 외국인 관광객의 국적 비율 (2025년, %). group 으로 중국어권·서구권·그 밖을 나눠 색을 다르게 칠합니다.
+// 사드처럼 외교 문제로 흔들리는 위험은 중국 한 나라(70.2%)에 해당하고, 대만·홍콩은 언어권만 같습니다.
 export type CountryGroup = "chinese" | "western" | "other";
 export const FOREIGN_SHARE_2025: { label: string; percent: number; group: CountryGroup }[] = [
   { label: "중국", percent: 70.2, group: "chinese" },
@@ -180,9 +181,6 @@ export const FOREIGN_SHARE_2025: { label: string; percent: number; group: Countr
   { label: "싱가포르", percent: 2.1, group: "other" },
   { label: "기타", percent: 8.9, group: "other" },
 ];
-
-// 한쪽에 쏠렸을 때 위험하다고 보는 기준선(%)
-export const DEPENDENCY_LIMIT = 80;
 
 // 사드 갈등 전후 제주 외국인 관광객 (단위: 만 명)
 export const THAAD_DROP = { beforeYear: 2016, before: 360, afterYear: 2017, after: 123 };

@@ -28,10 +28,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             {/* 첫 화면 안의 구역으로 이동하는 메뉴. 좁은 화면에서는 가로로 밀어서 봅니다. */}
             <nav aria-label="첫 화면 구역" className="no-scrollbar flex gap-4 overflow-x-auto text-sm text-muted">
+              <a href="#why" className="shrink-0 hover:text-ink">왜 넓혀야 할까</a>
               <a href="#regions" className="shrink-0 hover:text-ink">권역 일정</a>
-              <a href="#west" className="shrink-0 hover:text-ink">수월봉</a>
-              <a href="#why" className="shrink-0 hover:text-ink">왜 서구권</a>
-              <a href="#legend" className="shrink-0 hover:text-ink">산방산 권역</a>
+              <a href="#legend" className="shrink-0 hover:text-ink">서부 권역</a>
               <a href="#oreum" className="shrink-0 hover:text-ink">오름</a>
               <a href="#food" className="shrink-0 hover:text-ink">먹거리</a>
               <a href="#language" className="shrink-0 hover:text-ink">언어 도움</a>
