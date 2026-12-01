@@ -286,6 +286,8 @@ export type FoodGroup = {
   id: "land" | "sea" | "air";
   title: string;
   subtitle: string;
+  // 부제 오른쪽에 붙이는 작은 귀여운 그림(이모지)과, 화면 읽기 프로그램이 읽을 이름
+  emoji: { char: string; label: string };
   items: string[];
   note: string;
 };
@@ -295,6 +297,7 @@ export const FOOD_GROUPS: FoodGroup[] = [
     id: "land",
     title: "육",
     subtitle: "땅에서",
+    emoji: { char: "🐮🐷", label: "소와 흑돼지" },
     items: ["흑돼지", "소고기", "양고기", "말고기"],
     note: "흑돼지와 소고기가 무척 맛있고, 기호에 따라 양고기와 말고기도 맛볼 수 있어요.",
   },
@@ -302,6 +305,7 @@ export const FOOD_GROUPS: FoodGroup[] = [
     id: "sea",
     title: "해",
     subtitle: "바다에서",
+    emoji: { char: "🐙🦐", label: "문어와 새우" },
     items: ["옥돔", "갈치", "방어", "문어", "해물라면", "전복", "딱새우", "한치"],
     note: "사면이 바다인 섬이라 철마다 다른 해산물을 다양하게 즐길 수 있어요.",
   },
@@ -309,6 +313,7 @@ export const FOOD_GROUPS: FoodGroup[] = [
     id: "air",
     title: "공",
     subtitle: "날개 달린 것",
+    emoji: { char: "🐥🦆", label: "병아리와 오리" },
     items: ["치킨", "삼계탕"],
     note: "익숙한 치킨 프랜차이즈(bhc, 교촌 등)와 배달 서비스가 잘 갖춰져 있어, 낯선 음식이 부담스러운 날에도 걱정 없어요.",
   },

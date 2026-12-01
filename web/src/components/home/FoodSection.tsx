@@ -28,6 +28,9 @@ export function FoodSection() {
                 <p>
                   <span className="text-xl font-extrabold">{group.title}</span>{" "}
                   <span className="text-sm text-muted">{group.subtitle}</span>
+                  <span role="img" aria-label={group.emoji.label} className="ml-1 text-lg leading-none">
+                    {group.emoji.char}
+                  </span>
                 </p>
               </div>
               <ul className="flex flex-wrap gap-1.5" aria-label={`${group.title} 음식`}>
