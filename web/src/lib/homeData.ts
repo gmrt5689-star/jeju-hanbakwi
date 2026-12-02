@@ -1,3 +1,4 @@
+import type { Copy } from "./revision";
 // 첫 화면에 보여 줄 임시 데이터입니다.
 // 지금 단계(1일차)에는 서버(api)가 없어서 여기에 적어 둡니다.
 // 서버를 만든 뒤에는 이 값들을 api 에서 받아 오도록 옮겨야 합니다. (AGENTS.md: 데이터는 api 에서)
@@ -8,10 +9,10 @@ export type Region = {
   id: string;
   name: string; // 권역 이름
   area: string; // 대표 지역
-  mountain: string; // 산·오름 (남부처럼 폭포를 넣을 때는 mountainKind 를 "waterfall" 로)
+  mountain: Copy; // 산·오름 (남부처럼 폭포를 넣을 때는 mountainKind 를 "waterfall" 로)
   mountainKind?: "waterfall"; // 첫 칸 아이콘을 산 대신 폭포(물방울)로
   activityKind?: "forest"; // 셋째 칸 아이콘을 위치 표시 대신 숲(나무)으로
-  sea: string; // 바다
+  sea: Copy; // 바다
   activity: string; // 체험·문화
   // 제주공항에서 이 권역의 대표 관광지까지 걸리는 대략적인 시간(분). 길 상황에 따라 달라집니다.
   minutes: Record<TravelMode, number>;
@@ -32,8 +33,8 @@ export const REGIONS: Region[] = [
     id: "west",
     name: "서부",
     area: "한경·안덕",
-    mountain: "산방산",
-    sea: "수월봉·형제섬",
+    mountain: "산방산·형제섬",
+    sea: "수월봉",
     activity: "오설록 녹차밭",
     minutes: { car: 60, bus: 90 },
   },

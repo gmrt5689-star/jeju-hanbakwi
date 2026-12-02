@@ -33,7 +33,7 @@ export function LanguageSection() {
                   className="absolute flex -translate-y-1/2 items-center gap-0.5 whitespace-nowrap rounded-pill bg-primary px-1.5 py-0.5 text-[9px] font-bold text-white shadow sm:text-[11px]"
                   style={{ left: `${x}%`, top: `${y}%` }}
                 >
-                  <span className="sr-only">“{translated}”는 실제로</span>
+                  <span className="sr-only">“{translated}”, 실제로는</span>
                   <ArrowRight size={10} className="shrink-0" aria-hidden="true" />
                   {actual}
                 </li>

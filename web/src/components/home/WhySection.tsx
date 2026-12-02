@@ -1,5 +1,6 @@
 // 왜 여러 나라로 고객을 넓혀야 할까요: 내국인·외국인 추세 막대그래프 → 방문객 구성 원그래프
 // → 쏠림 지표(중국 한 나라 70.2%, 사드 전후) → "달걀을 한 바구니에". 발표에서 "왜 분산인가"를 숫자로 보여 주는 구역입니다.
+import { Revised } from "@/components/Revised";
 import { Egg, TrendingDown } from "lucide-react";
 import { HOME_COPY } from "@/lib/brand";
 import {
@@ -53,7 +54,7 @@ export function WhySection() {
       {/* 운을 띄우는 한마디. 듣는 사람이 아는 말로 시작해야 뒤의 숫자가 와닿습니다. */}
       <blockquote className="space-y-1 border-l-4 border-primary bg-surface px-4 py-3">
         <p className="text-lg font-bold">{HOME_COPY.whyHook}</p>
-        <p className="text-sm text-muted">{HOME_COPY.whyHookNote}</p>
+        <p className="text-sm text-muted"><Revised text={HOME_COPY.whyHookNote} /></p>
       </blockquote>
 
       <div className="space-y-3 rounded-card border border-line bg-surface p-4">
@@ -105,6 +106,9 @@ export function WhySection() {
             <div className="h-3 bg-primary" style={{ width: `${Math.min(china, 100)}%` }} />
             <div className="h-3 bg-primary/40" style={{ width: `${Math.max(0, chineseSphere - china)}%` }} />
           </div>
+          <p className="text-xs text-muted">
+            {HOME_COPY.whyDependencyBreakdown} {chineseSphere}%
+          </p>
           <p className="text-xs text-muted">{HOME_COPY.whyDependencyNote}</p>
         </div>
 
@@ -117,7 +121,7 @@ export function WhySection() {
           <p className="text-sm">
             {THAAD_DROP.beforeYear}년 {THAAD_DROP.before}만 명 → {THAAD_DROP.afterYear}년 {THAAD_DROP.after}만 명
           </p>
-          <p className="text-xs text-muted">{HOME_COPY.whyThaadNote}</p>
+          <p className="text-xs text-muted"><Revised text={HOME_COPY.whyThaadNote} /></p>
         </div>
       </div>
 
@@ -130,7 +134,7 @@ export function WhySection() {
       </div>
 
       <div className="space-y-0.5">
-        <p className="text-[11px] text-muted">{HOME_COPY.whySource}</p>
+        <p className="text-[11px] text-muted"><Revised text={HOME_COPY.whySource} /></p>
         <p className="text-[10px] text-muted">
           {WHY_SOURCE_LINKS.map(({ label, href }, i) => (
             <span key={href}>

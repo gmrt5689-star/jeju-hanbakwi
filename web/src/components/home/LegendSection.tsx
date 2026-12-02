@@ -1,5 +1,6 @@
 // 설문대할망 이야기로 시작해 수월봉·대정·산방산 권역(수월봉, 산방산과 형제섬, 오설록 녹차밭)으로 이어집니다.
 // 숫자(왜 고객을 넓혀야 하나) 다음에 이야기를 두어, 발표가 다시 제주의 풍경으로 돌아오게 합니다.
+import { Revised } from "@/components/Revised";
 import { HOME_COPY } from "@/lib/brand";
 import { EAST_BUNDLE_IDS, EAST_SPOTS, SEOLMUNDAE_STORY, SOUTH_BUNDLE_IDS, SOUTH_SPOTS, WEST_BUNDLE_IDS, WEST_SPOTS } from "@/lib/homeData";
 import { RegionQr } from "./RegionQr";
@@ -37,7 +38,7 @@ export function LegendSection() {
       <div id="legend-south" className="flex scroll-mt-28 flex-wrap items-end justify-between gap-3 sm:flex-nowrap pt-6">
         <div className="space-y-1">
           <h3 className="font-bold">{HOME_COPY.southTitle}</h3>
-          <p className="text-sm text-muted">{HOME_COPY.southDescription}</p>
+          <p className="text-sm text-muted"><Revised text={HOME_COPY.southDescription} /></p>
         </div>
         <RegionQr name={HOME_COPY.southTitle} />
       </div>

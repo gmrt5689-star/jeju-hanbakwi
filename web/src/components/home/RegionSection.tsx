@@ -4,6 +4,7 @@
 // 그다음 이웃 권역끼리는 30~50분이면 옮겨 갈 수 있다는 것을 보여 주어, 하루에 두 권역도 무리가 없다는 걸 알립니다.
 // 이동 수단(렌터카·버스)을 고르면 시간이 바로 바뀌어, 버스는 조금 더 걸린다는 것도 함께 보입니다.
 // 마지막에 권역은 나눠 보는 기준일 뿐 순서대로 돌 필요는 없다는 안내를 덧붙입니다.
+import { Revised } from "@/components/Revised";
 import { useState } from "react";
 import { ArrowLeftRight, Clock, Droplets, Heart, MapPin, Mountain, Plane, Trees, Waves } from "lucide-react";
 import { HOME_COPY } from "@/lib/brand";
@@ -60,11 +61,11 @@ export function RegionSection() {
                 ) : (
                   <Mountain size={14} className="shrink-0 text-secondary" aria-label="산·오름" />
                 )}
-                {region.mountain}
+                <Revised text={region.mountain} />
               </li>
               <li className="flex items-center gap-1.5">
                 <Waves size={14} className="shrink-0 text-secondary" aria-label="바다" />
-                {region.sea}
+                <Revised text={region.sea} />
               </li>
               <li className="flex items-center gap-1.5">
                 {region.activityKind === "forest" ? (
