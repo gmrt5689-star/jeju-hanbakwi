@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { barHeights, changePercent, conicGradient, phaseOf, sumPercent, toPercents } from "./chart";
+import { barHeights, changePercent, conicGradient, phaseOf, stackedBarHeights, sumPercent, toPercents } from "./chart";
+
+describe("stackedBarHeights", () => {
+  it("합계가 가장 큰 칸을 100 으로 맞추고, 칸 안 조각도 같은 기준을 쓴다", () => {
+    expect(stackedBarHeights([[750, 250], [500, 0]])).toEqual([[75, 25], [50, 0]]);
+  });
+
+  it("모두 0 이면 0", () => {
+    expect(stackedBarHeights([[0, 0]])).toEqual([[0, 0]]);
+  });
+});
 
 describe("barHeights", () => {
   it("가장 큰 값을 100 으로 맞춘다", () => {

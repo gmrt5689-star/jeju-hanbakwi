@@ -284,33 +284,35 @@ export const EAST_SPOTS: WestSpot[] = [
 export const EAST_BUNDLE_IDS = ["seongsan-udo", "seopjikoji-pyoseon", "bijarim"];
 // 제주월드컵경기장·군산오름은 뒤에 테마파크 등 다른 묶음으로 옮길 예정이라 지금은 뺐습니다.
 
-// 제주 내국인 관광객 (단위: 만 명). 2024·2025년은 기사로 확인한 값,
-// 그 이전은 연도별 전체 관광객에서 외국인을 뺀 대략값입니다.
-export const DOMESTIC_TREND: { year: number; value: number }[] = [
-  { year: 2011, value: 769 },
-  { year: 2012, value: 801 },
-  { year: 2013, value: 852 },
-  { year: 2014, value: 896 },
-  { year: 2015, value: 1104 },
-  { year: 2016, value: 1225 },
-  { year: 2017, value: 1352 },
-  { year: 2018, value: 1309 },
-  { year: 2019, value: 1356 },
-  { year: 2020, value: 1002 },
-  { year: 2021, value: 1191 },
-  { year: 2022, value: 1380 },
-  { year: 2023, value: 1264 },
-  { year: 2024, value: 1186 },
-  { year: 2025, value: 1162 },
+// 제주 내국인·외국인 관광객 (단위: 만 명, 제주도관광협회 집계).
+// 외국인 2022(8.6만)·2023(70.7만)·2024·2025년은 보도로 확인한 값, 2021년 이전 외국인은 협회 연도별 집계를 옮긴 값입니다.
+// 내국인 2023년 이전은 연도별 전체 관광객에서 외국인을 뺀 값입니다.
+export const VISITOR_TREND: { year: number; domestic: number; foreign: number }[] = [
+  { year: 2011, domestic: 769, foreign: 105 },
+  { year: 2012, domestic: 801, foreign: 168 },
+  { year: 2013, domestic: 852, foreign: 233 },
+  { year: 2014, domestic: 896, foreign: 333 },
+  { year: 2015, domestic: 1104, foreign: 262 },
+  { year: 2016, domestic: 1225, foreign: 360 },
+  { year: 2017, domestic: 1352, foreign: 123 },
+  { year: 2018, domestic: 1309, foreign: 122 },
+  { year: 2019, domestic: 1356, foreign: 173 },
+  { year: 2020, domestic: 1002, foreign: 21 },
+  { year: 2021, domestic: 1191, foreign: 5 },
+  { year: 2022, domestic: 1380, foreign: 9 },
+  { year: 2023, domestic: 1264, foreign: 71 },
+  { year: 2024, domestic: 1186, foreign: 191 },
+  { year: 2025, domestic: 1162, foreign: 224 },
 ];
 
-// 흐름을 네 구간으로 나눠 색을 다르게 칠합니다. (from~to 년도 포함)
+// 흐름을 네 구간으로 나눠 막대 색을 다르게 칠합니다. (from~to 년도 포함)
+// 같은 칸에서 내국인은 이 색 그대로, 외국인은 같은 색을 옅게 해서 위에 얹습니다.
 export type TrendPhase = { label: string; from: number; to: number; color: string };
-export const DOMESTIC_PHASES: TrendPhase[] = [
+export const TREND_PHASES: TrendPhase[] = [
   { label: "꾸준한 성장", from: 2011, to: 2019, color: "var(--color-secondary)" },
   { label: "코로나로 감소", from: 2020, to: 2021, color: "var(--color-muted)" },
   { label: "해외여행이 막혀 반짝 증가", from: 2022, to: 2022, color: "var(--chart-domestic)" },
-  { label: "점점 감소", from: 2023, to: 2025, color: "var(--color-primary)" },
+  { label: "내국인 감소 · 외국인 회복", from: 2023, to: 2025, color: "var(--color-primary)" },
 ];
 
 // 제주 방문객 구성 (2025년, 제주도관광협회 집계, 단위: 만 명)
@@ -327,6 +329,13 @@ export const FOREIGN_SHARE_2025: { label: string; percent: number; group: Countr
   { label: "미국", percent: 2.5, group: "western" },
   { label: "싱가포르", percent: 2.1, group: "other" },
   { label: "기타", percent: 8.9, group: "other" },
+];
+
+// 위 통계를 대조한 자료. 발표 중 질문이 나오면 바로 열어 볼 수 있게 출처 아래에 작은 링크로 남깁니다.
+export const WHY_SOURCE_LINKS: { label: string; href: string }[] = [
+  { label: "서울신문 2026.1.31 (2025년 방문객·국적별)", href: "https://m.seoul.co.kr/news/newsView.php?id=20260131500004" },
+  { label: "헤럴드경제 (외국인 10명 중 7명 중국인)", href: "https://www.heraldk.com/article/2026020117423014177" },
+  { label: "공공데이터포털 제주 관광객 통계", href: "https://www.data.go.kr/data/15007317/fileData.do" },
 ];
 
 // 사드 갈등 전후 제주 외국인 관광객 (단위: 만 명)

@@ -1,14 +1,15 @@
-// 왜 여러 나라로 고객을 넓혀야 할까요: 내국인 추세 막대그래프 → 방문객 구성 원그래프
+// 왜 여러 나라로 고객을 넓혀야 할까요: 내국인·외국인 추세 막대그래프 → 방문객 구성 원그래프
 // → 쏠림 지표(중국 한 나라 70.2%, 사드 전후) → "달걀을 한 바구니에". 발표에서 "왜 분산인가"를 숫자로 보여 주는 구역입니다.
 import { Egg, TrendingDown } from "lucide-react";
 import { HOME_COPY } from "@/lib/brand";
 import {
-  DOMESTIC_PHASES,
-  DOMESTIC_TREND,
+  TREND_PHASES,
+  VISITOR_TREND,
   FOREIGN_SHARE_2025,
   THAAD_DROP,
   VISITORS_2025,
   type CountryGroup,
+  WHY_SOURCE_LINKS,
 } from "@/lib/homeData";
 import { changePercent, sumPercent, type Slice } from "@/lib/chart";
 import { Donut } from "./Donut";
@@ -58,8 +59,8 @@ export function WhySection() {
       <div className="space-y-3 rounded-card border border-line bg-surface p-4">
         <h3 className="text-sm font-semibold">{HOME_COPY.trendTitle}</h3>
         <TrendBars
-          data={DOMESTIC_TREND}
-          phases={DOMESTIC_PHASES}
+          data={VISITOR_TREND}
+          phases={TREND_PHASES}
           label={HOME_COPY.trendTitle}        />
         <p className="text-sm text-muted">{HOME_COPY.trendNote}</p>
       </div>
@@ -128,7 +129,19 @@ export function WhySection() {
         </div>
       </div>
 
-      <p className="text-[11px] text-muted">{HOME_COPY.whySource}</p>
+      <div className="space-y-0.5">
+        <p className="text-[11px] text-muted">{HOME_COPY.whySource}</p>
+        <p className="text-[10px] text-muted">
+          {WHY_SOURCE_LINKS.map(({ label, href }, i) => (
+            <span key={href}>
+              {i > 0 && " · "}
+              <a href={href} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">
+                {label}
+              </a>
+            </span>
+          ))}
+        </p>
+      </div>
     </section>
   );
 }

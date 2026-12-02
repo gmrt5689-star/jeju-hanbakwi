@@ -42,6 +42,16 @@ export function barHeights(values: number[]): number[] {
   return values.map((v) => Math.round((Math.max(0, v) / max) * 1000) / 10);
 }
 
+/**
+ * 쌓은 막대(내국인 위에 외국인)의 칸별 높이. 합계가 가장 큰 해를 100 으로 맞춥니다.
+ * 각 칸을 따로 100 에 맞추면 크기 비교가 틀려지므로 모든 칸이 같은 기준을 씁니다.
+ */
+export function stackedBarHeights(rows: number[][]): number[][] {
+  const max = Math.max(0, ...rows.map((row) => row.reduce((a, v) => a + Math.max(0, v), 0)));
+  if (max <= 0) return rows.map((row) => row.map(() => 0));
+  return rows.map((row) => row.map((v) => Math.round((Math.max(0, v) / max) * 1000) / 10));
+}
+
 /** 해당 년도가 들어가는 구간을 찾습니다. 없으면 undefined. */
 export function phaseOf<T extends { from: number; to: number }>(year: number, phases: T[]): T | undefined {
   return phases.find((p) => year >= p.from && year <= p.to);
