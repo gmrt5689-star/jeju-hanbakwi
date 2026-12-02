@@ -115,8 +115,11 @@ export const HOME_COPY = {
 };
 
 // 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록
+// 머리말 메뉴: 발표의 차별화 기능(여러 언어 음식 찾기, QR 메뉴)을 홈 바로 옆에 둡니다.
 export const NAV_ITEMS = [
   { href: "/", label: "홈", icon: "home" },
+  { href: "/dishes", label: "음식 찾기", icon: "utensils" },
+  { href: "/menu", label: "QR 메뉴", icon: "qr" },
   { href: "/explore", label: "탐색", icon: "compass" },
 ] as const;
 
