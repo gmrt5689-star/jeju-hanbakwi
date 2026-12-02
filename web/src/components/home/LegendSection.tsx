@@ -2,6 +2,7 @@
 // 숫자(왜 고객을 넓혀야 하나) 다음에 이야기를 두어, 발표가 다시 제주의 풍경으로 돌아오게 합니다.
 import { HOME_COPY } from "@/lib/brand";
 import { EAST_BUNDLE_IDS, EAST_SPOTS, SEOLMUNDAE_STORY, SOUTH_BUNDLE_IDS, SOUTH_SPOTS, WEST_BUNDLE_IDS, WEST_SPOTS } from "@/lib/homeData";
+import { RegionQr } from "./RegionQr";
 import { SpotCards } from "./SpotCard";
 
 export function LegendSection() {
@@ -23,23 +24,32 @@ export function LegendSection() {
       </div>
 
       {/* 서쪽에 가까이 모인 네 곳을 한 묶음으로 보여 줘서 하루 코스로 떠올리게 합니다. */}
-      <div className="space-y-1 pt-2">
-        <h3 className="font-bold">{HOME_COPY.bundleTitle}</h3>
-        <p className="text-sm text-muted">{HOME_COPY.bundleDescription}</p>
+      <div id="legend-west" className="flex scroll-mt-28 flex-wrap items-end justify-between gap-3 sm:flex-nowrap pt-2">
+        <div className="space-y-1">
+          <h3 className="font-bold">{HOME_COPY.bundleTitle}</h3>
+          <p className="text-sm text-muted">{HOME_COPY.bundleDescription}</p>
+        </div>
+        <RegionQr name={HOME_COPY.bundleTitle} />
       </div>
       <SpotCards spots={WEST_SPOTS} ids={WEST_BUNDLE_IDS} />
 
       {/* 남쪽 중문·서귀포도 같은 방식으로 하루 코스로 묶어 보여 줍니다. */}
-      <div className="space-y-1 pt-6">
-        <h3 className="font-bold">{HOME_COPY.southTitle}</h3>
-        <p className="text-sm text-muted">{HOME_COPY.southDescription}</p>
+      <div id="legend-south" className="flex scroll-mt-28 flex-wrap items-end justify-between gap-3 sm:flex-nowrap pt-6">
+        <div className="space-y-1">
+          <h3 className="font-bold">{HOME_COPY.southTitle}</h3>
+          <p className="text-sm text-muted">{HOME_COPY.southDescription}</p>
+        </div>
+        <RegionQr name={HOME_COPY.southTitle} />
       </div>
       <SpotCards spots={SOUTH_SPOTS} ids={SOUTH_BUNDLE_IDS} />
 
       {/* 동쪽 성산·표선도 같은 방식으로 하루 코스로 묶어 보여 줍니다. */}
-      <div className="space-y-1 pt-6">
-        <h3 className="font-bold">{HOME_COPY.eastTitle}</h3>
-        <p className="text-sm text-muted">{HOME_COPY.eastDescription}</p>
+      <div id="legend-east" className="flex scroll-mt-28 flex-wrap items-end justify-between gap-3 sm:flex-nowrap pt-6">
+        <div className="space-y-1">
+          <h3 className="font-bold">{HOME_COPY.eastTitle}</h3>
+          <p className="text-sm text-muted">{HOME_COPY.eastDescription}</p>
+        </div>
+        <RegionQr name={HOME_COPY.eastTitle} />
       </div>
       <SpotCards spots={EAST_SPOTS} ids={EAST_BUNDLE_IDS} />
 
