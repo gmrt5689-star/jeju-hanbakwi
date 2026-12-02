@@ -429,6 +429,13 @@ export const FOOD_PHOTOS: { name: string; photo: Photo }[] = [
 
 // 언어 도움 "직접 겪어 보니" 카드의 사진: 발표자가 홍콩에서 받은 영수증을 번역기로 비춘 화면.
 // 품목 줄만 남기고 가게 번호·전화·결제 번호·날짜·바코드는 잘라 냈습니다.
+// 맵기 오해 경험담의 사진: 컵라면 뚜껑의 1~8 눈금(나트륨 함량 비교 표시)을 외국인이 맵기 단계로 읽습니다.
+export const SPICE_STORY_PHOTO: Photo = {
+  src: "/photos/cupramen-sodium.webp",
+  alt: "컵라면 뚜껑. 위쪽의 1부터 8까지 반원 눈금은 맵기가 아니라 나트륨 함량 비교 표시",
+  credit: "직접 촬영",
+};
+
 export const LANGUAGE_STORY_PHOTO: Photo = {
   src: "/photos/hongkong-receipt-items.jpg",
   alt: "번역기로 비춘 홍콩 편의점 영수증. 품목이 \"가쿠 카사 다우사 다우사 탕수수\"처럼 알아볼 수 없게 번역됨",

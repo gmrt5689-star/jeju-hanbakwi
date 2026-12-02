@@ -1,0 +1,94 @@
+// 제주 음식 사전 검색(화면 없이 테스트하는 순수 함수).
+// 1) 검색어의 글자 모양으로 어느 나라 말인지 알아내고, 2) 네 언어 이름·다른 표기 어디든 걸리면 찾고,
+// 3) 재료(갈래)에 걸리면 그 갈래의 요리를 모두, 요리 이름에만 걸리면 그 요리만 갈래 아래에 묶어 돌려줍니다.
+import { DISH_FAMILIES, DISH_GROUPS, DISHES, type Dish, type DishFamily, type DishGroupId } from "./dishData";
+import { MENU_LANGS, type MenuLang } from "./menuData";
+
+/** 비교용으로 다듬기: 소문자, 띄어쓰기·문장부호 없애기. */
+export function normalize(text: string): string {
+  return text.toLowerCase().replace(/[\s()（）·,.'’\-]/g, "");
+}
+
+const HANGUL = /[가-힣]/;
+const KANA = /[぀-ヿ]/;
+const HAN = /[一-鿿]/;
+
+/**
+ * 검색어가 어느 나라 말인지. 한글 → ko, 가나 → ja, 영문 → en.
+ * 한자만 있으면 일본어·간체·번체 모두 가능하므로, 어느 쪽 이름에 더 많이 걸리는지 보고 정합니다. (같으면 간체)
+ */
+export function detectLang(query: string): MenuLang {
+  if (HANGUL.test(query)) return "ko";
+  if (KANA.test(query)) return "ja";
+  if (HAN.test(query)) {
+    const q = normalize(query);
+    const hits = (lang: MenuLang) =>
+      [...DISHES.map((d) => d.name[lang]), ...DISH_FAMILIES.map((f) => f.name[lang])].filter((n) => normalize(n).includes(q)).length;
+    // 간체·번체·일본어 이름 중 가장 많이 걸리는 쪽 (같으면 간체 → 번체 → 일본어 순)
+    const best = (["zh", "zh-Hant", "ja"] as const).reduce((a, b) => (hits(b) > hits(a) ? b : a));
+    return best;
+  }
+  return "en";
+}
+
+function terms(item: { name: Record<MenuLang, string>; aliases?: string[] }): string[] {
+  return [...MENU_LANGS.map((l) => item.name[l]), ...(item.aliases ?? [])].map(normalize).filter(Boolean);
+}
+
+/** 검색어가 이 이름들에 걸리는지. 이름 일부를 쳐도 되고("갈치조" → 갈치조림), 이름이 들어간 긴 말을 쳐도 됩니다("갈치요리" → 갈치). */
+function matches(q: string, list: string[]): boolean {
+  return list.some((t) => t.includes(q) || (q.length >= 2 && t.length >= 2 && q.includes(t)));
+}
+
+export type DishGroup = { family: DishFamily; dishes: Dish[]; wholeFamily: boolean };
+
+/** 검색 결과: 알아낸 언어와, 재료(갈래)별로 묶은 요리. 재료가 통째로 걸린 갈래를 먼저 보여 줍니다. */
+export function searchDishes(query: string): { lang: MenuLang; groups: DishGroup[] } {
+  const q = normalize(query);
+  const lang = detectLang(query);
+  if (!q) return { lang, groups: [] };
+
+  const groups: DishGroup[] = [];
+  for (const family of DISH_FAMILIES) {
+    const own = DISHES.filter((d) => d.family === family.id);
+    const familyTerms = terms(family);
+    // 재료 이름 자체(또는 그 일부)를 쳤으면 갈래 통째로: "갈치", "갈"
+    if (familyTerms.some((t) => t.includes(q))) {
+      groups.push({ family, dishes: own, wholeFamily: true });
+      continue;
+    }
+    // 요리 이름을 좁혀 쳤으면 그 요리만: "갈치조" → 갈치조림 (재료 이름이 들어 있어도 요리가 먼저)
+    const narrow = own.filter((d) => terms(d).some((t) => t.includes(q)));
+    if (narrow.length) {
+      groups.push({ family, dishes: narrow, wholeFamily: false });
+      continue;
+    }
+    // 재료 이름이 들어간 긴 말이면 갈래 통째로: "갈치요리"
+    if (matches(q, familyTerms)) {
+      groups.push({ family, dishes: own, wholeFamily: true });
+      continue;
+    }
+    const loose = own.filter((d) => matches(q, terms(d)));
+    if (loose.length) groups.push({ family, dishes: loose, wholeFamily: false });
+  }
+  return { lang, groups: [...groups.filter((g) => g.wholeFamily), ...groups.filter((g) => !g.wholeFamily)] };
+}
+
+export type DishSection = { group: (typeof DISH_GROUPS)[number]; families: DishGroup[] };
+
+/** 재료별 결과를 대분류(육·해·공) 아래로 한 번 더 묶습니다. 대분류 순서는 육 → 해 → 공, 그 안의 순서는 그대로. */
+export function bySection(groups: readonly DishGroup[]): DishSection[] {
+  return DISH_GROUPS.map((group) => ({ group, families: groups.filter((g) => g.family.group === group.id) })).filter(
+    (s) => s.families.length > 0,
+  );
+}
+
+/** 둘러보기: 대분류에 속한 재료들. */
+export function familiesIn(groupId: DishGroupId): DishFamily[] {
+  return DISH_FAMILIES.filter((f) => f.group === groupId);
+}
+
+/** 둘러보기: 재료에 속한 요리들. */
+export function dishesIn(familyId: string): Dish[] {
+  return DISHES.filter((d) => d.family === familyId);
+}

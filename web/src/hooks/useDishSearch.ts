@@ -1,0 +1,47 @@
+"use client";
+
+// 음식 찾기 화면의 상태.
+// - 검색: 검색어를 주소(?q=)와 맞춰 두어, 결과를 링크나 QR 로 그대로 나눌 수 있게 합니다. 치는 즉시 다시 계산합니다.
+// - 둘러보기: 검색어가 없을 때 대분류(육·해·공) → 재료 → 요리 순서로 한 단계씩 내려갑니다.
+// - 언어: 검색할 때는 검색어에서 알아낸 언어, 둘러볼 때는 손님이 고른 언어로 보여 줍니다.
+import { useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import type { DishGroupId } from "@/lib/dishData";
+import { searchDishes } from "@/lib/dishSearch";
+import type { MenuLang } from "@/lib/menuData";
+
+export function useDishSearch() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [query, setQuery] = useState(params.get("q") ?? "");
+  const [browseLang, setBrowseLang] = useState<MenuLang>("en");
+  const [groupId, setGroupId] = useState<DishGroupId | null>(null);
+  const [familyId, setFamilyId] = useState<string | null>(null);
+
+  const result = useMemo(() => searchDishes(query), [query]);
+  const typed = query.trim().length > 0;
+
+  function update(next: string) {
+    setQuery(next);
+    // 기록을 쌓지 않고 주소만 바꿉니다(뒤로 가기가 글자마다 걸리지 않게).
+    const qs = next.trim() ? `?q=${encodeURIComponent(next.trim())}` : "";
+    router.replace(`${pathname}${qs}`, { scroll: false });
+  }
+
+  return {
+    query,
+    setQuery: update,
+    typed,
+    lang: typed ? result.lang : browseLang,
+    setBrowseLang,
+    groups: result.groups,
+    groupId,
+    familyId,
+    openGroup: (id: DishGroupId | null) => {
+      setGroupId(id);
+      setFamilyId(null);
+    },
+    openFamily: setFamilyId,
+  };
+}

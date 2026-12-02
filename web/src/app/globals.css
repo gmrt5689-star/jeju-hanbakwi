@@ -7,6 +7,7 @@
 @theme {
   --color-primary: #f26b1d; /* 감귤 오렌지: 주요 버튼, 선택된 칩 */
   --color-primary-dark: #d4560f; /* 버튼 눌림·호버 */
+  --color-alert: #c2410c; /* 알레르기 경고: 메뉴에 고른 재료가 들어 있을 때 (QR 메뉴 화면) */
   --color-secondary: #0f766e; /* 바다 틸: 태그, 링크 */
   --color-ink: #1f2430; /* 본문 글자 */
   --color-muted: #6b7280; /* 보조 글자 */

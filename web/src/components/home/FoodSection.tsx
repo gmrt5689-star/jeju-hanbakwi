@@ -1,7 +1,9 @@
 // 육해공 제주 먹거리: 땅(육)·바다(해)·날개 달린 것(공) 세 묶음.
 // 다양하게 먹는 즐거움이 제주의 큰 장점이라는 점을 보여 주고, 아래 "언어 걱정 없이"의 메뉴 카드로 이어집니다.
-import { Beef, Drumstick, Fish } from "lucide-react";
-import { HOME_COPY } from "@/lib/brand";
+import Link from "next/link";
+import { ArrowRight, Beef, Drumstick, Fish, Search } from "lucide-react";
+import { btnOutline } from "@/components/ui";
+import { DISHES_PAGE_COPY, HOME_COPY } from "@/lib/brand";
 import { FOOD_GROUPS, FOOD_PHOTOS, type FoodGroup } from "@/lib/homeData";
 import { ZoomablePhoto } from "./ZoomablePhoto";
 
@@ -67,6 +69,15 @@ export function FoodSection() {
           </li>
         ))}
       </ul>
+
+      {/* 어느 나라 말로 쳐도 공식 번역과 사진이 나오는 음식 찾기(예시)로 이어집니다. */}
+      <div className="flex justify-center">
+        <Link href="/dishes" className={btnOutline}>
+          <Search size={16} aria-hidden="true" />
+          {DISHES_PAGE_COPY.open}
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
     </section>
   );
 }
