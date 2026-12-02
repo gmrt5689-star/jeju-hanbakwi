@@ -6,6 +6,7 @@ export function Transition() {
   return (
     <div className="flex flex-col items-center gap-2 py-2 text-center">
       <p className="max-w-2xl text-lg font-bold md:text-xl">{HOME_COPY.transitionText}</p>
+      <p className="max-w-2xl text-sm text-muted">{HOME_COPY.transitionThemeNote}</p>
       <ArrowDown size={22} className="text-primary" aria-hidden="true" />
     </div>
   );
