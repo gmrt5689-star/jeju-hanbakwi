@@ -13,13 +13,15 @@ import { SpiceMeter } from "@/components/SpiceMeter";
 import { useDishSearch } from "@/hooks/useDishSearch";
 import { DISHES_PAGE_COPY } from "@/lib/brand";
 import { DISH_EXAMPLES, DISH_GROUPS, DISH_UI, type Dish, type DishFamily } from "@/lib/dishData";
+import { DISH_CATEGORIES } from "@/lib/dishCategories";
 import { bySection, dishesIn, familiesIn, type DishGroup } from "@/lib/dishSearch";
 import { LANG_LABEL, MENU_LANGS, type MenuLang } from "@/lib/menuData";
+import { FOOD_PHOTOS } from "@/lib/homeData";
 import { SPICE_UI } from "@/lib/spice";
 
 export function DishSearch() {
   const s = useDishSearch();
-  const { query, setQuery, typed, lang, groups } = s;
+  const { query, setQuery, typed, lang, groups, category } = s;
   const ui = DISH_UI[lang];
   const total = groups.reduce((n, g) => n + g.dishes.length, 0);
 
@@ -53,7 +55,17 @@ export function DishSearch() {
             </span>
             {total > 0 && <span lang={lang}>· {ui.count(total)}</span>}
           </p>
-        ) : (
+        ) : null}
+        {/* 비슷한 말 묶음으로 찾았을 때: 어떤 종류로 찾았는지 그 언어로 */}
+        {typed && category ? (
+          <p className="flex justify-center">
+            <span lang={lang} className="inline-flex items-center gap-1 rounded-pill bg-secondary px-3 py-1 text-xs font-bold text-white">
+              <span aria-hidden="true">{category.emoji}</span>
+              {category.label[lang]}
+            </span>
+          </p>
+        ) : null}
+        {!typed && (
           <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs">
             <span className="text-muted">{DISHES_PAGE_COPY.examples}</span>
             {DISH_EXAMPLES.map((ex) => (
@@ -108,7 +120,7 @@ function Results({ lang, groups, noResult }: { lang: MenuLang; groups: DishGroup
 }
 
 /** 둘러보기: 대분류 → 재료 → 요리로 한 단계씩 내려갑니다. */
-function Browse({ lang, setBrowseLang, groupId, familyId, openGroup, openFamily }: ReturnType<typeof useDishSearch>) {
+function Browse({ lang, setBrowseLang, groupId, familyId, openGroup, openFamily, setQuery }: ReturnType<typeof useDishSearch>) {
   const group = DISH_GROUPS.find((g) => g.id === groupId) ?? null;
   const family = group ? (familiesIn(group.id).find((f) => f.id === familyId) ?? null) : null;
   const ui = DISH_UI[lang];
@@ -128,6 +140,23 @@ function Browse({ lang, setBrowseLang, groupId, familyId, openGroup, openFamily 
             className={`rounded-pill py-1.5 text-xs font-semibold transition-colors ${lang === l ? "bg-primary text-white" : "text-muted hover:text-ink"}`}
           >
             {LANG_LABEL[l]}
+          </button>
+        ))}
+      </div>
+
+      {/* 맛으로 찾기: 원하는 맛을 누르면 그 맛의 요리를 바로 찾아 줍니다(고른 언어의 이름으로 검색). */}
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-1.5">
+        <span className="text-xs font-bold text-muted">{DISHES_PAGE_COPY.byTaste}</span>
+        {DISH_CATEGORIES.filter((c) => c.kind === "taste").map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            lang={lang}
+            onClick={() => setQuery(c.label[lang])}
+            className="inline-flex items-center gap-1 rounded-pill bg-surface px-3 py-1 text-xs font-semibold ring-1 ring-line hover:text-primary hover:ring-primary"
+          >
+            <span aria-hidden="true">{c.emoji}</span>
+            {c.label[lang]}
           </button>
         ))}
       </div>
@@ -285,7 +314,16 @@ function FamilyTree({ family, dishes, lang }: { family: DishFamily; dishes: Dish
   );
 }
 
+// 사진 출처: 요리에 적힌 것이 없으면 먹거리 구역의 같은 사진 출처를 씁니다.
+function creditOf(dish: Dish): { text: string; href?: string } | null {
+  if (!dish.photo) return null;
+  if (dish.photoCredit) return { text: dish.photoCredit, href: dish.photoSource };
+  const food = FOOD_PHOTOS.find((f) => f.photo.src === dish.photo)?.photo;
+  return food ? { text: food.credit, href: food.sourceUrl } : null;
+}
+
 function DishCard({ dish, lang, koLabel }: { dish: Dish; lang: MenuLang; koLabel: string }) {
+  const credit = creditOf(dish);
   return (
     <li className="w-full animate-[rise_0.35s_ease-out_both] overflow-hidden rounded-card bg-surface ring-1 ring-line transition-shadow hover:shadow-lg hover:shadow-ink/5 sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.5rem)]">
       <div className="relative aspect-[16/10] bg-gradient-to-br from-sand to-[var(--section-food)]">
@@ -296,14 +334,25 @@ function DishCard({ dish, lang, koLabel }: { dish: Dish; lang: MenuLang; koLabel
             {dish.emoji}
           </span>
         )}
+        {/* 공개 라이선스 사진의 저작자 표시 */}
+        {credit && (
+          <a
+            href={credit.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="absolute bottom-1 right-1 max-w-[90%] truncate rounded bg-ink/60 px-1.5 py-0.5 text-[9px] text-white hover:bg-ink/80"
+          >
+            📷 {credit.text}
+          </a>
+        )}
       </div>
-      <div className="space-y-1.5 p-3.5">
+      <div className="space-y-1.5 p-3.5 text-center">
         <p lang={lang} className="text-base font-bold leading-snug">
           {dish.name[lang]}
         </p>
         {/* 직원에게 보여 줄 한국어 이름 */}
         {lang !== "ko" && (
-          <p className="flex items-center gap-1.5 text-sm">
+          <p className="flex items-center justify-center gap-1.5 text-sm">
             <span className="rounded bg-ink px-1.5 py-0.5 text-[10px] font-bold text-white">{koLabel}</span>
             <span lang="ko" className="font-bold">
               {dish.name.ko}
@@ -313,11 +362,11 @@ function DishCard({ dish, lang, koLabel }: { dish: Dish; lang: MenuLang; koLabel
         <p lang={lang} className="text-xs leading-relaxed text-muted">
           {dish.desc[lang]}
         </p>
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap justify-center gap-1">
           <SpiceMeter level={dish.spice} lang={lang} />
           {dish.siwon && <SiwonTag lang={lang} />}
         </div>
-        <SaucePairing ids={dish.sauces} lang={lang} />
+        <SaucePairing ids={dish.sauces} lang={lang} center />
       </div>
     </li>
   );

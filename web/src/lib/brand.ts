@@ -136,9 +136,10 @@ export const MENU_PAGE_COPY = {
 export const DISHES_PAGE_COPY = {
   title: "제주 음식 찾기",
   intro: "어느 나라 말로 쳐도, 같은 공식 번역과 사진이 바로 나와요.",
-  placeholder: "음식이나 재료 이름 — 갈치, hairtail, タチウオ, 带鱼",
+  placeholder: "음식·재료·맛 — 갈치, fish, 달콤한, あっさり",
   examples: "이렇게 쳐 보세요",
   browse: "육해공으로 둘러보기",
+  byTaste: "맛으로 찾기",
   note: "발표용 예시 사전이에요. 번역은 원어민 검수 전이고, 사진이 없는 요리는 그림 글자로 대신했어요.",
   open: "음식 이름으로 찾아보기 (여러 언어)",
 };

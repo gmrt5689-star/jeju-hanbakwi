@@ -18,8 +18,8 @@ describe("시원하다 번역", () => {
     expect(SIWON_UI.zh.note).toMatch(/热的/);
   });
 
-  it("시원한 맛 요리는 국물 요리들이고, 해장국과 갈치국이 들어 있다", () => {
+  it("시원한 맛 요리는 국물 요리들이고, 해장국과 해물뚝배기가 들어 있다", () => {
     const ids = DISHES.filter((d) => d.siwon).map((d) => d.id);
-    expect(ids).toEqual(expect.arrayContaining(["haejangguk", "galchi-guk"]));
+    expect(ids).toEqual(expect.arrayContaining(["haejangguk", "haemul-ttukbaegi"]));
   });
 });

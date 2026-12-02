@@ -4,19 +4,20 @@ import { SpiceMeter } from "@/components/SpiceMeter";
 import type { MenuLang } from "@/lib/menuData";
 import { SAUCE_UI, saucesOf } from "@/lib/sauceData";
 
-export function SaucePairing({ ids, lang }: { ids?: string[]; lang: MenuLang }) {
+// center: 음식 찾기 카드처럼 가운데 정렬된 카드 안에서 쓸 때 (QR 메뉴는 왼쪽 정렬)
+export function SaucePairing({ ids, lang, center = false }: { ids?: string[]; lang: MenuLang; center?: boolean }) {
   const sauces = saucesOf(ids);
   if (!sauces.length) return null;
   return (
-    <div className="space-y-1.5 rounded-xl border border-dashed border-primary/30 bg-primary/5 p-2">
-      <p lang={lang} className="flex items-center gap-1 text-[11px] font-bold text-primary-dark">
+    <div className={`space-y-1.5 rounded-xl border border-dashed border-primary/30 bg-primary/5 p-2 ${center ? "text-center" : ""}`}>
+      <p lang={lang} className={`flex items-center gap-1 text-[11px] font-bold text-primary-dark ${center ? "justify-center" : ""}`}>
         <span aria-hidden="true">🥣</span>
         {SAUCE_UI[lang]}
       </p>
       <ul className="space-y-1.5">
         {sauces.map((s) => (
           <li key={s.id} className="space-y-0.5">
-            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
+            <p className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs ${center ? "justify-center" : ""}`}>
               <span lang={lang} className="font-bold">
                 {s.name[lang]}
               </span>

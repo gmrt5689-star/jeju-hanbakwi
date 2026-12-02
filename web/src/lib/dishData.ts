@@ -30,42 +30,27 @@ export type Dish = {
   name: Text;
   desc: Text;
   aliases?: string[];
-  photo?: string; // 먹거리 구역과 같은 공개 라이선스 사진. 없으면 그림 글자로 대신합니다.
+  photo?: string; // 공개 라이선스 사진. 없으면 그림 글자로 대신합니다.
+  photoCredit?: string; // "저작자 · 라이선스" (먹거리 구역 사진은 homeData 의 FOOD_PHOTOS 출처를 씁니다)
+  photoSource?: string; // 사진 원본 설명 쪽 주소
   emoji: string;
 };
 
 export const DISH_FAMILIES: DishFamily[] = [
   { id: "galchi", group: "sea", name: { ko: "갈치", en: "Hairtail", ja: "タチウオ", zh: "带鱼", "zh-Hant": "帶魚" }, aliases: ["cutlassfish", "beltfish", "galchi", "太刀魚", "刀鱼"], emoji: "🐟" },
   { id: "mackerel", group: "sea", name: { ko: "고등어", en: "Mackerel", ja: "サバ", zh: "青花鱼", "zh-Hant": "青花魚" }, aliases: ["godeungeo", "鯖", "鲭鱼"], emoji: "🐟" },
-  { id: "okdom", group: "sea", name: { ko: "옥돔", en: "Tilefish", ja: "アマダイ", zh: "方头鱼", "zh-Hant": "方頭魚" }, aliases: ["okdom", "甘鯛", "马头鱼"], emoji: "🐠" },
   { id: "pork", group: "land", name: { ko: "돼지고기", en: "Pork", ja: "豚肉", zh: "猪肉", "zh-Hant": "豬肉" }, aliases: ["흑돼지", "black pork", "黒豚", "黑猪"], emoji: "🐷" },
   { id: "seafood", group: "sea", name: { ko: "해물", en: "Seafood", ja: "海鮮", zh: "海鲜", "zh-Hant": "海鮮" }, aliases: ["해산물", "새우", "shrimp", "エビ", "虾", "海女", "haenyeo"], emoji: "🦐" },
   { id: "abalone", group: "sea", name: { ko: "전복", en: "Abalone", ja: "アワビ", zh: "鲍鱼", "zh-Hant": "鮑魚" }, aliases: ["jeonbok", "鮑"], emoji: "🐚" },
   { id: "urchin", group: "sea", name: { ko: "성게", en: "Sea Urchin", ja: "ウニ", zh: "海胆", "zh-Hant": "海膽" }, aliases: ["uni", "雲丹"], emoji: "🟠" },
-  { id: "bomal", group: "sea", name: { ko: "보말", en: "Top Shell (bomal)", ja: "ボマル（巻貝）", zh: "海螺（Bomal）", "zh-Hant": "海螺（Bomal）" }, aliases: ["sea snail", "top shell", "巻貝", "海螺"], emoji: "🐌" },
   { id: "chicken", group: "air", name: { ko: "닭", en: "Chicken", ja: "鶏肉", zh: "鸡肉", "zh-Hant": "雞肉" }, aliases: ["치킨", "チキン", "鸡", "炸鸡"], emoji: "🐔" },
   { id: "pheasant", group: "air", name: { ko: "꿩", en: "Pheasant", ja: "キジ", zh: "野鸡", "zh-Hant": "野雞" }, aliases: ["kkwong", "雉", "雉鸡"], emoji: "🦃" },
-  { id: "duck", group: "air", name: { ko: "오리", en: "Duck", ja: "鴨", zh: "鸭", "zh-Hant": "鴨" }, aliases: ["ori", "アヒル", "鸭子"], emoji: "🦆" },
   { id: "beef", group: "land", name: { ko: "소고기", en: "Beef", ja: "牛肉", zh: "牛肉", "zh-Hant": "牛肉" }, aliases: ["쇠고기", "hangover"], emoji: "🐮" },
   { id: "tteok", group: "land", name: { ko: "떡", en: "Rice Cake", ja: "餅", zh: "年糕", "zh-Hant": "年糕" }, aliases: ["tteok", "トック", "糕"], emoji: "🍡" },
 ];
 
 export const DISHES: Dish[] = [
   // 갈치
-  {
-    id: "galchi-gui",
-    family: "galchi",
-    name: { ko: "갈치구이", en: "Grilled Hairtail", ja: "タチウオの塩焼き", zh: "烤带鱼", "zh-Hant": "烤帶魚" },
-    desc: {
-      ko: "소금을 뿌려 노릇하게 구운 제주 은갈치예요.",
-      en: "Jeju silver hairtail, salted and grilled until golden.",
-      ja: "塩をふってこんがり焼いた済州産のタチウオです。",
-      zh: "撒盐烤至金黄的济州银带鱼。",
-      "zh-Hant": "撒鹽烤至金黃的濟州銀帶魚。",
-    },
-    spice: 0,
-    emoji: "🐟",
-  },
   {
     id: "galchi-jorim",
     family: "galchi",
@@ -81,21 +66,6 @@ export const DISHES: Dish[] = [
     spice: 2,
     emoji: "🍲",
   },
-  {
-    id: "galchi-guk",
-    family: "galchi",
-    name: { ko: "갈치국", en: "Hairtail Soup", ja: "タチウオのスープ", zh: "带鱼汤", "zh-Hant": "帶魚湯" },
-    desc: {
-      ko: "싱싱한 갈치에 늙은 호박과 배추를 넣어 맑게 끓인 제주 국이에요.",
-      en: "A clear Jeju soup of fresh hairtail with pumpkin and napa cabbage.",
-      ja: "新鮮なタチウオにカボチャと白菜を入れた、済州の澄んだスープです。",
-      zh: "新鲜带鱼加南瓜和白菜煮成的济州清汤。",
-      "zh-Hant": "新鮮帶魚加南瓜和白菜煮成的濟州清湯。",
-    },
-    siwon: true,
-    spice: 0,
-    emoji: "🥣",
-  },
   // 고등어
   {
     id: "mackerel-gui",
@@ -109,6 +79,9 @@ export const DISHES: Dish[] = [
       "zh-Hant": "肥美的青花魚鹽烤。",
     },
     spice: 0,
+    photo: "/photos/dish-mackerel-gui.jpg",
+    photoCredit: "david&alina (Flickr) · CC BY-SA 2.0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:Korean_cuisine-Godeungeo_gui-01.jpg",
     emoji: "🐟",
   },
   {
@@ -120,55 +93,14 @@ export const DISHES: Dish[] = [
       en: "Raw mackerel spoils fast, so fresh mackerel sashimi is a treat you find in Jeju.",
       ja: "傷みやすいサバを獲れたてで刺身に。済州ならではの味です。",
       zh: "青花鱼容易变质，现捕现切的生鱼片是济州才有的美味。",
-      "zh-Hant": "青花魚容易变質，現捕現切的生魚片是濟州才有的美味。",
+      "zh-Hant": "青花魚容易變質，現捕現切的生魚片是濟州才有的美味。",
     },
     spice: 0,
     sauces: ["chogochujang", "soy-wasabi"],
+    photo: "/photos/dish-mackerel-hoe.jpg",
+    photoCredit: "Geoff Peters from Vancouver, BC, Canada · CC BY 2.0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:Chef%27s_special_Sashimi_(3470637172).jpg",
     emoji: "🍣",
-  },
-  {
-    id: "mackerel-jorim",
-    family: "mackerel",
-    name: { ko: "고등어조림", en: "Braised Mackerel", ja: "サバの煮付け", zh: "炖青花鱼", "zh-Hant": "燉青花魚" },
-    desc: {
-      ko: "고등어와 무를 매콤하게 졸였어요.",
-      en: "Mackerel and radish braised in a spicy sauce.",
-      ja: "サバと大根をピリ辛に煮込みました。",
-      zh: "青花鱼和萝卜辣味炖煮。",
-      "zh-Hant": "青花魚和蘿蔔辣味燉煮。",
-    },
-    spice: 2,
-    emoji: "🍲",
-  },
-  // 옥돔
-  {
-    id: "okdom-gui",
-    family: "okdom",
-    name: { ko: "옥돔구이", en: "Grilled Tilefish", ja: "アマダイの焼き物", zh: "烤方头鱼", "zh-Hant": "烤方頭魚" },
-    desc: {
-      ko: "반쯤 말린 옥돔을 구운, 제주를 대표하는 생선구이예요.",
-      en: "Half-dried tilefish, grilled — Jeju's signature grilled fish.",
-      ja: "半干しのアマダイを焼いた、済州を代表する焼き魚です。",
-      zh: "半干方头鱼烤制而成，是济州的代表性烤鱼。",
-      "zh-Hant": "半乾方頭魚烤製而成，是濟州的代表性烤魚。",
-    },
-    spice: 0,
-    emoji: "🐠",
-  },
-  {
-    id: "okdom-miyeokguk",
-    family: "okdom",
-    name: { ko: "옥돔미역국", en: "Tilefish Seaweed Soup", ja: "アマダイのわかめスープ", zh: "方头鱼海带汤", "zh-Hant": "方頭魚海帶湯" },
-    desc: {
-      ko: "옥돔과 미역으로 끓인 담백한 국이에요.",
-      en: "A light soup of tilefish and seaweed.",
-      ja: "アマダイとワカメのあっさりしたスープです。",
-      zh: "方头鱼和海带煮成的清淡汤。",
-      "zh-Hant": "方頭魚和海帶煮成的清淡湯。",
-    },
-    siwon: true,
-    spice: 0,
-    emoji: "🥣",
   },
   // 돼지고기
   {
@@ -205,22 +137,6 @@ export const DISHES: Dish[] = [
     emoji: "🍜",
   },
   {
-    id: "momguk",
-    family: "pork",
-    name: { ko: "몸국", en: "Momguk (Pork & Gulfweed Soup)", ja: "モムグク（豚と海藻のスープ）", zh: "猪骨海藻汤（Momguk）", "zh-Hant": "豬骨海藻湯（Momguk）" },
-    desc: {
-      ko: "돼지고기 국물에 모자반을 넣고 메밀가루로 걸쭉하게 끓인 제주 전통 국이에요.",
-      en: "Jeju's traditional soup: pork broth with gulfweed (mojaban), thickened with buckwheat flour.",
-      ja: "豚のだしに海藻モジャバンを入れ、そば粉でとろみをつけた済州の伝統スープです。",
-      zh: "猪骨汤加入马尾藻，再以荞麦粉勾芡的济州传统汤品。",
-      "zh-Hant": "豬骨湯加入馬尾藻，再以蕎麥粉勾芡的濟州傳統湯品。",
-    },
-    aliases: ["seaweed", "海藻"],
-    spice: 0,
-    sauces: ["dadaegi"],
-    emoji: "🍲",
-  },
-  {
     id: "dombe-gogi",
     family: "pork",
     name: { ko: "돔베고기", en: "Dombe-gogi (Sliced Boiled Pork)", ja: "トンベコギ（ゆで豚）", zh: "白切猪肉（Dombe-gogi）", "zh-Hant": "白切豬肉（Dombe-gogi）" },
@@ -233,6 +149,9 @@ export const DISHES: Dish[] = [
     },
     spice: 0,
     sauces: ["saeujeot", "meljeot"],
+    photo: "/photos/dish-dombe-gogi.jpg",
+    photoCredit: "신동혁 · CC0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:Dombe-gogi.jpg",
     emoji: "🍖",
   },
   // 해물
@@ -250,6 +169,9 @@ export const DISHES: Dish[] = [
     aliases: ["전복", "abalone", "アワビ", "鲍鱼"],
     siwon: true,
     spice: 1,
+    photo: "/photos/dish-haemul-ttukbaegi.jpg",
+    photoCredit: "Korea.net (KOCIS) · CC BY-SA 2.0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:KOCIS_sundubu-jjigae,_Spicy_Soft_Tofu_Stew_(4556151465).jpg",
     emoji: "🍲",
   },
   {
@@ -300,6 +222,9 @@ export const DISHES: Dish[] = [
     },
     aliases: ["porridge", "粥"],
     spice: 0,
+    photo: "/photos/dish-jeonbok-juk.jpg",
+    photoCredit: "linlilian (Flickr) · CC BY 2.0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:Korean_abalone_porridge-Jeonbokjuk-01A.jpg",
     emoji: "🥣",
   },
   {
@@ -314,6 +239,9 @@ export const DISHES: Dish[] = [
       "zh-Hant": "用黃油烤製的鮑魚。",
     },
     spice: 0,
+    photo: "/photos/dish-jeonbok-gui.jpg",
+    photoCredit: "T.Tseng · CC BY 2.0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:Grilled_abalone_(28049398713).jpg",
     emoji: "🐚",
   },
   // 성게
@@ -330,6 +258,9 @@ export const DISHES: Dish[] = [
     },
     siwon: true,
     spice: 0,
+    photo: "/photos/dish-seongge-miyeokguk.jpg",
+    photoCredit: "karendotcom127 · CC BY 2.0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:Korean_soup-Miyeokguk-01.jpg",
     emoji: "🥣",
   },
   {
@@ -346,40 +277,10 @@ export const DISHES: Dish[] = [
     aliases: ["bibimbap", "ビビンバ", "拌饭"],
     spice: 1,
     sauces: ["gochujang"],
+    photo: "/photos/dish-seongge-bibimbap.jpg",
+    photoCredit: "Republic of Korea · CC BY-SA 2.0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:Namhae_Seafood_Mukbang_Tour_Day2_21.jpg",
     emoji: "🍚",
-  },
-  // 보말
-  {
-    id: "bomal-juk",
-    family: "bomal",
-    name: { ko: "보말죽", en: "Top Shell Porridge", ja: "ボマル粥", zh: "海螺粥", "zh-Hant": "海螺粥" },
-    desc: {
-      ko: "작은 바다고둥 보말로 끓인 죽이에요.",
-      en: "Rice porridge cooked with small sea snails (bomal).",
-      ja: "小さな巻貝ボマルで作ったお粥です。",
-      zh: "用小海螺（보말）熬成的粥。",
-      "zh-Hant": "用小海螺（보말）熬成的粥。",
-    },
-    aliases: ["porridge", "粥"],
-    spice: 0,
-    emoji: "🥣",
-  },
-  {
-    id: "bomal-kalguksu",
-    family: "bomal",
-    name: { ko: "보말칼국수", en: "Top Shell Noodle Soup", ja: "ボマルカルグクス（貝の手打ち麺）", zh: "海螺刀切面", "zh-Hant": "海螺刀切麵" },
-    desc: {
-      ko: "보말 국물에 칼국수를 넣어 끓였어요.",
-      en: "Hand-cut noodles in a sea-snail broth.",
-      ja: "ボマルのスープで煮込んだ手打ち麺です。",
-      zh: "海螺汤配手擀刀切面。",
-      "zh-Hant": "海螺湯配手擀刀切麵。",
-    },
-    aliases: ["noodle", "麺", "面"],
-    siwon: true,
-    spice: 0,
-    sauces: ["dadaegi"],
-    emoji: "🍜",
   },
   // 닭
   {
@@ -427,66 +328,10 @@ export const DISHES: Dish[] = [
       "zh-Hant": "雞塊和土豆用辣椒醬燉煮。",
     },
     spice: 2,
+    photo: "/photos/dish-dakbokkeumtang.jpg",
+    photoCredit: "Derek Woodward · CC0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:13-hadirector1_hoya00571_hoya0057.jpg",
     emoji: "🍲",
-  },
-  {
-    id: "jjimdak",
-    family: "chicken",
-    name: { ko: "찜닭", en: "Jjimdak (Soy-braised Chicken)", ja: "チムタク（鶏の醤油煮）", zh: "安东炖鸡", "zh-Hant": "安東燉雞" },
-    desc: {
-      ko: "간장 양념에 닭·당면·채소를 달짝지근하게 졸였어요.",
-      en: "Chicken, glass noodles and vegetables braised in sweet soy sauce.",
-      ja: "鶏肉・春雨・野菜を甘い醤油だれで煮込みました。",
-      zh: "鸡肉、粉条和蔬菜用甜酱油炖煮。",
-      "zh-Hant": "雞肉、粉條和蔬菜用甜醬油燉煮。",
-    },
-    spice: 1,
-    emoji: "🍲",
-  },
-  {
-    id: "dakgangjeong",
-    family: "chicken",
-    name: { ko: "닭강정", en: "Dakgangjeong (Sweet Crispy Chicken Bites)", ja: "タッカンジョン（甘辛から揚げ）", zh: "韩式甜脆炸鸡块", "zh-Hant": "韓式甜脆炸雞塊" },
-    desc: {
-      ko: "바삭하게 튀긴 닭에 달콤한 소스를 버무렸어요. 시장 간식으로 인기예요.",
-      en: "Crispy fried chicken bites tossed in a sweet glaze — a popular market snack.",
-      ja: "カリッと揚げた鶏に甘いたれを絡めた、市場で人気のおやつです。",
-      zh: "炸得酥脆的鸡块裹上甜酱，是市场里的人气小吃。",
-      "zh-Hant": "炸得酥脆的雞塊裹上甜醬，是市場裡的人氣小吃。",
-    },
-    spice: 1,
-    emoji: "🍗",
-  },
-  {
-    id: "dakgalbi",
-    family: "chicken",
-    name: { ko: "닭갈비", en: "Dakgalbi (Spicy Stir-fried Chicken)", ja: "タッカルビ", zh: "铁板辣炒鸡（Dakgalbi）", "zh-Hant": "鐵板辣炒雞（Dakgalbi）" },
-    desc: {
-      ko: "닭고기와 양배추·떡을 매콤한 양념에 철판에 볶아요.",
-      en: "Chicken, cabbage and rice cakes stir-fried in a spicy sauce on a hot plate.",
-      ja: "鶏肉とキャベツ・トッポッキを辛いたれで鉄板炒めにします。",
-      zh: "鸡肉、卷心菜和年糕用辣酱在铁板上翻炒。",
-      "zh-Hant": "雞肉、捲心菜和年糕用辣醬在鐵板上翻炒。",
-    },
-    spice: 2,
-    emoji: "🍳",
-  },
-  {
-    id: "kkwong-memil",
-    family: "pheasant",
-    name: { ko: "꿩메밀국수", en: "Pheasant Buckwheat Noodles", ja: "キジそば", zh: "野鸡荞麦面", "zh-Hant": "野雞蕎麥麵" },
-    desc: {
-      ko: "꿩 국물에 메밀국수를 만 제주 향토 음식이에요.",
-      en: "Buckwheat noodles in pheasant broth — a Jeju local dish.",
-      ja: "キジのだしにそばを入れた、済州の郷土料理です。",
-      zh: "用野鸡汤配荞麦面的济州乡土料理。",
-      "zh-Hant": "用野雞湯配蕎麥麵的濟州鄉土料理。",
-    },
-    aliases: ["buckwheat", "noodle", "そば", "荞麦"],
-    siwon: true,
-    spice: 0,
-    sauces: ["dadaegi"],
-    emoji: "🍜",
   },
   {
     id: "kkwong-shabu",
@@ -500,37 +345,10 @@ export const DISHES: Dish[] = [
       "zh-Hant": "薄切野雞肉在滾湯裡輕涮著吃。",
     },
     spice: 0,
+    photo: "/photos/dish-kkwong-shabu.jpg",
+    photoCredit: "漱石の猫 · CC0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:Shabu-shabu_Sapporo.jpg",
     emoji: "🥘",
-  },
-  {
-    id: "ori-baeksuk",
-    family: "duck",
-    name: { ko: "오리백숙", en: "Ori-baeksuk (Herbal Duck Soup)", ja: "オリペクスク（鴨の薬膳煮込み）", zh: "药膳炖鸭", "zh-Hant": "藥膳燉鴨" },
-    desc: {
-      ko: "오리를 한방 재료와 함께 푹 고아 낸 보양식이에요.",
-      en: "A whole duck slow-simmered with medicinal herbs — a nourishing dish.",
-      ja: "鴨を漢方の材料とじっくり煮込んだ滋養料理です。",
-      zh: "整只鸭加药材慢炖的滋补料理。",
-      "zh-Hant": "整只鴨加藥材慢燉的滋補料理。",
-    },
-    spice: 0,
-    sauces: ["salt"],
-    emoji: "🥣",
-  },
-  {
-    id: "ori-jumulleok",
-    family: "duck",
-    name: { ko: "오리주물럭", en: "Ori-jumulleok (Spicy Grilled Duck)", ja: "鴨のピリ辛焼き", zh: "辣烤鸭肉", "zh-Hant": "辣烤鴨肉" },
-    desc: {
-      ko: "오리고기를 매콤한 양념에 버무려 구워요.",
-      en: "Duck meat marinated in a spicy sauce and grilled.",
-      ja: "鴨肉をピリ辛だれに漬けて焼きます。",
-      zh: "鸭肉用辣酱腌制后烤制。",
-      "zh-Hant": "鴨肉用辣醬醃製後烤製。",
-    },
-    spice: 2,
-    sauces: ["ssamjang"],
-    emoji: "🍖",
   },
   // 소고기
   {
@@ -563,6 +381,9 @@ export const DISHES: Dish[] = [
       "zh-Hant": "用糯粟製成、裹上紅豆的軟糯濟州年糕。",
     },
     spice: 0,
+    photo: "/photos/dish-omegi-tteok.jpg",
+    photoCredit: "Republic of Korea · CC BY-SA 2.0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:Jeju_Island_20141129_11_(15741302010).jpg",
     emoji: "🍡",
   },
   {
@@ -578,6 +399,9 @@ export const DISHES: Dish[] = [
     },
     aliases: ["buckwheat", "そば", "荞麦"],
     spice: 0,
+    photo: "/photos/dish-bing-tteok.jpg",
+    photoCredit: "Tong-Seob Kim (Flickr) · CC BY-SA 3.0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:Korean_cuisine-Jeju_Island-Bingtteok-01.jpg",
     emoji: "🌯",
   },
 ];
@@ -592,4 +416,4 @@ export const DISH_UI: Record<MenuLang, { showing: string; noResult: string; coun
 };
 
 // 검색창 아래 예시 검색어: 네 언어를 섞어, 어느 나라 말로 쳐도 된다는 걸 보여 줍니다.
-export const DISH_EXAMPLES = ["갈치", "black pork", "ウニ", "鲍鱼", "mackerel", "보말"];
+export const DISH_EXAMPLES = ["갈치", "black pork", "ウニ", "鲍鱼", "mackerel", "닭"];

@@ -36,6 +36,7 @@ export function useDishSearch() {
     lang: typed ? result.lang : browseLang,
     setBrowseLang,
     groups: result.groups,
+    category: typed ? result.category : null,
     groupId,
     familyId,
     openGroup: (id: DishGroupId | null) => {

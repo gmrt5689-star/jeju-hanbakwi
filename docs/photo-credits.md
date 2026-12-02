@@ -11,7 +11,7 @@
 
 | 파일 | 관광지 | 저작자 | 라이선스 | 원본 |
 |---|---|---|---|---|
-| `S001.jpg` | 성산일출봉 | Korea.net / Korean Culture and Information Service | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_air.jpg) |
+| `S001.jpg` | 성산일출봉 | Korea.net (KOCIS)on Service | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_air.jpg) |
 | `S002.jpg` | 한라산 어리목 탐방로 | Basile Morin | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Wooden_staircase_steps_in_the_forest_of_Hallasan_Park_Eorimok_Trail_at_dusk_on_Jeju_Island_in_South_Korea.jpg) |
 | `S003.jpg` | 만장굴 | Gary Cycles | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Manjanggul_Lava_tube.jpg) |
 | `S004.jpg` | 협재해수욕장 | Lcarrion88 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Hyeopjae_Beach_Scenery.jpg) |
@@ -47,7 +47,7 @@
 | `web/public/photos/food-chicken.jpg` | 먹거리: 치킨(반반) | ewhity | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_fried_chicken_(banban).jpg) · 크기만 줄임(짧은 변 640px) |
 | `S010.jpg` | 아쿠아플라넷 제주 | Camodr25 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Hanwha_Aquaplanet_Jeju_Island_Entrance.JPG) |
 | `S011.jpg` | 제주민속촌 | G41rn8 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_Folk_Village_IMG_2127.jpg) |
-| `S012.jpg` | 국립제주박물관 | Republic of Korea from Seoul, Republic of Korea | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Island_20141129_10_(15926202611).jpg) |
+| `S012.jpg` | 국립제주박물관 | Republic of Koreaf Korea | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Island_20141129_10_(15926202611).jpg) |
 | `S013.jpg` | 넥슨컴퓨터박물관 | Narnars0 | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Nexon_Computer_Museum.jpg) |
 | `S014.jpg` | 사려니숲길 | 기나ㅏㄴ | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EC%82%AC%EB%A0%A4%EB%8B%88%EC%88%B2%EA%B8%B8_%EC%99%B8%EB%B6%80_%EB%AA%A8%EC%8A%B5.jpg) |
 | `S015.jpg` | 비자림 | Sgroey | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Bijarim_nutmeg_forest_jeju_korea_3.jpg) |
@@ -59,7 +59,7 @@
 | `S021.jpg` | 함덕해수욕장 | Hong Da Hyeon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Hamdeok_Beach.jpg) |
 | `S022.jpg` | 월정리해변 | Sgroey | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_woljeongri_beach_2.jpg) |
 | `S023.jpg` | 쇠소깍 | Jocelyndurrey | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EC%87%A0%EC%86%8C%EA%B9%8D_(5).jpg) |
-| `S024.jpg` | 산방산 | Korea.net / Korean Culture and Information Service | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Sanbangsan_(5983281424).jpg) |
+| `S024.jpg` | 산방산 | Korea.net (KOCIS)on Service | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Sanbangsan_(5983281424).jpg) |
 | `S027.jpg` | 제주항공우주박물관 | Hunini | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Aerospace_Museum_20140606-01.JPG) |
 | `S028.jpg` | 에코랜드 테마파크 | Christian Bolz | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Ecoland.jpg) |
 | `S030.jpg` | 한림공원 | Grapesurgeon | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Hallim_Park_21.jpg) |
@@ -91,3 +91,15 @@
 | `S065.jpg` | 성산일출축제 | Sukkim1996 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Sunrise_with_Seongsan_Ilchulbong.jpg) |
 | `S066.jpg` | 서귀포유채꽃축제 | Joycekim77 | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Canola_Flowers_Jeju_Island-_%EC%A0%9C%EC%A3%BC%EB%8F%84_%EC%9C%A0%EC%B1%84%EA%BD%83.jpg) |
 | `S067.jpg` | 제주레일바이크 | ProjectManhattan | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Rail_Bike.jpg) |
+| `web/public/photos/dish-mackerel-gui.jpg` | 제주 음식 찾기: mackerel-gui | david&alina (Flickr) | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Korean_cuisine-Godeungeo_gui-01.jpg (가로 1200px 이하로 줄임) |
+| `web/public/photos/dish-mackerel-hoe.jpg` | 제주 음식 찾기: mackerel-hoe | Geoff Peters from Vancouver, BC, Canada | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Chef%27s_special_Sashimi_(3470637172).jpg (가로 1200px 이하로 줄임) |
+| `web/public/photos/dish-dombe-gogi.jpg` | 제주 음식 찾기: dombe-gogi | 신동혁 | CC0 | https://commons.wikimedia.org/wiki/File:Dombe-gogi.jpg (가로 1200px 이하로 줄임) |
+| `web/public/photos/dish-haemul-ttukbaegi.jpg` | 제주 음식 찾기: haemul-ttukbaegi | Korea.net (KOCIS) | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:KOCIS_sundubu-jjigae,_Spicy_Soft_Tofu_Stew_(4556151465).jpg (가로 1200px 이하로 줄임) |
+| `web/public/photos/dish-jeonbok-juk.jpg` | 제주 음식 찾기: jeonbok-juk | linlilian (Flickr) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Korean_abalone_porridge-Jeonbokjuk-01A.jpg (가로 1200px 이하로 줄임) |
+| `web/public/photos/dish-jeonbok-gui.jpg` | 제주 음식 찾기: jeonbok-gui | T.Tseng | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Grilled_abalone_(28049398713).jpg (가로 1200px 이하로 줄임) |
+| `web/public/photos/dish-seongge-miyeokguk.jpg` | 제주 음식 찾기: seongge-miyeokguk | karendotcom127 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Korean_soup-Miyeokguk-01.jpg (가로 1200px 이하로 줄임) |
+| `web/public/photos/dish-seongge-bibimbap.jpg` | 제주 음식 찾기: seongge-bibimbap | Republic of Korea | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Namhae_Seafood_Mukbang_Tour_Day2_21.jpg (가로 1200px 이하로 줄임) |
+| `web/public/photos/dish-omegi-tteok.jpg` | 제주 음식 찾기: omegi-tteok | Republic of Korea | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Jeju_Island_20141129_11_(15741302010).jpg (가로 1200px 이하로 줄임) |
+| `web/public/photos/dish-bing-tteok.jpg` | 제주 음식 찾기: bing-tteok | Tong-Seob Kim (Flickr) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Korean_cuisine-Jeju_Island-Bingtteok-01.jpg (가로 1200px 이하로 줄임) |
+| `web/public/photos/dish-dakbokkeumtang.jpg` | 제주 음식 찾기: dakbokkeumtang | Derek Woodward | CC0 | https://commons.wikimedia.org/wiki/File:13-hadirector1_hoya00571_hoya0057.jpg (가로 1200px 이하로 줄임) |
+| `web/public/photos/dish-kkwong-shabu.jpg` | 제주 음식 찾기: kkwong-shabu | 漱石の猫 | CC0 | https://commons.wikimedia.org/wiki/File:Shabu-shabu_Sapporo.jpg (가로 1200px 이하로 줄임) |

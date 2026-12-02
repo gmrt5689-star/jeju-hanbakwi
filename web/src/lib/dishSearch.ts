@@ -2,6 +2,7 @@
 // 1) 검색어의 글자 모양으로 어느 나라 말인지 알아내고, 2) 네 언어 이름·다른 표기 어디든 걸리면 찾고,
 // 3) 재료(갈래)에 걸리면 그 갈래의 요리를 모두, 요리 이름에만 걸리면 그 요리만 갈래 아래에 묶어 돌려줍니다.
 import { DISH_FAMILIES, DISH_GROUPS, DISHES, type Dish, type DishFamily, type DishGroupId } from "./dishData";
+import { DISH_CATEGORIES, type DishCategory } from "./dishCategories";
 import { MENU_LANGS, type MenuLang } from "./menuData";
 
 /** 비교용으로 다듬기: 소문자, 띄어쓰기·문장부호 없애기. */
@@ -43,10 +44,39 @@ function matches(q: string, list: string[]): boolean {
 export type DishGroup = { family: DishFamily; dishes: Dish[]; wholeFamily: boolean };
 
 /** 검색 결과: 알아낸 언어와, 재료(갈래)별로 묶은 요리. 재료가 통째로 걸린 갈래를 먼저 보여 줍니다. */
-export function searchDishes(query: string): { lang: MenuLang; groups: DishGroup[] } {
+/** 묶음의 검색어와 다섯 언어 이름표(둘러보기 버튼에 쓰는 말). */
+function wordsOf(c: DishCategory): string[] {
+  return [...c.terms, ...Object.values(c.label)];
+}
+
+/**
+ * 비슷한 말 묶음 찾기: 먼저 똑같은 말("국" → 국물), 없으면 묶음 말이 들어간 긴 말("생선요리" → 생선)로 찾습니다.
+ * 똑같은 말을 먼저 보는 건, "국수" 가 "국"(국물)이 아니라 국수 묶음으로 가게 하려는 것입니다.
+ */
+export function findCategory(query: string): DishCategory | null {
+  const q = normalize(query);
+  if (!q) return null;
+  const exact = DISH_CATEGORIES.find((c) => wordsOf(c).some((t) => normalize(t) === q));
+  if (exact) return exact;
+  return DISH_CATEGORIES.find((c) => c.terms.some((t) => normalize(t).length >= 2 && q.includes(normalize(t)) && q.length <= normalize(t).length + 3)) ?? null;
+}
+
+export function searchDishes(query: string): { lang: MenuLang; groups: DishGroup[]; category: DishCategory | null } {
   const q = normalize(query);
   const lang = detectLang(query);
-  if (!q) return { lang, groups: [] };
+  if (!q) return { lang, groups: [], category: null };
+
+  // 묶음 이름을 그대로 쳤으면(생선, fish, 魚 …) 그 묶음의 요리만 보여 줍니다.
+  // 이름 글자 맞추기를 같이 하면 "魚" 가 "鮑魚(전복)" 에도 걸리는 것처럼 엉뚱한 요리가 섞입니다.
+  const exactCategory = DISH_CATEGORIES.find((c) => wordsOf(c).some((t) => normalize(t) === q));
+  if (exactCategory) {
+    const groups = DISH_FAMILIES.map((family) => ({
+      family,
+      dishes: DISHES.filter((d) => d.family === family.id && exactCategory.match(d)),
+      wholeFamily: false,
+    })).filter((g) => g.dishes.length > 0);
+    return { lang, groups, category: exactCategory };
+  }
 
   const groups: DishGroup[] = [];
   for (const family of DISH_FAMILIES) {
@@ -71,7 +101,18 @@ export function searchDishes(query: string): { lang: MenuLang; groups: DishGroup
     const loose = own.filter((d) => matches(q, terms(d)));
     if (loose.length) groups.push({ family, dishes: loose, wholeFamily: false });
   }
-  return { lang, groups: [...groups.filter((g) => g.wholeFamily), ...groups.filter((g) => !g.wholeFamily)] };
+  // 비슷한 말 묶음에 걸리면 그 묶음의 요리를 더합니다(이미 나온 요리는 그대로).
+  const category = findCategory(query);
+  if (category) {
+    for (const family of DISH_FAMILIES) {
+      const add = DISHES.filter((d) => d.family === family.id && category.match(d));
+      if (!add.length) continue;
+      const g = groups.find((x) => x.family.id === family.id);
+      if (!g) groups.push({ family, dishes: add, wholeFamily: false });
+      else if (!g.wholeFamily) g.dishes = DISHES.filter((d) => d.family === family.id && (g.dishes.includes(d) || add.includes(d)));
+    }
+  }
+  return { lang, groups: [...groups.filter((g) => g.wholeFamily), ...groups.filter((g) => !g.wholeFamily)], category };
 }
 
 export type DishSection = { group: (typeof DISH_GROUPS)[number]; families: DishGroup[] };
