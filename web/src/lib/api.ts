@@ -26,7 +26,8 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   return (await res.json()) as T;
 }
 
-export type SpotList = { items: Spot[]; total: number; page: number; size: number };
+// 서버가 쪽 번호 대신 커서(next_cursor)로 이어 받는 방식이라 응답 모양을 docs/api.md 에 맞춥니다.
+export type SpotList = { items: Spot[]; next_cursor: number | null; total: number | null; size: number };
 
 /** 관광지 목록. area 가 있으면 그 지역만. (docs/api.md GET /spots) */
 export function fetchSpots(params: { area?: string; size?: number }, signal?: AbortSignal): Promise<SpotList> {

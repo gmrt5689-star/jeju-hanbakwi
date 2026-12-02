@@ -1,8 +1,7 @@
 """사진 주소 완성하기.
 
-내 주제의 사진은 우리 서버가 직접 내줍니다. (api/static/photos/S001.jpg → /photos/S001.jpg)
+샘플 사진은 우리 서버가 직접 내줍니다. (api/static/photos/S001.jpg → /photos/S001.jpg)
 DB 에는 "/photos/S001.jpg" 처럼 짧은 주소만 두고, 응답할 때 이 서버의 주소를 앞에 붙입니다.
-(main 브랜치 services/photos.py 와 같은 방식)
 """
 
 from pathlib import Path
@@ -30,3 +29,8 @@ def with_photo_address(spot: dict, request: Request) -> dict:
 
 def with_photo_addresses(spots: list[dict], request: Request) -> list[dict]:
     return [with_photo_address(spot, request) for spot in spots]
+
+
+def count_photos() -> int:
+    """서버에 들어 있는 사진 수. (운영 확인용)"""
+    return len(list(PHOTO_DIR.glob("*.jpg"))) if PHOTO_DIR.exists() else 0

@@ -18,9 +18,17 @@ def _env(name: str, default: str = "") -> str:
 
 
 class Settings:
-    # Supabase (DB)
+    # Supabase (DB + 로그인 확인)
     supabase_url = _env("SUPABASE_URL").rstrip("/")
     supabase_service_role_key = _env("SUPABASE_SERVICE_ROLE_KEY")
+
+    # AI (없으면 규칙으로 일정을 짭니다)
+    gemini_api_key = _env("GEMINI_API_KEY")
+    gemini_model = _env("GEMINI_MODEL", "gemini-3.8-flash")
+
+    # 한국관광공사 TourAPI (데이터 가져오기 도구에서만 씁니다)
+    tour_api_key = _env("TOUR_API_KEY")
+    tour_api_base = _env("TOUR_API_BASE", "https://apis.data.go.kr/B551011/KorService2").rstrip("/")
 
     # 이 서버의 공개 주소. 보통은 비워 둡니다(요청이 들어온 주소를 그대로 씀).
     # 배포 후 사진 주소가 http 로 잘못 나올 때만 "https://내서버.vercel.app" 처럼 넣습니다.
@@ -28,6 +36,10 @@ class Settings:
 
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
+
+    # 관리자 이메일(쉼표로 구분). 이 이메일로 구글 로그인한 사람만 /admin 주소를 쓸 수 있습니다.
+    # 비밀 값은 아니지만 서버에만 둡니다(화면이 "나는 관리자"라고 우기지 못하게 서버가 판단).
+    admin_emails = [e.strip().lower() for e in _env("ADMIN_EMAILS").split(",") if e.strip()]
 
 
 settings = Settings()

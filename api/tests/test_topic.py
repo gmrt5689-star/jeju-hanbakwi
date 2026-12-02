@@ -12,15 +12,16 @@ SEED = ROOT / "supabase" / "seed_topic.sql"
 
 # ---------------------------------------------------------------- 지역 거르기
 
-def test_spots_area_filter(client):
+def test_spots_area_filter(client, repo):
     body = client.get("/spots", params={"area": "서부"}).json()
-    assert body["total"] == 4
+    # 가짜 DB 의 서부 개수는 main 에서 바뀔 수 있어, 숫자를 박지 않고 가짜 DB 에서 셉니다.
+    assert body["total"] == sum(1 for s in repo.spots if s["area"] == "서부")
     assert {s["area"] for s in body["items"]} == {"서부"}
 
 
 def test_spots_unknown_area_is_empty(client):
     body = client.get("/spots", params={"area": "없는지역"}).json()
-    assert body == {"items": [], "total": 0, "page": 1, "size": 20}
+    assert body == {"items": [], "next_cursor": None, "total": 0, "size": 20}
 
 
 # ---------------------------------------------------------------- 사진 주소
@@ -33,6 +34,7 @@ def test_short_photo_address_gets_server_address(client, repo):
 
 def test_outside_photo_and_no_photo_stay_as_is(client, repo):
     repo.spots[0]["image_url"] = "https://example.com/a.jpg"
+    repo.spots[1]["image_url"] = None
     assert client.get("/spots/1").json()["image_url"] == "https://example.com/a.jpg"
     assert client.get("/spots/2").json()["image_url"] is None
 
