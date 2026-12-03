@@ -1,7 +1,9 @@
 // 웹의 첫 화면·동선 지도 자료를 앱이 서버(api)에서 받을 수 있도록 JSON 으로 만듭니다.
 // 서버는 api/data/content_home.json · content_route.json 을 그대로 내줍니다(GET /content/home · /content/route).
 // 자료를 고친 뒤에는 `npm run content:export` 로 JSON 을 다시 만들고, contentExport.test.ts 가 둘이 같은지 검사합니다.
-import { HOME_COPY, ROUTE_PAGE_COPY } from "./brand";
+import { DISHES_PAGE_COPY, HOME_COPY, ROUTE_PAGE_COPY } from "./brand";
+import { DISH_CATEGORIES } from "./dishCategories";
+import { DISH_EXAMPLES, DISH_FAMILIES, DISH_GROUPS, DISH_UI, DISHES } from "./dishData";
 import {
   EAST_BUNDLE_IDS, EAST_SPOTS, FOOD_GROUPS, FOOD_PHOTOS, FOREIGN_SHARE_2025, JEJU_REACH_2025, LANGUAGE_STORY_PHOTO,
   NEIGHBOR_HOPS, NORTH_BUNDLE_IDS, NORTH_SPOTS, REGIONS, SEOLMUNDAE_STORY, SOUTH_BUNDLE_IDS, SOUTH_SPOTS, SPICE_STORY_PHOTO,
@@ -89,6 +91,22 @@ export function routeContent(): Json {
     themeGroups: THEME_GROUPS,
     topicSpots: TOPIC_SPOTS,
     topicHints: TOPIC_HINTS,
+  });
+}
+
+/**
+ * 음식 찾기(웹 /dishes) 자료. 묶음(생선·매운 …)의 고르는 규칙(match 함수)은 JSON 에 못 담으므로
+ * 그 묶음에 드는 요리 id(dishIds)를 미리 계산해 담습니다.
+ */
+export function dishesContent(): Json {
+  return plain({
+    copy: DISHES_PAGE_COPY,
+    ui: DISH_UI,
+    examples: DISH_EXAMPLES,
+    groups: DISH_GROUPS,
+    families: DISH_FAMILIES,
+    dishes: DISHES,
+    categories: DISH_CATEGORIES.map(({ match, ...c }) => ({ ...c, dishIds: DISHES.filter(match).map((d) => d.id) })),
   });
 }
 

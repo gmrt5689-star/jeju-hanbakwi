@@ -1,0 +1,1434 @@
+{
+ "copy": {
+  "title": "제주 음식 찾기",
+  "intro": "어느 나라 말로 쳐도, 같은 공식 번역과 사진이 바로 나와요.",
+  "placeholder": "음식·재료·맛 — 갈치, fish, 달콤한, あっさり",
+  "examples": "이렇게 쳐 보세요",
+  "browse": "육해공으로 둘러보기",
+  "byTaste": "맛으로 찾기",
+  "note": "발표용 예시 사전이에요. 번역은 원어민 검수 전이고, 사진이 없는 요리는 그림 글자로 대신했어요.",
+  "open": "음식 이름으로 찾아보기 (여러 언어)"
+ },
+ "ui": {
+  "ko": {
+   "showing": "한국어로 보고 있어요",
+   "noResult": "찾는 음식이 없어요. 다른 이름으로 검색해 보세요.",
+   "ko": "한국어"
+  },
+  "en": {
+   "showing": "Showing in English",
+   "noResult": "No dishes found. Try another name.",
+   "ko": "In Korean"
+  },
+  "ja": {
+   "showing": "日本語で表示しています",
+   "noResult": "見つかりませんでした。別の名前で検索してください。",
+   "ko": "韓国語"
+  },
+  "zh": {
+   "showing": "正在以中文显示",
+   "noResult": "没有找到相关菜品，请换个名称试试。",
+   "ko": "韩语"
+  },
+  "zh-Hant": {
+   "showing": "正在以中文顯示",
+   "noResult": "沒有找到相關菜品，請換個名稱試試。",
+   "ko": "韓語"
+  }
+ },
+ "examples": [
+  "갈치",
+  "black pork",
+  "ウニ",
+  "鲍鱼",
+  "mackerel",
+  "닭"
+ ],
+ "groups": [
+  {
+   "id": "land",
+   "name": {
+    "ko": "육 · 땅에서",
+    "en": "Land",
+    "ja": "陸 · 大地の恵み",
+    "zh": "陆 · 陆地美食",
+    "zh-Hant": "陸 · 陸地美食"
+   },
+   "emoji": "🐮🐷"
+  },
+  {
+   "id": "sea",
+   "name": {
+    "ko": "해 · 바다에서",
+    "en": "Sea",
+    "ja": "海 · 海の幸",
+    "zh": "海 · 海洋美食",
+    "zh-Hant": "海 · 海洋美食"
+   },
+   "emoji": "🐙🦐"
+  },
+  {
+   "id": "air",
+   "name": {
+    "ko": "공 · 날개 달린 것",
+    "en": "Air · Poultry",
+    "ja": "空 · 鶏肉",
+    "zh": "空 · 禽类",
+    "zh-Hant": "空 · 禽類"
+   },
+   "emoji": "🐥🦆"
+  }
+ ],
+ "families": [
+  {
+   "id": "galchi",
+   "group": "sea",
+   "name": {
+    "ko": "갈치",
+    "en": "Hairtail",
+    "ja": "タチウオ",
+    "zh": "带鱼",
+    "zh-Hant": "帶魚"
+   },
+   "aliases": [
+    "cutlassfish",
+    "beltfish",
+    "galchi",
+    "太刀魚",
+    "刀鱼"
+   ],
+   "emoji": "🐟"
+  },
+  {
+   "id": "mackerel",
+   "group": "sea",
+   "name": {
+    "ko": "고등어",
+    "en": "Mackerel",
+    "ja": "サバ",
+    "zh": "青花鱼",
+    "zh-Hant": "青花魚"
+   },
+   "aliases": [
+    "godeungeo",
+    "鯖",
+    "鲭鱼"
+   ],
+   "emoji": "🐟"
+  },
+  {
+   "id": "pork",
+   "group": "land",
+   "name": {
+    "ko": "돼지고기",
+    "en": "Pork",
+    "ja": "豚肉",
+    "zh": "猪肉",
+    "zh-Hant": "豬肉"
+   },
+   "aliases": [
+    "흑돼지",
+    "black pork",
+    "黒豚",
+    "黑猪"
+   ],
+   "emoji": "🐷"
+  },
+  {
+   "id": "seafood",
+   "group": "sea",
+   "name": {
+    "ko": "해물",
+    "en": "Seafood",
+    "ja": "海鮮",
+    "zh": "海鲜",
+    "zh-Hant": "海鮮"
+   },
+   "aliases": [
+    "해산물",
+    "새우",
+    "shrimp",
+    "エビ",
+    "虾",
+    "海女",
+    "haenyeo"
+   ],
+   "emoji": "🦐"
+  },
+  {
+   "id": "abalone",
+   "group": "sea",
+   "name": {
+    "ko": "전복",
+    "en": "Abalone",
+    "ja": "アワビ",
+    "zh": "鲍鱼",
+    "zh-Hant": "鮑魚"
+   },
+   "aliases": [
+    "jeonbok",
+    "鮑"
+   ],
+   "emoji": "🐚"
+  },
+  {
+   "id": "urchin",
+   "group": "sea",
+   "name": {
+    "ko": "성게",
+    "en": "Sea Urchin",
+    "ja": "ウニ",
+    "zh": "海胆",
+    "zh-Hant": "海膽"
+   },
+   "aliases": [
+    "uni",
+    "雲丹"
+   ],
+   "emoji": "🟠"
+  },
+  {
+   "id": "chicken",
+   "group": "air",
+   "name": {
+    "ko": "닭",
+    "en": "Chicken",
+    "ja": "鶏肉",
+    "zh": "鸡肉",
+    "zh-Hant": "雞肉"
+   },
+   "aliases": [
+    "치킨",
+    "チキン",
+    "鸡",
+    "炸鸡"
+   ],
+   "emoji": "🐔"
+  },
+  {
+   "id": "pheasant",
+   "group": "air",
+   "name": {
+    "ko": "꿩",
+    "en": "Pheasant",
+    "ja": "キジ",
+    "zh": "野鸡",
+    "zh-Hant": "野雞"
+   },
+   "aliases": [
+    "kkwong",
+    "雉",
+    "雉鸡"
+   ],
+   "emoji": "🦃"
+  },
+  {
+   "id": "beef",
+   "group": "land",
+   "name": {
+    "ko": "소고기",
+    "en": "Beef",
+    "ja": "牛肉",
+    "zh": "牛肉",
+    "zh-Hant": "牛肉"
+   },
+   "aliases": [
+    "쇠고기",
+    "hangover"
+   ],
+   "emoji": "🐮"
+  },
+  {
+   "id": "tteok",
+   "group": "land",
+   "name": {
+    "ko": "떡",
+    "en": "Rice Cake",
+    "ja": "餅",
+    "zh": "年糕",
+    "zh-Hant": "年糕"
+   },
+   "aliases": [
+    "tteok",
+    "トック",
+    "糕"
+   ],
+   "emoji": "🍡"
+  }
+ ],
+ "dishes": [
+  {
+   "id": "galchi-jorim",
+   "family": "galchi",
+   "name": {
+    "ko": "갈치조림",
+    "en": "Braised Hairtail",
+    "ja": "タチウオの煮付け",
+    "zh": "辣炖带鱼",
+    "zh-Hant": "辣燉帶魚"
+   },
+   "desc": {
+    "ko": "갈치와 무를 매콤한 양념에 졸였어요.",
+    "en": "Hairtail and radish braised in a spicy red-pepper sauce.",
+    "ja": "タチウオと大根をピリ辛だれで煮込みました。",
+    "zh": "带鱼和萝卜用香辣酱汁炖煮。",
+    "zh-Hant": "帶魚和蘿蔔用香辣醬汁燉煮。"
+   },
+   "photo": "/photos/content/food-galchi-jorim.jpg",
+   "spice": 2,
+   "emoji": "🍲"
+  },
+  {
+   "id": "mackerel-gui",
+   "family": "mackerel",
+   "name": {
+    "ko": "고등어구이",
+    "en": "Grilled Mackerel",
+    "ja": "サバの塩焼き",
+    "zh": "烤青花鱼",
+    "zh-Hant": "烤青花魚"
+   },
+   "desc": {
+    "ko": "기름진 고등어를 소금구이로 구웠어요.",
+    "en": "Rich, oily mackerel grilled with salt.",
+    "ja": "脂ののったサバを塩焼きにしました。",
+    "zh": "肥美的青花鱼盐烤。",
+    "zh-Hant": "肥美的青花魚鹽烤。"
+   },
+   "spice": 0,
+   "photo": "/photos/content/dish-mackerel-gui.jpg",
+   "photoCredit": "david&alina (Flickr) · CC BY-SA 2.0",
+   "photoSource": "https://commons.wikimedia.org/wiki/File:Korean_cuisine-Godeungeo_gui-01.jpg",
+   "emoji": "🐟"
+  },
+  {
+   "id": "mackerel-hoe",
+   "family": "mackerel",
+   "name": {
+    "ko": "고등어회",
+    "en": "Mackerel Sashimi",
+    "ja": "サバの刺身",
+    "zh": "青花鱼生鱼片",
+    "zh-Hant": "青花魚生魚片"
+   },
+   "desc": {
+    "ko": "금방 상하는 고등어를 바로 잡아 회로 먹는, 제주에서만 맛볼 수 있는 별미예요.",
+    "en": "Raw mackerel spoils fast, so fresh mackerel sashimi is a treat you find in Jeju.",
+    "ja": "傷みやすいサバを獲れたてで刺身に。済州ならではの味です。",
+    "zh": "青花鱼容易变质，现捕现切的生鱼片是济州才有的美味。",
+    "zh-Hant": "青花魚容易變質，現捕現切的生魚片是濟州才有的美味。"
+   },
+   "spice": 0,
+   "sauces": [
+    "chogochujang",
+    "soy-wasabi"
+   ],
+   "photo": "/photos/content/dish-mackerel-hoe.jpg",
+   "photoCredit": "Geoff Peters from Vancouver, BC, Canada · CC BY 2.0",
+   "photoSource": "https://commons.wikimedia.org/wiki/File:Chef%27s_special_Sashimi_(3470637172).jpg",
+   "emoji": "🍣"
+  },
+  {
+   "id": "black-pork",
+   "family": "pork",
+   "name": {
+    "ko": "흑돼지구이",
+    "en": "Grilled Jeju Black Pork",
+    "ja": "済州黒豚焼き",
+    "zh": "烤济州黑猪肉",
+    "zh-Hant": "烤濟州黑豬肉"
+   },
+   "desc": {
+    "ko": "두툼한 흑돼지를 구워 상추·깻잎에 싸 먹어요.",
+    "en": "Thick-cut black pork grilled at your table, wrapped in lettuce and perilla leaves.",
+    "ja": "厚切りの黒豚を焼いて、サンチュやエゴマの葉で包んで食べます。",
+    "zh": "厚切黑猪肉烤好后，用生菜和苏子叶包着吃。",
+    "zh-Hant": "厚切黑豬肉烤好後，用生菜和蘇子葉包著吃。"
+   },
+   "photo": "/photos/content/food-pork-ssam.jpg",
+   "spice": 0,
+   "sauces": [
+    "meljeot",
+    "ssamjang"
+   ],
+   "emoji": "🥓"
+  },
+  {
+   "id": "gogi-guksu",
+   "family": "pork",
+   "name": {
+    "ko": "고기국수",
+    "en": "Gogi-guksu (Pork Noodle Soup)",
+    "ja": "コギグクス（豚肉そうめん）",
+    "zh": "猪肉面（Gogi-guksu）",
+    "zh-Hant": "豬肉麵（Gogi-guksu）"
+   },
+   "desc": {
+    "ko": "진한 돼지뼈 국물에 국수를 말고 삶은 돼지고기를 올렸어요.",
+    "en": "Noodles in rich pork-bone broth, topped with slices of boiled pork.",
+    "ja": "濃厚な豚骨スープの麺に、ゆで豚をのせました。",
+    "zh": "浓郁猪骨汤配面条，上面铺着白切猪肉。",
+    "zh-Hant": "濃郁豬骨湯配麵條，上面鋪著白切豬肉。"
+   },
+   "aliases": [
+    "noodle",
+    "麺",
+    "面"
+   ],
+   "photo": "/photos/content/food-gogi-guksu.jpg",
+   "spice": 0,
+   "sauces": [
+    "dadaegi"
+   ],
+   "emoji": "🍜"
+  },
+  {
+   "id": "dombe-gogi",
+   "family": "pork",
+   "name": {
+    "ko": "돔베고기",
+    "en": "Dombe-gogi (Sliced Boiled Pork)",
+    "ja": "トンベコギ（ゆで豚）",
+    "zh": "白切猪肉（Dombe-gogi）",
+    "zh-Hant": "白切豬肉（Dombe-gogi）"
+   },
+   "desc": {
+    "ko": "삶은 돼지고기를 나무 도마(돔베)째 썰어 내는 제주식 수육이에요.",
+    "en": "Boiled pork sliced and served right on a wooden cutting board (dombe), Jeju style.",
+    "ja": "ゆでた豚肉を木のまな板（トンベ）ごと切って出す、済州式の料理です。",
+    "zh": "把煮好的猪肉放在木砧板（돔베）上直接切片上桌，是济州的吃法。",
+    "zh-Hant": "把煮好的豬肉放在木砧板（돔베）上直接切片上桌，是濟州的吃法。"
+   },
+   "spice": 0,
+   "sauces": [
+    "saeujeot",
+    "meljeot"
+   ],
+   "photo": "/photos/content/dish-dombe-gogi.jpg",
+   "photoCredit": "신동혁 · CC0",
+   "photoSource": "https://commons.wikimedia.org/wiki/File:Dombe-gogi.jpg",
+   "emoji": "🍖"
+  },
+  {
+   "id": "haemul-ttukbaegi",
+   "family": "seafood",
+   "name": {
+    "ko": "해물뚝배기",
+    "en": "Seafood Hot Pot (Ttukbaegi)",
+    "ja": "海鮮トゥッペギ",
+    "zh": "海鲜砂锅",
+    "zh-Hant": "海鮮砂鍋"
+   },
+   "desc": {
+    "ko": "전복·새우·게·조개를 된장 국물에 보글보글 끓였어요.",
+    "en": "Abalone, shrimp, crab and clams bubbling in a soybean-paste broth.",
+    "ja": "アワビ・エビ・カニ・貝を味噌ベースのスープでぐつぐつ煮込みました。",
+    "zh": "鲍鱼、虾、蟹、蛤蜊用大酱汤咕嘟咕嘟炖煮。",
+    "zh-Hant": "鮑魚、蝦、蟹、蛤蜊用大醬湯咕嘟咕嘟燉煮。"
+   },
+   "aliases": [
+    "전복",
+    "abalone",
+    "アワビ",
+    "鲍鱼"
+   ],
+   "siwon": true,
+   "spice": 1,
+   "photo": "/photos/content/dish-haemul-ttukbaegi.jpg",
+   "photoCredit": "Korea.net (KOCIS) · CC BY-SA 2.0",
+   "photoSource": "https://commons.wikimedia.org/wiki/File:KOCIS_sundubu-jjigae,_Spicy_Soft_Tofu_Stew_(4556151465).jpg",
+   "emoji": "🍲"
+  },
+  {
+   "id": "haemul-ramyeon",
+   "family": "seafood",
+   "name": {
+    "ko": "해물라면",
+    "en": "Seafood Ramyeon",
+    "ja": "海鮮ラーメン",
+    "zh": "海鲜拉面",
+    "zh-Hant": "海鮮拉麵"
+   },
+   "desc": {
+    "ko": "새우·바지락·오징어를 넣어 얼큰하게 끓인 라면이에요.",
+    "en": "Spicy instant-style noodles cooked with shrimp, clams and squid.",
+    "ja": "エビ・アサリ・イカを入れたピリ辛のラーメンです。",
+    "zh": "加入虾、蛤蜊和鱿鱼煮成的香辣拉面。",
+    "zh-Hant": "加入蝦、蛤蜊和魷魚煮成的香辣拉麵。"
+   },
+   "aliases": [
+    "ramen",
+    "noodle",
+    "ラーメン",
+    "面"
+   ],
+   "photo": "/photos/content/food-haemul-ramyeon.jpg",
+   "siwon": true,
+   "spice": 2,
+   "emoji": "🍜"
+  },
+  {
+   "id": "seafood-platter",
+   "family": "seafood",
+   "name": {
+    "ko": "해산물 모둠",
+    "en": "Haenyeo Seafood Platter",
+    "ja": "海女の海鮮盛り合わせ",
+    "zh": "海女海鲜拼盘",
+    "zh-Hant": "海女海鮮拼盤"
+   },
+   "desc": {
+    "ko": "해녀가 잡은 소라·해삼·문어 등을 한 접시에 담았어요.",
+    "en": "Conch, sea cucumber, octopus and more, caught by Jeju's haenyeo divers.",
+    "ja": "海女がとったサザエ・ナマコ・タコなどを盛り合わせました。",
+    "zh": "海女捕捞的海螺、海参、章鱼等装成一盘。",
+    "zh-Hant": "海女捕撈的海螺、海參、章魚等裝成一盤。"
+   },
+   "aliases": [
+    "octopus",
+    "문어",
+    "タコ",
+    "章鱼"
+   ],
+   "photo": "/photos/content/food-seafood.jpg",
+   "spice": 0,
+   "sauces": [
+    "chogochujang",
+    "soy-wasabi"
+   ],
+   "emoji": "🐙"
+  },
+  {
+   "id": "jeonbok-juk",
+   "family": "abalone",
+   "name": {
+    "ko": "전복죽",
+    "en": "Abalone Porridge",
+    "ja": "アワビ粥",
+    "zh": "鲍鱼粥",
+    "zh-Hant": "鮑魚粥"
+   },
+   "desc": {
+    "ko": "전복 내장으로 초록빛을 낸 고소한 죽이에요.",
+    "en": "Savory rice porridge, tinted green by the abalone innards.",
+    "ja": "アワビの肝で緑色に仕上げた、香ばしいお粥です。",
+    "zh": "用鲍鱼内脏煮出淡绿色的香浓粥。",
+    "zh-Hant": "用鮑魚內臟煮出淡綠色的香濃粥。"
+   },
+   "aliases": [
+    "porridge",
+    "粥"
+   ],
+   "spice": 0,
+   "photo": "/photos/content/dish-jeonbok-juk.jpg",
+   "photoCredit": "linlilian (Flickr) · CC BY 2.0",
+   "photoSource": "https://commons.wikimedia.org/wiki/File:Korean_abalone_porridge-Jeonbokjuk-01A.jpg",
+   "emoji": "🥣"
+  },
+  {
+   "id": "jeonbok-gui",
+   "family": "abalone",
+   "name": {
+    "ko": "전복구이",
+    "en": "Butter-grilled Abalone",
+    "ja": "アワビのバター焼き",
+    "zh": "黄油烤鲍鱼",
+    "zh-Hant": "黃油烤鮑魚"
+   },
+   "desc": {
+    "ko": "버터를 둘러 전복을 구웠어요.",
+    "en": "Abalone grilled in butter.",
+    "ja": "アワビをバターで焼きました。",
+    "zh": "用黄油烤制的鲍鱼。",
+    "zh-Hant": "用黃油烤製的鮑魚。"
+   },
+   "spice": 0,
+   "photo": "/photos/content/dish-jeonbok-gui.jpg",
+   "photoCredit": "T.Tseng · CC BY 2.0",
+   "photoSource": "https://commons.wikimedia.org/wiki/File:Grilled_abalone_(28049398713).jpg",
+   "emoji": "🐚"
+  },
+  {
+   "id": "seongge-miyeokguk",
+   "family": "urchin",
+   "name": {
+    "ko": "성게미역국",
+    "en": "Sea Urchin Seaweed Soup",
+    "ja": "ウニのわかめスープ",
+    "zh": "海胆海带汤",
+    "zh-Hant": "海膽海帶湯"
+   },
+   "desc": {
+    "ko": "성게알과 미역을 넣어 시원하게 끓인 국이에요.",
+    "en": "A refreshing seaweed soup with fresh sea urchin roe.",
+    "ja": "ウニとワカメを入れた、すっきりしたスープです。",
+    "zh": "加入海胆和海带煮成的鲜美汤。",
+    "zh-Hant": "加入海膽和海帶煮成的鮮美湯。"
+   },
+   "siwon": true,
+   "spice": 0,
+   "photo": "/photos/content/dish-seongge-miyeokguk.jpg",
+   "photoCredit": "karendotcom127 · CC BY 2.0",
+   "photoSource": "https://commons.wikimedia.org/wiki/File:Korean_soup-Miyeokguk-01.jpg",
+   "emoji": "🥣"
+  },
+  {
+   "id": "seongge-bibimbap",
+   "family": "urchin",
+   "name": {
+    "ko": "성게비빔밥",
+    "en": "Sea Urchin Bibimbap",
+    "ja": "ウニビビンバ",
+    "zh": "海胆拌饭",
+    "zh-Hant": "海膽拌飯"
+   },
+   "desc": {
+    "ko": "밥 위에 성게알을 듬뿍 올려 비벼 먹어요.",
+    "en": "Rice topped generously with sea urchin roe — mix and enjoy.",
+    "ja": "ご飯にウニをたっぷりのせて、混ぜて食べます。",
+    "zh": "米饭上铺满海胆，拌匀后享用。",
+    "zh-Hant": "米飯上鋪滿海膽，拌匀後享用。"
+   },
+   "aliases": [
+    "bibimbap",
+    "ビビンバ",
+    "拌饭"
+   ],
+   "spice": 1,
+   "sauces": [
+    "gochujang"
+   ],
+   "photo": "/photos/content/dish-seongge-bibimbap.jpg",
+   "photoCredit": "Republic of Korea · CC BY-SA 2.0",
+   "photoSource": "https://commons.wikimedia.org/wiki/File:Namhae_Seafood_Mukbang_Tour_Day2_21.jpg",
+   "emoji": "🍚"
+  },
+  {
+   "id": "chicken",
+   "family": "chicken",
+   "name": {
+    "ko": "치킨",
+    "en": "Korean Fried Chicken",
+    "ja": "韓国風フライドチキン",
+    "zh": "韩式炸鸡",
+    "zh-Hant": "韓式炸雞"
+   },
+   "desc": {
+    "ko": "후라이드와 양념을 반반으로 즐기는 한국식 치킨이에요.",
+    "en": "Korean fried chicken — try half crispy, half sweet-and-spicy.",
+    "ja": "フライドと甘辛ヤンニョムの半々で楽しむ韓国チキンです。",
+    "zh": "原味和甜辣酱各半的韩式炸鸡。",
+    "zh-Hant": "原味和甜辣醬各半的韓式炸雞。"
+   },
+   "photo": "/photos/content/food-chicken.jpg",
+   "spice": 1,
+   "sauces": [
+    "yangnyeom"
+   ],
+   "emoji": "🍗"
+  },
+  {
+   "id": "samgyetang",
+   "family": "chicken",
+   "name": {
+    "ko": "삼계탕",
+    "en": "Samgyetang (Ginseng Chicken Soup)",
+    "ja": "サムゲタン（参鶏湯）",
+    "zh": "参鸡汤",
+    "zh-Hant": "參雞湯"
+   },
+   "desc": {
+    "ko": "어린 닭에 인삼과 찹쌀을 넣고 푹 끓인 보양식이에요.",
+    "en": "A whole young chicken stuffed with ginseng and sticky rice, slow-simmered.",
+    "ja": "若鶏に高麗人参ともち米を詰めて煮込んだ滋養料理です。",
+    "zh": "童子鸡塞入人参和糯米慢炖的滋补汤。",
+    "zh-Hant": "童子雞塞入人參和糯米慢燉的滋補湯。"
+   },
+   "aliases": [
+    "ginseng",
+    "人参",
+    "参鶏湯"
+   ],
+   "photo": "/photos/content/food-samgyetang.jpg",
+   "spice": 0,
+   "sauces": [
+    "salt"
+   ],
+   "emoji": "🥣"
+  },
+  {
+   "id": "dakbokkeumtang",
+   "family": "chicken",
+   "name": {
+    "ko": "닭볶음탕",
+    "en": "Dakbokkeumtang (Spicy Braised Chicken)",
+    "ja": "タッポックムタン（鶏の甘辛煮込み）",
+    "zh": "辣炖鸡块",
+    "zh-Hant": "辣燉雞塊"
+   },
+   "desc": {
+    "ko": "닭과 감자를 고추장 양념에 칼칼하게 졸였어요.",
+    "en": "Chicken and potatoes braised in a spicy gochujang sauce.",
+    "ja": "鶏肉とじゃがいもをコチュジャンだれで煮込みました。",
+    "zh": "鸡块和土豆用辣椒酱炖煮。",
+    "zh-Hant": "雞塊和土豆用辣椒醬燉煮。"
+   },
+   "spice": 2,
+   "photo": "/photos/content/dish-dakbokkeumtang.jpg",
+   "photoCredit": "Derek Woodward · CC0",
+   "photoSource": "https://commons.wikimedia.org/wiki/File:13-hadirector1_hoya00571_hoya0057.jpg",
+   "emoji": "🍲"
+  },
+  {
+   "id": "kkwong-shabu",
+   "family": "pheasant",
+   "name": {
+    "ko": "꿩샤브샤브",
+    "en": "Pheasant Shabu-shabu",
+    "ja": "キジしゃぶしゃぶ",
+    "zh": "野鸡涮锅",
+    "zh-Hant": "野雞涮鍋"
+   },
+   "desc": {
+    "ko": "얇게 썬 꿩고기를 끓는 국물에 살짝 데쳐 먹어요.",
+    "en": "Thin slices of pheasant swished in simmering broth.",
+    "ja": "薄切りのキジ肉を煮立ったスープにくぐらせて食べます。",
+    "zh": "薄切野鸡肉在滚汤里轻涮着吃。",
+    "zh-Hant": "薄切野雞肉在滾湯裡輕涮著吃。"
+   },
+   "spice": 0,
+   "photo": "/photos/content/dish-kkwong-shabu.jpg",
+   "photoCredit": "漱石の猫 · CC0",
+   "photoSource": "https://commons.wikimedia.org/wiki/File:Shabu-shabu_Sapporo.jpg",
+   "emoji": "🥘"
+  },
+  {
+   "id": "haejangguk",
+   "family": "beef",
+   "name": {
+    "ko": "해장국",
+    "en": "Haejang-guk (Hangover Soup)",
+    "ja": "ヘジャンクク（酔い覚ましスープ）",
+    "zh": "醒酒汤",
+    "zh-Hant": "醒酒湯"
+   },
+   "desc": {
+    "ko": "소뼈 국물에 우거지를 넣은 든든한 해장국이에요.",
+    "en": "A hearty beef-bone soup with cabbage greens — Korea's hangover cure.",
+    "ja": "牛骨スープに干し菜を入れた、二日酔いに効く韓国のスープです。",
+    "zh": "牛骨汤加干白菜叶的韩式醒酒汤。",
+    "zh-Hant": "牛骨湯加乾白菜葉的韓式醒酒湯。"
+   },
+   "photo": "/photos/content/food-haejangguk.jpg",
+   "siwon": true,
+   "spice": 1,
+   "sauces": [
+    "dadaegi"
+   ],
+   "emoji": "🥣"
+  },
+  {
+   "id": "omegi-tteok",
+   "family": "tteok",
+   "name": {
+    "ko": "오메기떡",
+    "en": "Omegi-tteok (Millet Rice Cake)",
+    "ja": "オメギトック（粟餅）",
+    "zh": "粟米年糕（Omegi-tteok）",
+    "zh-Hant": "粟米年糕（Omegi-tteok）"
+   },
+   "desc": {
+    "ko": "차조로 빚어 팥고물을 묻힌 쫀득한 제주 떡이에요.",
+    "en": "Chewy Jeju rice cakes made of glutinous millet, coated with red bean.",
+    "ja": "もちきびで作り、小豆をまぶしたもちもちの済州の餅です。",
+    "zh": "用糯粟制成、裹上红豆的软糯济州年糕。",
+    "zh-Hant": "用糯粟製成、裹上紅豆的軟糯濟州年糕。"
+   },
+   "spice": 0,
+   "photo": "/photos/content/dish-omegi-tteok.jpg",
+   "photoCredit": "Republic of Korea · CC BY-SA 2.0",
+   "photoSource": "https://commons.wikimedia.org/wiki/File:Jeju_Island_20141129_11_(15741302010).jpg",
+   "emoji": "🍡"
+  },
+  {
+   "id": "bing-tteok",
+   "family": "tteok",
+   "name": {
+    "ko": "빙떡",
+    "en": "Bing-tteok (Buckwheat Crepe Roll)",
+    "ja": "ピントック（そば粉のクレープ巻き）",
+    "zh": "荞麦卷饼（Bing-tteok）",
+    "zh-Hant": "蕎麥捲餅（Bing-tteok）"
+   },
+   "desc": {
+    "ko": "얇게 부친 메밀전에 무채를 넣고 돌돌 만 제주 떡이에요.",
+    "en": "A thin buckwheat crepe rolled around seasoned radish — a Jeju classic.",
+    "ja": "薄いそば粉のクレープで大根の和え物を巻いた、済州の伝統料理です。",
+    "zh": "薄荞麦饼卷入萝卜丝的济州传统点心。",
+    "zh-Hant": "薄蕎麥餅捲入蘿蔔絲的濟州傳統點心。"
+   },
+   "aliases": [
+    "buckwheat",
+    "そば",
+    "荞麦"
+   ],
+   "spice": 0,
+   "photo": "/photos/content/dish-bing-tteok.jpg",
+   "photoCredit": "Tong-Seob Kim (Flickr) · CC BY-SA 3.0",
+   "photoSource": "https://commons.wikimedia.org/wiki/File:Korean_cuisine-Jeju_Island-Bingtteok-01.jpg",
+   "emoji": "🌯"
+  }
+ ],
+ "categories": [
+  {
+   "kind": "type",
+   "id": "mild",
+   "emoji": "🙂",
+   "label": {
+    "ko": "안 매운 요리",
+    "en": "Not spicy",
+    "ja": "辛くない料理",
+    "zh": "不辣的菜",
+    "zh-Hant": "不辣的菜"
+   },
+   "terms": [
+    "안매운",
+    "안 매운",
+    "순한",
+    "안맵게",
+    "mild",
+    "not spicy",
+    "no spicy",
+    "辛くない",
+    "不辣",
+    "不要辣"
+   ],
+   "dishIds": [
+    "mackerel-gui",
+    "mackerel-hoe",
+    "black-pork",
+    "gogi-guksu",
+    "dombe-gogi",
+    "seafood-platter",
+    "jeonbok-juk",
+    "jeonbok-gui",
+    "seongge-miyeokguk",
+    "samgyetang",
+    "kkwong-shabu",
+    "omegi-tteok",
+    "bing-tteok"
+   ]
+  },
+  {
+   "kind": "type",
+   "id": "spicy",
+   "emoji": "🌶️",
+   "label": {
+    "ko": "매운 요리",
+    "en": "Spicy dishes",
+    "ja": "辛い料理",
+    "zh": "辣的菜",
+    "zh-Hant": "辣的菜"
+   },
+   "terms": [
+    "매운",
+    "매운거",
+    "매운것",
+    "맵게",
+    "spicy",
+    "hot",
+    "辛い",
+    "辛口",
+    "辣"
+   ],
+   "dishIds": [
+    "galchi-jorim",
+    "haemul-ramyeon",
+    "dakbokkeumtang"
+   ]
+  },
+  {
+   "kind": "type",
+   "id": "fish",
+   "emoji": "🐟",
+   "label": {
+    "ko": "생선 종류",
+    "en": "Fish",
+    "ja": "魚料理",
+    "zh": "鱼类",
+    "zh-Hant": "魚類"
+   },
+   "terms": [
+    "생선",
+    "물고기",
+    "생선요리",
+    "fish",
+    "魚",
+    "さかな",
+    "鱼",
+    "鱼类",
+    "魚類"
+   ],
+   "dishIds": [
+    "galchi-jorim",
+    "mackerel-gui",
+    "mackerel-hoe"
+   ]
+  },
+  {
+   "kind": "type",
+   "id": "shellfish",
+   "emoji": "🐚",
+   "label": {
+    "ko": "조개·해산물",
+    "en": "Shellfish & seafood",
+    "ja": "貝・海鮮",
+    "zh": "贝类·海鲜",
+    "zh-Hant": "貝類·海鮮"
+   },
+   "terms": [
+    "조개",
+    "패류",
+    "해산물",
+    "shellfish",
+    "seafood",
+    "貝",
+    "海鮮",
+    "贝",
+    "贝类",
+    "海鲜",
+    "貝類"
+   ],
+   "dishIds": [
+    "haemul-ttukbaegi",
+    "haemul-ramyeon",
+    "seafood-platter",
+    "jeonbok-juk",
+    "jeonbok-gui",
+    "seongge-miyeokguk",
+    "seongge-bibimbap"
+   ]
+  },
+  {
+   "kind": "type",
+   "id": "meat",
+   "emoji": "🍖",
+   "label": {
+    "ko": "고기 요리",
+    "en": "Meat",
+    "ja": "肉料理",
+    "zh": "肉类",
+    "zh-Hant": "肉類"
+   },
+   "terms": [
+    "고기",
+    "육류",
+    "고기요리",
+    "meat",
+    "肉",
+    "肉料理",
+    "肉类",
+    "肉類"
+   ],
+   "dishIds": [
+    "black-pork",
+    "gogi-guksu",
+    "dombe-gogi",
+    "chicken",
+    "samgyetang",
+    "dakbokkeumtang",
+    "kkwong-shabu",
+    "haejangguk"
+   ]
+  },
+  {
+   "kind": "type",
+   "id": "soup",
+   "emoji": "🥣",
+   "label": {
+    "ko": "국물 요리",
+    "en": "Soups & stews",
+    "ja": "スープ・鍋",
+    "zh": "汤类",
+    "zh-Hant": "湯類"
+   },
+   "terms": [
+    "국",
+    "탕",
+    "국물",
+    "찌개",
+    "soup",
+    "stew",
+    "broth",
+    "スープ",
+    "鍋",
+    "汤",
+    "湯",
+    "汤类",
+    "湯類"
+   ],
+   "dishIds": [
+    "gogi-guksu",
+    "haemul-ttukbaegi",
+    "haemul-ramyeon",
+    "seongge-miyeokguk",
+    "samgyetang",
+    "dakbokkeumtang",
+    "kkwong-shabu",
+    "haejangguk"
+   ]
+  },
+  {
+   "kind": "type",
+   "id": "noodle",
+   "emoji": "🍜",
+   "label": {
+    "ko": "국수·면",
+    "en": "Noodles",
+    "ja": "麺類",
+    "zh": "面食",
+    "zh-Hant": "麵食"
+   },
+   "terms": [
+    "면",
+    "국수",
+    "면요리",
+    "noodle",
+    "noodles",
+    "ramen",
+    "麺",
+    "麺類",
+    "面",
+    "面条",
+    "麵",
+    "麵條"
+   ],
+   "dishIds": [
+    "gogi-guksu",
+    "haemul-ramyeon"
+   ]
+  },
+  {
+   "kind": "type",
+   "id": "rice",
+   "emoji": "🍚",
+   "label": {
+    "ko": "밥·죽",
+    "en": "Rice & porridge",
+    "ja": "ご飯・お粥",
+    "zh": "米饭·粥",
+    "zh-Hant": "米飯·粥"
+   },
+   "terms": [
+    "밥",
+    "죽",
+    "rice",
+    "porridge",
+    "ご飯",
+    "ごはん",
+    "粥",
+    "饭",
+    "飯",
+    "米饭",
+    "米飯"
+   ],
+   "dishIds": [
+    "jeonbok-juk",
+    "seongge-bibimbap"
+   ]
+  },
+  {
+   "kind": "type",
+   "id": "grilled",
+   "emoji": "🍢",
+   "label": {
+    "ko": "구이",
+    "en": "Grilled",
+    "ja": "焼き物",
+    "zh": "烤物",
+    "zh-Hant": "烤物"
+   },
+   "terms": [
+    "구이",
+    "구운",
+    "grilled",
+    "grill",
+    "bbq",
+    "barbecue",
+    "焼き",
+    "焼き物",
+    "烤",
+    "烧烤",
+    "燒烤"
+   ],
+   "dishIds": [
+    "mackerel-gui",
+    "black-pork",
+    "jeonbok-gui"
+   ]
+  },
+  {
+   "kind": "type",
+   "id": "raw",
+   "emoji": "🍣",
+   "label": {
+    "ko": "회",
+    "en": "Raw (sashimi)",
+    "ja": "刺身",
+    "zh": "生鱼片",
+    "zh-Hant": "生魚片"
+   },
+   "terms": [
+    "회",
+    "날것",
+    "raw",
+    "sashimi",
+    "刺身",
+    "生鱼片",
+    "生魚片"
+   ],
+   "dishIds": [
+    "mackerel-hoe",
+    "seafood-platter"
+   ]
+  },
+  {
+   "kind": "type",
+   "id": "snack",
+   "emoji": "🍡",
+   "label": {
+    "ko": "간식·디저트",
+    "en": "Snacks & desserts",
+    "ja": "おやつ・甘味",
+    "zh": "小吃·甜点",
+    "zh-Hant": "小吃·甜點"
+   },
+   "terms": [
+    "간식",
+    "디저트",
+    "후식",
+    "dessert",
+    "snack",
+    "sweets",
+    "おやつ",
+    "甘味",
+    "デザート",
+    "小吃",
+    "甜点",
+    "甜點",
+    "点心",
+    "點心"
+   ],
+   "dishIds": [
+    "omegi-tteok",
+    "bing-tteok"
+   ]
+  },
+  {
+   "kind": "taste",
+   "id": "savory",
+   "emoji": "🥜",
+   "label": {
+    "ko": "고소한 맛",
+    "en": "Nutty & savory",
+    "ja": "香ばしい味",
+    "zh": "香",
+    "zh-Hant": "香"
+   },
+   "terms": [
+    "고소한",
+    "고소",
+    "nutty",
+    "savory",
+    "香ばしい",
+    "香"
+   ],
+   "dishIds": [
+    "black-pork",
+    "jeonbok-juk",
+    "seongge-bibimbap",
+    "bing-tteok"
+   ]
+  },
+  {
+   "kind": "taste",
+   "id": "light",
+   "emoji": "🍃",
+   "label": {
+    "ko": "담백한 맛",
+    "en": "Light & clean",
+    "ja": "あっさり",
+    "zh": "清淡",
+    "zh-Hant": "清淡"
+   },
+   "terms": [
+    "담백한",
+    "담백",
+    "깔끔한",
+    "light",
+    "clean",
+    "あっさり",
+    "さっぱり",
+    "清淡"
+   ],
+   "dishIds": [
+    "mackerel-hoe",
+    "dombe-gogi",
+    "jeonbok-gui",
+    "seongge-miyeokguk",
+    "samgyetang",
+    "kkwong-shabu",
+    "bing-tteok"
+   ]
+  },
+  {
+   "kind": "taste",
+   "id": "rich",
+   "emoji": "🍲",
+   "label": {
+    "ko": "진하고 든든한 맛",
+    "en": "Rich & hearty",
+    "ja": "濃厚・がっつり",
+    "zh": "浓郁",
+    "zh-Hant": "濃郁"
+   },
+   "terms": [
+    "진한",
+    "든든한",
+    "진하고든든한",
+    "rich",
+    "hearty",
+    "濃厚",
+    "こってり",
+    "がっつり",
+    "浓郁",
+    "濃郁",
+    "浓厚"
+   ],
+   "dishIds": [
+    "black-pork",
+    "gogi-guksu",
+    "haemul-ttukbaegi",
+    "samgyetang",
+    "haejangguk"
+   ]
+  },
+  {
+   "kind": "taste",
+   "id": "sweet",
+   "emoji": "🍯",
+   "label": {
+    "ko": "달콤한 맛",
+    "en": "Sweet",
+    "ja": "甘い味",
+    "zh": "甜",
+    "zh-Hant": "甜"
+   },
+   "terms": [
+    "달콤한",
+    "단",
+    "단맛",
+    "달달한",
+    "sweet",
+    "甘い",
+    "甘口",
+    "甜",
+    "甜的"
+   ],
+   "dishIds": [
+    "chicken",
+    "omegi-tteok"
+   ]
+  },
+  {
+   "kind": "taste",
+   "id": "salty",
+   "emoji": "🧂",
+   "label": {
+    "ko": "짭짤한 맛",
+    "en": "Salty",
+    "ja": "しょっぱい味",
+    "zh": "咸",
+    "zh-Hant": "鹹"
+   },
+   "terms": [
+    "짭짤한",
+    "짠",
+    "salty",
+    "しょっぱい",
+    "塩辛い",
+    "咸",
+    "鹹"
+   ],
+   "dishIds": [
+    "galchi-jorim",
+    "mackerel-gui",
+    "dombe-gogi",
+    "haemul-ttukbaegi"
+   ]
+  },
+  {
+   "kind": "taste",
+   "id": "hearty-spicy",
+   "emoji": "🔥",
+   "label": {
+    "ko": "얼큰한 맛",
+    "en": "Spicy broth",
+    "ja": "ピリ辛スープ",
+    "zh": "香辣",
+    "zh-Hant": "香辣"
+   },
+   "terms": [
+    "얼큰한",
+    "칼칼한",
+    "얼큰",
+    "spicybroth",
+    "spicy soup",
+    "ピリ辛",
+    "香辣",
+    "麻辣"
+   ],
+   "dishIds": [
+    "galchi-jorim",
+    "haemul-ttukbaegi",
+    "haemul-ramyeon",
+    "dakbokkeumtang",
+    "haejangguk"
+   ]
+  },
+  {
+   "kind": "taste",
+   "id": "refreshing",
+   "emoji": "😌",
+   "label": {
+    "ko": "시원한(개운한) 맛",
+    "en": "Refreshing",
+    "ja": "すっきり",
+    "zh": "爽口",
+    "zh-Hant": "爽口"
+   },
+   "terms": [
+    "시원한",
+    "개운한",
+    "시원",
+    "refreshing",
+    "soothing",
+    "すっきり",
+    "爽口",
+    "清爽"
+   ],
+   "dishIds": [
+    "haemul-ttukbaegi",
+    "haemul-ramyeon",
+    "seongge-miyeokguk",
+    "haejangguk"
+   ]
+  },
+  {
+   "kind": "taste",
+   "id": "crispy",
+   "emoji": "✨",
+   "label": {
+    "ko": "바삭한 식감",
+    "en": "Crispy",
+    "ja": "サクサク",
+    "zh": "酥脆",
+    "zh-Hant": "酥脆"
+   },
+   "terms": [
+    "바삭한",
+    "바삭",
+    "crispy",
+    "crunchy",
+    "サクサク",
+    "カリカリ",
+    "酥脆",
+    "脆"
+   ],
+   "dishIds": [
+    "chicken"
+   ]
+  },
+  {
+   "kind": "taste",
+   "id": "chewy",
+   "emoji": "🍡",
+   "label": {
+    "ko": "쫄깃한 식감",
+    "en": "Chewy",
+    "ja": "もちもち",
+    "zh": "有嚼劲",
+    "zh-Hant": "有嚼勁"
+   },
+   "terms": [
+    "쫄깃한",
+    "쫀득한",
+    "쫄깃",
+    "chewy",
+    "もちもち",
+    "有嚼劲",
+    "有嚼勁",
+    "软糯",
+    "軟糯"
+   ],
+   "dishIds": [
+    "mackerel-hoe",
+    "jeonbok-gui",
+    "omegi-tteok"
+   ]
+  },
+  {
+   "kind": "taste",
+   "id": "soft",
+   "emoji": "☁️",
+   "label": {
+    "ko": "부드러운 식감",
+    "en": "Soft & tender",
+    "ja": "やわらかい",
+    "zh": "软嫩",
+    "zh-Hant": "軟嫩"
+   },
+   "terms": [
+    "부드러운",
+    "soft",
+    "tender",
+    "やわらかい",
+    "柔らかい",
+    "软嫩",
+    "軟嫩",
+    "软",
+    "軟"
+   ],
+   "dishIds": [
+    "dombe-gogi",
+    "jeonbok-juk",
+    "seongge-miyeokguk",
+    "samgyetang"
+   ]
+  },
+  {
+   "kind": "taste",
+   "id": "fresh",
+   "emoji": "🌊",
+   "label": {
+    "ko": "싱싱한 맛",
+    "en": "Fresh from the sea",
+    "ja": "新鮮",
+    "zh": "新鲜",
+    "zh-Hant": "新鮮"
+   },
+   "terms": [
+    "싱싱한",
+    "신선한",
+    "fresh",
+    "新鮮",
+    "新鲜"
+   ],
+   "dishIds": [
+    "mackerel-hoe",
+    "seafood-platter",
+    "seongge-bibimbap"
+   ]
+  }
+ ]
+}
