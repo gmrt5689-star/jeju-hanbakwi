@@ -71,31 +71,6 @@ void main() {
     expect(find.text('더 보기'), findsOneWidget);
   });
 
-  testWidgets('홈: 날씨 메시지와 추천 카드, 비 오는 날 실내 코스 버튼', (tester) async {
-    final api = FakeApi(spots: sampleSpots(3), rainy: true);
-    await pumpApp(tester, api);
-
-    expect(find.text('어디로 한 바퀴 돌까요?'), findsOneWidget);
-    expect(find.textContaining('비 소식'), findsOneWidget);
-    expect(find.text('실내 코스 보기'), findsOneWidget);
-    expect(find.text('관광지 1'), findsOneWidget);
-    // 비 오는 날은 indoor=true 로 8개를 불러온다.
-    // 탐색 탭도 미리 한 번 불러오므로, 홈이 보낸 요청(size 8)을 골라서 확인한다.
-    final homeCall = api.spotCalls.firstWhere((c) => c['size'] == 8);
-    expect(homeCall, containsPair('indoor', true));
-  });
-
-  testWidgets('홈: 테마 칩을 누르면 탐색 탭으로 가서 theme 로 검색', (tester) async {
-    final api = FakeApi(spots: sampleSpots(2), rainy: false);
-    await pumpApp(tester, api);
-
-    await tester.tap(find.widgetWithText(ActionChip, '바다'));
-    await tester.pumpAndSettle();
-
-    expect(api.spotCalls.last, containsPair('theme', '바다'));
-    expect(find.text('총 2곳'), findsOneWidget);
-  });
-
   testWidgets('탐색: 결과가 20개를 넘으면 더 보기가 보이고 누르면 next_cursor 로 이어 불러온다', (tester) async {
     final api = FakeApi(spots: sampleSpots(20), total: 45);
     await pumpApp(tester, api);

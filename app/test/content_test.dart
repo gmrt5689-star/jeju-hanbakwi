@@ -167,14 +167,25 @@ void main() {
     });
   });
 
-  testWidgets('홈: 아래쪽에 발표 흐름(권역 카드)이 이어지고, 지도 단추로 동선 짜기가 열린다', (tester) async {
+  testWidgets('홈: 세 기능만 — 동선 짜기 → 음식 찾기 단추 → 육해공 먹거리 → 언어 걱정 없이, 예전 홈(날씨·추천·AI 카드)은 없다', (tester) async {
     await pumpApp(tester, ContentApi());
     final h = HomeContent.fromJson(homeJson);
-    await tester.scrollUntilVisible(find.text(h.legend.last.title), 400, scrollable: find.byType(Scrollable).first);
     expect(find.byType(PresentationSections), findsOneWidget);
+    // 위에서 아래로의 순서
+    final scroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text(h.text('languageTitle')), 400, scrollable: scroll);
+    double y(Finder f) => tester.getTopLeft(f).dy;
+    final search = find.text(Brand.dishSearchOpen);
+    final food = find.text(h.text('foodTitle'));
+    await tester.scrollUntilVisible(search, -400, scrollable: scroll);
+    expect(y(search) < y(food), isTrue, reason: '음식 찾기 단추 → 바로 아래 먹거리 제목');
+    expect(y(search) < y(find.text(h.text('languageTitle'))), isTrue);
+    expect(find.text(Brand.routeOpen, skipOffstage: false), findsOneWidget);
+    expect(find.text(h.text('legendTitle'), skipOffstage: false), findsNothing);
+    expect(find.text('실내 코스 보기', skipOffstage: false), findsNothing);
 
     // 단추 위치는 화면 크기에 따라 아래 탭 막대에 걸릴 수 있어, 단추의 동작을 직접 부릅니다.
-    final button = find.ancestor(of: find.text('지도에서 동선 짜 보기'), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+    final button = find.ancestor(of: find.text(Brand.routeOpen, skipOffstage: false), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton, skipOffstage: false));
     tester.widget<ButtonStyleButton>(button).onPressed!();
     await tester.pumpAndSettle();
     expect(find.byType(RouteScreen), findsOneWidget);
@@ -195,9 +206,8 @@ void main() {
     expect(find.text(Brand.qrScan), findsOneWidget);
   });
 
-  testWidgets('홈: 발표 자료를 못 받아도 홈은 보이고 "다시 시도" 가 나온다', (tester) async {
+  testWidgets('홈: 자료를 못 받아도 앱이 죽지 않고 "다시 시도" 가 나온다', (tester) async {
     await pumpApp(tester, ContentApi(failHome: true));
-    await tester.scrollUntilVisible(find.text('다시 시도'), 400, scrollable: find.byType(Scrollable).first);
     expect(find.text('다시 시도'), findsOneWidget);
   });
 
