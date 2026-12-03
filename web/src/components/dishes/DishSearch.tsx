@@ -143,6 +143,7 @@ function Browse({ lang, setBrowseLang, groupId, familyId, openGroup, openFamily,
           </button>
         ))}
       </div>
+      <p className="text-center text-[11px] text-muted">{DISHES_PAGE_COPY.langNote}</p>
 
       {/* 맛으로 찾기: 원하는 맛을 누르면 그 맛의 요리를 바로 찾아 줍니다(고른 언어의 이름으로 검색). */}
       <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-1.5">
