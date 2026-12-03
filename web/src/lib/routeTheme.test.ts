@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { MAP_BOUNDS, ROUTE_SPOTS, TRAILS } from "./routeData";
+import { focusIds, moveOf, shownSpots, THEME_GROUPS, TOPIC_SPOTS, trailsFor } from "./routeTheme";
+
+const has = (list: { id: string }[], id: string) => list.some((s) => s.id === id);
+
+describe("취향으로 찾기", () => {
+  it("주제 이름은 홈의 묶음에 있고, 장소 id 는 모두 있는 명소다", () => {
+    const names = THEME_GROUPS.flatMap((g) => g.items.map((i) => i.name));
+    for (const [topic, ids] of Object.entries(TOPIC_SPOTS)) {
+      expect(names, topic).toContain(topic);
+      for (const id of ids) expect(ROUTE_SPOTS.some((s) => s.id === id), id).toBe(true);
+    }
+  });
+
+  it("네 묶음 모두 지도에 장소가 뜨는 주제가 하나 이상 있다", () => {
+    expect(THEME_GROUPS.map((g) => g.title)).toEqual(["걷기·하이킹·자전거", "액티비티", "전시·테마파크", "계절별 즐길 거리"]);
+    for (const g of THEME_GROUPS) expect(g.items.some((i) => focusIds(i.name).length > 0), g.title).toBe(true);
+  });
+
+  it("주제를 눌렀을 때만 그 주제의 장소를 띄운다", () => {
+    expect(focusIds("한라산 등반")).toEqual(["baengnokdam", "hallasan", "gwaneumsa"]);
+    expect(focusIds(null)).toEqual([]);
+  });
+
+  it("평소엔 메인 명소만, 주제를 누르거나 동선에 넣으면 숨긴 곳도 보인다", () => {
+    expect(has(shownSpots([], []), "beophwan")).toBe(false);
+    expect(has(shownSpots([], []), "seongsan")).toBe(true);
+    expect(has(shownSpots(focusIds("스쿠버다이빙"), []), "beophwan")).toBe(true);
+    expect(has(shownSpots([], ["beophwan"]), "beophwan")).toBe(true);
+  });
+
+  it("주제를 고르면 그 주제 장소만 남기고 나머지는 지운다(동선에 넣은 곳은 남김)", () => {
+    const hall = shownSpots(focusIds("한라산 등반"), []);
+    expect(hall.map((s) => s.id).sort()).toEqual(["baengnokdam", "gwaneumsa", "hallasan"]);
+    expect(has(shownSpots(focusIds("한라산 등반"), ["seongsan"]), "seongsan")).toBe(true);
+  });
+});
+
+describe("올레길 · 자전거길", () => {
+  it("올레는 본섬 21코스 + 우도 1-1, 자전거는 인증센터 10곳이고 모두 지도 안", () => {
+    expect(TRAILS.olle.marks.map((m) => m.label)).toEqual(Array.from({ length: 21 }, (_, i) => String(i + 1)));
+    expect(TRAILS.olle.loopLabel?.label).toBe("1-1");
+    expect(TRAILS.bike.marks).toHaveLength(10);
+    for (const m of [...TRAILS.olle.marks, ...TRAILS.bike.marks]) {
+      expect(m.lat >= MAP_BOUNDS.minLat && m.lat <= MAP_BOUNDS.maxLat && m.lng >= MAP_BOUNDS.minLng && m.lng <= MAP_BOUNDS.maxLng, m.name).toBe(true);
+    }
+  });
+
+  it("올레길 · 자전거 주제를 눌렀을 때만 그 길 하나를 그린다", () => {
+    expect(trailsFor("올레길")).toEqual(["olle"]);
+    expect(trailsFor("자전거 섬 일주")).toEqual(["bike"]);
+    expect(trailsFor("한라산 등반")).toEqual([]);
+    expect(trailsFor(null)).toEqual([]);
+  });
+});
+
+describe("주제에 맞는 이동 수단", () => {
+  it("올레길은 걷기, 자전거 섬 일주는 자전거, 나머지는 차", () => {
+    expect(moveOf("올레길")).toBe("walk");
+    expect(moveOf("자전거 섬 일주")).toBe("bike");
+    expect(moveOf("한라산 등반")).toBe("car");
+    expect(moveOf(null)).toBe("car");
+  });
+});

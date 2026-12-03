@@ -85,7 +85,14 @@ export function bestOrder(start: LatLng | null, points: LatLng[], end: LatLng | 
 
 /** 대략의 차 이동 시간(분): 길은 직선보다 약 1.3배 돌아가고, 평균 시속 45km 로 봅니다. */
 export function driveMinutes(km: number): number {
-  return Math.round(((km * 1.3) / 45) * 60);
+  return moveMinutes(km, "car");
+}
+
+// 이동 수단별 통상적인 속도(시속 km). 걷기 4km, 자전거 15km, 차 45km. 길은 직선보다 1.3배 길게 칩니다.
+export type Move = "car" | "walk" | "bike";
+export const MOVE_KMH: Record<Move, number> = { car: 45, walk: 4, bike: 15 };
+export function moveMinutes(km: number, move: Move): number {
+  return Math.round(((km * 1.3) / MOVE_KMH[move]) * 60);
 }
 
 /** 위경도를 지도 그림(가로 width × 세로 height)의 x, y 로 바꿉니다. bounds 는 지도에 담을 범위. */
@@ -101,19 +108,51 @@ export function project(
 }
 
 export type Ferry = { port: LatLng; sailMinutes: number; waitMinutes: number };
-export type Leg = { minutes: number; km: number; ferry: boolean; via?: LatLng };
+// move: 땅 위를 무엇으로 갔는지. ferryMin · hikeMin: 그 구간 안의 배 시간 · 산을 걷는 시간(따로 보여 주려고).
+export type Leg = { minutes: number; km: number; ferry: boolean; via?: LatLng; hike?: boolean; move?: Move; ferryMin?: number; hikeMin?: number };
 
 /**
  * 한 구간(a → b)의 이동. 둘 중 하나가 배로만 가는 섬이면 항구까지는 차, 그다음은 배로 계산합니다.
  * km 는 차로 달리는 거리만 셉니다(배 구간 제외). via 는 지도에 그릴 항구 위치.
  */
-export function legBetween(a: LatLng, b: LatLng, ferry: Ferry, aIsIsland: boolean, bIsIsland: boolean): Leg {
+export function legBetween(a: LatLng, b: LatLng, ferry: Ferry, aIsIsland: boolean, bIsIsland: boolean, move: Move = "car"): Leg {
   if (!aIsIsland && !bIsIsland) {
     const km = distanceKm(a, b);
-    return { minutes: driveMinutes(km), km, ferry: false };
+    return { minutes: moveMinutes(km, move), km, ferry: false, move };
   }
-  if (aIsIsland && bIsIsland) return { minutes: 0, km: 0, ferry: false };
+  if (aIsIsland && bIsIsland) return { minutes: 0, km: 0, ferry: false, move };
   const land = aIsIsland ? b : a;
   const km = distanceKm(land, ferry.port);
-  return { minutes: driveMinutes(km) + ferry.sailMinutes + ferry.waitMinutes, km, ferry: true, via: ferry.port };
+  const ferryMin = ferry.sailMinutes + ferry.waitMinutes;
+  return { minutes: moveMinutes(km, move) + ferryMin, km, ferry: true, via: ferry.port, move, ferryMin };
+}
+
+// 한라산 정상처럼 차로는 못 가고 걸어서만 가는 곳. 들머리(trailhead)까지는 차, 그다음은 걷기.
+export type Stop = LatLng & { ferry?: boolean; hike?: boolean };
+export type Trail = { trailhead: LatLng; upMinutes: number; downMinutes: number };
+
+/**
+ * 명소 두 곳 사이의 이동. 걸어서만 가는 곳이 끼면 들머리까지 차(우도에서 오면 배 포함) + 오르기(또는 내려오기) 시간.
+ * km 는 차로 달리는 거리만 셉니다. via 는 지도에 그릴 들머리 위치.
+ */
+export function stopLeg(a: Stop, b: Stop, ferry: Ferry, trail: Trail, move: Move = "car"): Leg {
+  if (!a.hike && !b.hike) return legBetween(a, b, ferry, Boolean(a.ferry), Boolean(b.ferry), move);
+  if (a.hike && b.hike) return { minutes: 0, km: 0, ferry: false, move };
+  const other = a.hike ? b : a;
+  const drive = legBetween(other, trail.trailhead, ferry, Boolean(other.ferry), false, move);
+  const walk = b.hike ? trail.upMinutes : trail.downMinutes;
+  return { minutes: drive.minutes + walk, km: drive.km, ferry: false, hike: true, via: trail.trailhead, move, ferryMin: drive.ferryMin, hikeMin: walk };
+}
+
+/** 전체 이동 시간을 수단별로 나눕니다(차 · 걷기 · 자전거 · 하이킹 · 배). 화면에서 "따로" 보여 주려는 것. */
+export function splitMinutes(legs: Leg[]): Record<Move | "hike" | "ferry", number> {
+  const out = { car: 0, walk: 0, bike: 0, hike: 0, ferry: 0 };
+  for (const l of legs) {
+    const hike = l.hikeMin ?? 0;
+    const boat = l.ferryMin ?? 0;
+    out.hike += hike;
+    out.ferry += boat;
+    out[l.move ?? "car"] += l.minutes - hike - boat;
+  }
+  return out;
 }

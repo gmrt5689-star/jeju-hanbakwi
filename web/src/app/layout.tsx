@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Header } from "@/components/Header";
+import { ChatBot } from "@/components/chat/ChatBot";
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -25,6 +26,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         {/* 아래 pb-24 는 좁은 화면에서 하단 탭에 내용이 가리지 않게 하는 여백 */}
         <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 md:pb-12">{children}</main>
+        {/* 제주 여행 도우미 챗봇: 모든 화면 오른쪽 아래 */}
+        <ChatBot />
       </body>
     </html>
   );

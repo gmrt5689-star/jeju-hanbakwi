@@ -37,3 +37,33 @@ export function fetchSpots(params: { area?: string; size?: number }, signal?: Ab
   const qs = query.toString();
   return getJson<SpotList>(`/spots${qs ? `?${qs}` : ""}`, signal);
 }
+
+// ---- 제주 여행 도우미 챗봇 (docs/api.md POST /chat) ----
+export type ChatTurn = { role: "user" | "model"; text: string };
+export type ChatReply = { answer: string; sources: Spot[] };
+
+/** 상태 번호를 손님이 읽을 안내 글로 바꿉니다. 서버가 꺼져 있으면 status 0. */
+export function chatErrorMessage(status: number): string {
+  if (status === 0) return "서버에 연결할 수 없어요. 잠시 뒤 다시 물어봐 주세요.";
+  if (status === 503) return "지금은 도우미가 쉬고 있어요. (AI 키가 설정되지 않았어요)";
+  if (status === 422) return "질문이 너무 길어요. 300자 안으로 줄여 주세요.";
+  return "도우미가 답하지 못했어요. 잠시 뒤 다시 물어봐 주세요.";
+}
+
+/** 질문 하나를 보내고 답을 받습니다. 앞선 대화(history)를 함께 보내야 앞 이야기를 기억합니다. */
+export async function postChat(message: string, history: ChatTurn[], signal?: AbortSignal): Promise<ChatReply> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, history }),
+      signal,
+    });
+  } catch (error) {
+    if ((error as Error).name === "AbortError") throw error;
+    throw new ApiError(0, chatErrorMessage(0));
+  }
+  if (!res.ok) throw new ApiError(res.status, chatErrorMessage(res.status));
+  return (await res.json()) as ChatReply;
+}

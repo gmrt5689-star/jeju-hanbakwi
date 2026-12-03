@@ -21,7 +21,7 @@ export const COASTLINE: LatLng[] = [
 
 export const HALLASAN: LatLng = { lat: 33.3617, lng: 126.5292 };
 
-export type RegionId = "east" | "west" | "south" | "city";
+export type RegionId = "east" | "west" | "south" | "city" | "hallasan";
 
 // 권역 경계: 1시간 섬 구역과 같은 네 권역을 경도·위도 선으로 단순하게 나눕니다.
 export const ROUTE_REGIONS: { id: RegionId; name: string; color: string; box: { minLat: number; maxLat: number; minLng: number; maxLng: number } }[] = [
@@ -29,6 +29,8 @@ export const ROUTE_REGIONS: { id: RegionId; name: string; color: string; box: { 
   { id: "city", name: "제주시", color: "color-mix(in srgb, var(--chart-western) 22%, white)", box: { minLat: 33.36, maxLat: 33.58, minLng: 126.38, maxLng: 126.79 } },
   { id: "south", name: "남부", color: "color-mix(in srgb, var(--chart-domestic) 25%, white)", box: { minLat: 33.18, maxLat: 33.36, minLng: 126.38, maxLng: 126.79 } },
   { id: "east", name: "동부", color: "color-mix(in srgb, var(--color-secondary) 28%, white)", box: { minLat: 33.18, maxLat: 33.58, minLng: 126.79, maxLng: 126.98 } },
+  // 한라산: 가운데 산(성판악·관음사·정상)만 따로 묶어 숲 색으로. 다른 권역 위에 덧칠하므로 맨 뒤에 둡니다.
+  { id: "hallasan", name: "한라산", color: "color-mix(in srgb, var(--map-hallasan) 45%, white)", box: { minLat: 33.33, maxLat: 33.44, minLng: 126.45, maxLng: 126.65 } },
 ];
 
 // 권역 색을 칠할 중심(말한 권역의 대표 명소 쪽)과 퍼지는 크기(지도 픽셀). 중심에서 둥글게 옅어집니다.
@@ -38,6 +40,7 @@ export const REGION_GLOW: Record<RegionId, { center: LatLng; rx: number; ry: num
   south: { center: { lat: 33.25, lng: 126.5 }, rx: 190, ry: 95, label: { lat: 33.285, lng: 126.5 } }, // 중문·서귀포
   east: { center: { lat: 33.41, lng: 126.86 }, rx: 170, ry: 170, label: { lat: 33.4, lng: 126.8 } }, // 성산·표선
   city: { center: { lat: 33.49, lng: 126.6 }, rx: 260, ry: 100, label: { lat: 33.47, lng: 126.56 } }, // 제주시(조천·구좌까지)
+  hallasan: { center: { lat: 33.375, lng: 126.56 }, rx: 150, ry: 85, label: { lat: 33.4, lng: 126.5 } }, // 성판악·관음사·정상
 };
 
 // 큰길(대강의 선). 실제 도로를 점 몇 개로만 줄였습니다. ring 은 해안선을 조금 안쪽으로 당겨 그리는 일주도로.
@@ -69,15 +72,78 @@ export const ROADS: { name: string; points: LatLng[]; labelAt: number }[] = [
 ];
 export const RING_ROAD_NAME = "일주도로";
 
+// 섬을 도는 길 두 가지(대강의 위치). 주제(올레길 · 자전거 섬 일주)를 고르면 지도에 그립니다.
+// label: 지도에 다는 짧은 번호, name: 옆 칸 목록에 적는 곳 이름.
+export type TrailMark = LatLng & { label: string; name: string };
+const mark = (label: string, name: string, lat: number, lng: number): TrailMark => ({ label, name, lat, lng });
+export const TRAILS: Record<"olle" | "bike", { name: string; color: string; marks: TrailMark[]; loop?: LatLng[]; loopLabel?: TrailMark }> = {
+  // 제주올레: 본섬 21코스(시작점, 1코스부터 시계 반대 방향으로 섬을 한 바퀴) + 우도 1-1코스. 가파도·추자도 코스는 뺐습니다.
+  olle: {
+    name: "제주올레",
+    color: "var(--map-olle, #2b8fd6)",
+    marks: [
+      mark("1", "시흥초등학교", 33.481, 126.905),
+      mark("2", "광치기해변", 33.4513, 126.9268),
+      mark("3", "온평포구", 33.4053, 126.9024),
+      mark("4", "표선해수욕장", 33.3266, 126.8389),
+      mark("5", "남원포구", 33.2774, 126.7177),
+      mark("6", "쇠소깍", 33.2523, 126.6236),
+      mark("7", "올레여행자센터(서귀포)", 33.2463, 126.5609),
+      mark("8", "월평 아왜낭목", 33.2465, 126.4475),
+      mark("9", "대평포구", 33.2339, 126.3687),
+      mark("10", "화순금모래해변", 33.2387, 126.3335),
+      mark("11", "하모체육공원", 33.2192, 126.2534),
+      mark("12", "무릉외갓집", 33.277, 126.213),
+      mark("13", "용수포구", 33.3218, 126.1675),
+      mark("14", "저지마을", 33.3367, 126.2577),
+      mark("15", "한림항", 33.4134, 126.2647),
+      mark("16", "고내포구", 33.4683, 126.3355),
+      mark("17", "광령1리", 33.465, 126.436),
+      mark("18", "관덕정(제주 원도심)", 33.5129, 126.5205),
+      mark("19", "조천 만세동산", 33.5378, 126.6342),
+      mark("20", "김녕서포구", 33.5578, 126.748),
+      mark("21", "해녀박물관(하도)", 33.5226, 126.8636),
+    ],
+    // 우도 1-1코스: 섬을 한 바퀴 도는 길
+    loop: Array.from({ length: 13 }, (_, i) => {
+      const a = (i / 12) * 2 * Math.PI;
+      return { lat: 33.5003 + 0.014 * Math.sin(a), lng: 126.955 + 0.017 * Math.cos(a) };
+    }),
+    loopLabel: mark("1-1", "우도(천진항)", 33.4875, 126.9655),
+  },
+  // 제주 환상자전거길: 해안을 따라 약 234km. 번호는 인증센터 10곳(용두암에서 시계 반대 방향).
+  bike: {
+    name: "환상자전거길",
+    color: "var(--map-bike, #d9467a)",
+    marks: [
+      mark("①", "용두암", 33.5163, 126.512),
+      mark("②", "다락쉼터(애월)", 33.4669, 126.3266),
+      mark("③", "해거름마을공원(한경)", 33.3644, 126.1883),
+      mark("④", "송악산", 33.2066, 126.2902),
+      mark("⑤", "법환바당", 33.2364, 126.5148),
+      mark("⑥", "쇠소깍", 33.2523, 126.6236),
+      mark("⑦", "표선해비치", 33.3266, 126.8389),
+      mark("⑧", "광치기해변", 33.4513, 126.9268),
+      mark("⑨", "김녕성세기해변", 33.5586, 126.7593),
+      mark("⑩", "함덕서우봉해변", 33.5434, 126.6697),
+    ],
+  },
+};
+
 export const AIRPORT: LatLng & { name: string } = { name: "제주공항", lat: 33.5113, lng: 126.493 };
 
 // label: 가까운 명소끼리 이름이 겹치지 않게, 이름을 점 위쪽(top)이나 왼쪽(left)에 답니다. 없으면 아래쪽.
 // ferry: 차로 못 가고 배를 타야 하는 섬(우도). 길을 계산할 때 FERRY 의 항구를 거칩니다.
-export type RouteSpot = LatLng & { id: string; name: string; region: RegionId; emoji: string; label?: "top" | "left"; ferry?: boolean };
+// extra: 평소엔 지도에 숨기고, 그 주제(액티비티)를 골랐을 때만 보여 주는 곳.
+// hike: 차로 못 가고 걸어서만 가는 곳(한라산 정상). 길을 계산할 때 TRAIL 의 들머리를 거칩니다.
+export type RouteSpot = LatLng & { id: string; name: string; region: RegionId; emoji: string; label?: "top" | "left"; ferry?: boolean; hike?: boolean; extra?: boolean };
 
 // 우도 가는 배: 성산항에서 약 15분. 표 사기·배 기다리기·타고 내리기에 약 30분을 더합니다.
 // 우도는 렌터카가 들어갈 수 없어, 차는 성산항에 두고 배로 건너갑니다.
 export const FERRY = { port: { name: "성산항", lat: 33.4744, lng: 126.9341 }, sailMinutes: 15, waitMinutes: 30 };
+
+// 한라산 정상(백록담): 성판악 탐방안내소에 차를 두고 걸어서 오릅니다. 오르기 약 4시간 30분, 내려오기 약 3시간 30분.
+export const TRAIL = { trailhead: { lat: 33.3849, lng: 126.6196 }, upMinutes: 270, downMinutes: 210 };
 
 // 고를 수 있는 명소: 1시간 섬·권역 명소 구역에 나온 곳들
 export const ROUTE_SPOTS: RouteSpot[] = [
@@ -103,6 +169,57 @@ export const ROUTE_SPOTS: RouteSpot[] = [
   { id: "iho", name: "이호테우 해변", region: "city", emoji: "🐴", lat: 33.4977, lng: 126.4527 },
   { id: "dongmun", name: "동문재래시장", region: "city", emoji: "🛍️", lat: 33.5127, lng: 126.5283 },
   { id: "manjanggul", name: "만장굴", region: "city", emoji: "🦇", lat: 33.5283, lng: 126.7714, label: "top" },
+  // 한라산은 정상(백록담) 대신 차로 가는 들머리인 성판악 탐방안내소에 점을 찍습니다.
+  { id: "hallasan", name: "한라산(성판악)", region: "hallasan", emoji: "🏔️", lat: 33.3849, lng: 126.6196 },
+  // 취향 따라 고르는 여행의 액티비티 몇 곳(다이빙·카트·꽃 축제·감귤 따기)
+  { id: "beophwan", name: "법환 다이빙(범섬)", region: "south", emoji: "🤿", lat: 33.2364, lng: 126.5148, extra: true },
+  { id: "park981", name: "9.81파크(카트)", region: "west", emoji: "🏎️", lat: 33.3907, lng: 126.3687, extra: true },
+  { id: "hueree", name: "휴애리(꽃 축제)", region: "south", emoji: "🌸", lat: 33.3095, lng: 126.6343, extra: true },
+  // 가시리 유채꽃길(녹산로): 봄 유채꽃 축제·걷기대회가 열리는 곳. 행정은 서귀포 표선면이지만 지도 위치(중산간 동쪽)로 권역을 정했습니다.
+  { id: "gasiri", name: "가시리 유채꽃길", region: "city", emoji: "🌼", lat: 33.385, lng: 126.735, extra: true },
+  // 제주월드컵경기장(서귀포): 프로축구(제주SK FC)의 홈경기가 열리는 곳
+  { id: "worldcup", name: "제주월드컵경기장", region: "south", emoji: "⚽", lat: 33.2465, lng: 126.5096, extra: true },
+  // 윈드1947 테마파크(서귀포, 5·16도로 쪽): 카트·ATV와 실탄 사격을 한곳에서
+  { id: "wind1947", name: "윈드1947 테마파크", region: "south", emoji: "🏁", lat: 33.2945, lng: 126.5905, extra: true },
+  // 승마 두 곳과 실탄 사격장(위치는 대강). 산방산 승마체험은 산방산 점과 겹치지 않게 조금 동쪽에 찍었습니다.
+  { id: "horsepark", name: "제주승마공원(애월)", region: "city", emoji: "🐎", lat: 33.418, lng: 126.39, extra: true },
+  { id: "sanbangride", name: "산방산 승마체험", region: "west", emoji: "🏇", lat: 33.248, lng: 126.33, extra: true },
+  { id: "shooting", name: "제주실탄사격장", region: "south", emoji: "🎯", lat: 33.252, lng: 126.412, extra: true }, // 중문관광단지 쪽
+  // 드르쿰다(성산 섭지코지 가는 길), 김녕 체험다이빙(제주시 쪽 다이빙)
+  { id: "deureukumda", name: "드르쿰다 승마장", region: "east", emoji: "🐴", lat: 33.433, lng: 126.905, extra: true },
+  { id: "gimnyeongdive", name: "김녕 체험다이빙", region: "city", emoji: "🤿", lat: 33.5575, lng: 126.758, extra: true },
+  // 마라톤: 대회가 열려 온 코스 몇 곳(출발 지점 쪽, 예시)
+  { id: "run_gujwa", name: "구좌 해안도로 코스", region: "east", emoji: "🏃", lat: 33.536, lng: 126.82, extra: true },
+  { id: "run_seogwipo", name: "서귀포 감귤마라톤 코스", region: "south", emoji: "🏃", lat: 33.25, lng: 126.545, extra: true },
+  { id: "run_jeju", name: "제주시 탑동 코스", region: "city", emoji: "🏃", lat: 33.517, lng: 126.53, extra: true },
+  // 주제마다 동·서·남·북(제주시)·중산간에 고루 보이도록 더한 곳(평소엔 숨김, 위치는 대강)
+  { id: "chagwido", name: "차귀도 다이빙(고산)", region: "west", emoji: "🤿", lat: 33.31, lng: 126.165, extra: true },
+  { id: "seongsandive", name: "성산 다이빙", region: "east", emoji: "🤿", lat: 33.468, lng: 126.935, extra: true },
+  { id: "jorangmal", name: "가시리 조랑말체험공원", region: "city", emoji: "🐴", lat: 33.391, lng: 126.728, extra: true },
+  { id: "jejumuseum", name: "국립제주박물관", region: "city", emoji: "🏛️", lat: 33.5133, lng: 126.549, extra: true },
+  { id: "stonepark", name: "제주돌문화공원", region: "city", emoji: "🗿", lat: 33.4537, lng: 126.6646, extra: true },
+  { id: "haenyeo", name: "해녀박물관", region: "east", emoji: "🐚", lat: 33.5226, lng: 126.8636, extra: true },
+  { id: "aerospace", name: "제주항공우주박물관", region: "west", emoji: "🚀", lat: 33.304, lng: 126.29, extra: true },
+  { id: "leejungseop", name: "이중섭미술관", region: "south", emoji: "🖼️", lat: 33.2465, lng: 126.5652, extra: true },
+  { id: "kimtschang", name: "김창열미술관(저지)", region: "west", emoji: "🖼️", lat: 33.3372, lng: 126.2668, extra: true },
+  { id: "bunker", name: "빛의 벙커(성산)", region: "east", emoji: "🖼️", lat: 33.4396, lng: 126.8995, extra: true },
+  { id: "seongeup", name: "성읍민속마을", region: "east", emoji: "🏘️", lat: 33.3873, lng: 126.8018, extra: true },
+  { id: "hallimpark", name: "한림공원", region: "west", emoji: "🌷", lat: 33.3896, lng: 126.2394, extra: true },
+  { id: "jeonnongro", name: "전농로 벚꽃길", region: "city", emoji: "🌸", lat: 33.5085, lng: 126.5135, extra: true },
+  { id: "seongsancanola", name: "성산 유채꽃밭", region: "east", emoji: "🌼", lat: 33.455, lng: 126.92, extra: true },
+  { id: "aewolcitrus", name: "감귤 따기(애월)", region: "west", emoji: "🍊", lat: 33.435, lng: 126.37, extra: true },
+  { id: "pyoseoncitrus", name: "감귤 따기(표선)", region: "east", emoji: "🍊", lat: 33.345, lng: 126.8, extra: true },
+  // 피규어뮤지엄 제주: 서귀포 안덕면 창천리(위치는 대강)
+  { id: "figure", name: "피규어뮤지엄(창천)", region: "west", emoji: "🧸", lat: 33.265, lng: 126.375, extra: true },
+  { id: "wimi", name: "감귤 따기(위미)", region: "south", emoji: "🍊", lat: 33.2765, lng: 126.6619, extra: true },
+  // 전시·테마파크 몇 곳(평소엔 숨김). 민속촌은 바로 옆 표선해수욕장과 점이 겹치지 않게 조금 옮겨 찍었습니다.
+  { id: "folkvillage", name: "제주민속촌", region: "east", emoji: "🏘️", lat: 33.315, lng: 126.822, extra: true },
+  { id: "jmoa", name: "제주도립미술관", region: "city", emoji: "🖼️", lat: 33.4523, lng: 126.4893, extra: true },
+  { id: "bonte", name: "본태박물관", region: "south", emoji: "🏛️", lat: 33.3036, lng: 126.3946, extra: true },
+  { id: "hellokitty", name: "헬로키티 아일랜드", region: "west", emoji: "🎀", lat: 33.2896, lng: 126.3507, extra: true },
+  { id: "snoopy", name: "스누피가든", region: "city", emoji: "🐶", lat: 33.4434, lng: 126.7834, extra: true },
+  { id: "baengnokdam", name: "한라산 정상(백록담)", region: "hallasan", emoji: "⛰️", ...HALLASAN, hike: true },
+  { id: "gwaneumsa", name: "한라산(관음사)", region: "hallasan", emoji: "🏔️", lat: 33.4228, lng: 126.5531, label: "left" },
 ];
 
 // ---- 입장 정보(예시) ----
@@ -134,4 +251,47 @@ export const SPOT_SCHEDULES: Record<string, Schedule> = {
   iho: { always: true, crowd: BEACH },
   dongmun: { open: "08:00", lastEntry: "21:00", crowd: crowdShape("attraction").map((c, h) => (h >= 18 && h <= 20 ? 3 : c)), note: "저녁 야시장 때 가장 붐벼요" },
   manjanggul: { open: "09:00", lastEntry: "17:00", closedNth: { nth: 1, weekday: 3 }, crowd: ATTR, note: "매월 첫째 수요일 쉬어요(예시)" },
+  // 아침 일찍 오를수록 붐빔(정상까지 왕복 8~9시간). 입산 마감은 계절마다 달라 동절기 기준 예시입니다.
+  hallasan: { open: "06:00", lastEntry: "12:00", crowd: ATTR.map((c, h) => (h >= 6 && h <= 9 ? 3 : h >= 10 && h <= 12 ? 2 : Math.min(c, 1))), note: "백록담 정상 코스는 탐방 예약이 필요해요(예시: 동절기 입산 마감)" },
+  // 관음사 코스: 성판악보다 가파르고 사람이 조금 적어요. 입산 마감은 같은 예시를 씁니다.
+  gwaneumsa: { open: "06:00", lastEntry: "12:00", crowd: ATTR.map((c, h) => (h >= 6 && h <= 9 ? 2 : Math.min(c, 1))), note: "백록담 정상 코스는 탐방 예약이 필요해요(예시: 동절기 입산 마감)" },
+  // 정상: 동절기 예시로 13:30 까지는 내려가기 시작해야 합니다(그 뒤엔 정상에 머물 수 없음).
+  beophwan: { open: "08:00", lastEntry: "15:00", crowd: ATTR, note: "자격증 없이 체험 다이빙도 돼요. 파도가 높으면 쉬어요(예시)" },
+  park981: { open: "09:00", lastEntry: "18:00", crowd: ATTR },
+  hueree: { open: "09:00", lastEntry: "17:30", crowd: ATTR, note: "철마다 꽃이 바뀌어요: 봄 매화, 여름 수국, 가을 핑크뮬리(예시)" },
+  gasiri: { always: true, crowd: ATTR, note: "3~4월 유채꽃이 필 때 축제와 걷기대회가 열려요(예시)" },
+  worldcup: { open: "09:00", lastEntry: "18:00", crowd: ATTR, note: "프로축구(제주SK FC)의 홈경기가 열리는 날 붐벼요(예시)" },
+  wind1947: { open: "09:00", lastEntry: "17:30", crowd: ATTR, note: "카트·ATV와 서바이벌 사격을 함께 즐길 수 있어요(예시)" },
+  horsepark: { open: "09:00", lastEntry: "17:00", crowd: ATTR },
+  sanbangride: { open: "09:00", lastEntry: "17:30", crowd: ATTR },
+  shooting: { open: "10:00", lastEntry: "20:00", crowd: ATTR, note: "실내라 비 오는 날에도 좋아요(예시)" },
+  deureukumda: { open: "09:00", lastEntry: "17:30", crowd: ATTR, note: "승마와 함께 카트·ATV도 탈 수 있어요(예시)" },
+  gimnyeongdive: { open: "08:00", lastEntry: "15:00", crowd: ATTR, note: "자격증 없이 체험 다이빙도 돼요. 파도가 높으면 쉬어요(예시)" },
+  run_gujwa: { always: true, crowd: ATTR, note: "해마다 대회가 열리는 코스예요(예시). 날짜와 코스는 대회 안내를 확인하세요" },
+  run_seogwipo: { always: true, crowd: ATTR, note: "해마다 대회가 열리는 코스예요(예시). 날짜와 코스는 대회 안내를 확인하세요" },
+  run_jeju: { always: true, crowd: ATTR, note: "해마다 대회가 열리는 코스예요(예시). 날짜와 코스는 대회 안내를 확인하세요" },
+  chagwido: { open: "08:00", lastEntry: "15:00", crowd: ATTR, note: "파도가 높으면 쉬어요(예시)" },
+  seongsandive: { open: "08:00", lastEntry: "15:00", crowd: ATTR, note: "파도가 높으면 쉬어요(예시)" },
+  jorangmal: { open: "09:00", lastEntry: "17:30", crowd: ATTR },
+  jejumuseum: { open: "09:00", lastEntry: "17:30", crowd: ATTR, note: "실내라 비 오는 날 가기 좋아요" },
+  stonepark: { open: "09:00", lastEntry: "17:00", crowd: ATTR },
+  haenyeo: { open: "09:00", lastEntry: "17:00", crowd: ATTR, note: "실내라 비 오는 날 가기 좋아요" },
+  aerospace: { open: "09:00", lastEntry: "17:00", crowd: ATTR, note: "실내라 비 오는 날 가기 좋아요" },
+  leejungseop: { open: "09:30", lastEntry: "17:30", crowd: ATTR, note: "실내라 비 오는 날 가기 좋아요" },
+  kimtschang: { open: "09:00", lastEntry: "17:30", crowd: ATTR, note: "실내라 비 오는 날 가기 좋아요" },
+  bunker: { open: "10:00", lastEntry: "17:30", crowd: ATTR, note: "실내라 비 오는 날 가기 좋아요" },
+  seongeup: { always: true, crowd: ATTR },
+  hallimpark: { open: "09:00", lastEntry: "17:00", crowd: ATTR, note: "철마다 꽃 축제가 열려요(예시)" },
+  jeonnongro: { always: true, crowd: ATTR, note: "3월 말~4월 초 벚꽃 축제가 열려요(예시)" },
+  seongsancanola: { always: true, crowd: ATTR, note: "3~4월 유채꽃이 펴요(예시)" },
+  aewolcitrus: { open: "09:00", lastEntry: "17:00", crowd: ATTR, note: "감귤 따기는 겨울(11~1월)에만 해요(예시)" },
+  pyoseoncitrus: { open: "09:00", lastEntry: "17:00", crowd: ATTR, note: "감귤 따기는 겨울(11~1월)에만 해요(예시)" },
+  figure: { open: "10:00", lastEntry: "18:00", crowd: ATTR, note: "실내라 비 오는 날 가기 좋아요" },
+  wimi: { open: "09:00", lastEntry: "17:00", crowd: ATTR, note: "감귤 따기는 겨울(11~1월)에만 해요(예시)" },
+  folkvillage: { open: "08:30", lastEntry: "17:00", crowd: ATTR },
+  jmoa: { open: "09:00", lastEntry: "17:30", crowd: ATTR, note: "실내라 비 오는 날 가기 좋아요" },
+  bonte: { open: "10:00", lastEntry: "17:00", crowd: ATTR, note: "실내라 비 오는 날 가기 좋아요" },
+  hellokitty: { open: "09:00", lastEntry: "17:00", crowd: ATTR, note: "실내라 비 오는 날 가기 좋아요" },
+  snoopy: { open: "09:00", lastEntry: "17:00", crowd: ATTR },
+  baengnokdam: { open: "06:00", lastEntry: "13:30", crowd: ATTR.map((c, h) => (h >= 10 && h <= 13 ? 3 : Math.min(c, 1))), note: "탐방 예약 필요. 정상에서는 13:30(동절기 예시)부터 내려가야 해요" },
 };

@@ -37,6 +37,10 @@
 | `web/public/photos/seopjikoji.jpg` | 섭지코지 | song songroov | CC BY 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Seopjikoji-ro,_Seongsan-eup,_Seogwipo-si,_Jeju-do,_South_Korea_-_panoramio.jpg) · 크기만 줄임(긴 변 1600px) |
 | `web/public/photos/pyoseon-beach.jpg` | 표선해수욕장 | Jocelyndurrey | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%ED%91%9C%EC%84%A0%ED%95%B4%EB%B9%84%EC%B9%98%ED%95%B4%EB%B3%80_(1).jpg) · 크기만 줄임(긴 변 1600px) |
 | `web/public/photos/bijarim.jpg` | 비자림 | ProjectManhattan | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Bijarim_forest,_Jeju.jpg) · 크기만 줄임(긴 변 1600px) |
+| `web/public/photos/geum-oreum-crater.jpg` | 금오름 (북부 카드) | Yeon So Jeong | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Geumoreum(%EA%B8%88%EC%98%A4%EB%A6%84).jpg) · 원본 그대로(960px) |
+| `web/public/photos/hamdeok-beach.jpg` | 함덕해수욕장 (북부 카드) | Hong Da Hyeon | CC0 | `S021.jpg` 와 같은 사진 |
+| `web/public/photos/manjanggul.jpg` | 만장굴 (북부 카드) | Gary Cycles | CC BY 2.0 | `S003.jpg` 와 같은 사진 |
+| `web/public/photos/dongmun-market-alley.jpg` | 동문시장 (북부 카드) | Grapesurgeon | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Dongmun_Traditional_Market_04.jpg) · Commons 에서 크기만 줄인 것(긴 변 1280px) |
 | `web/public/photos/food-galchi-jorim.jpg` | 먹거리: 갈치조림 | Dr 방원장 | CC BY 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Galchi-aehobak-jorim.jpg) · 크기만 줄임(짧은 변 640px) |
 | `web/public/photos/food-gogi-guksu.jpg` | 먹거리: 고기국수 | 신동혁 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Gogi-guksu.jpg) · 크기만 줄임(짧은 변 640px) |
 | `web/public/photos/food-pork-ssam.jpg` | 먹거리: 돼지고기 쌈 | 대경라이프 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Samgyeopsal-gui-ssam.jpg) · 크기만 줄임(짧은 변 640px) |

@@ -7,10 +7,12 @@
 import Link from "next/link";
 import { Clock, Plane, PlaneLanding, QrCode, RotateCcw, Sparkles } from "lucide-react";
 import { useRoutePlanner } from "@/hooks/useRoutePlanner";
+import { ThemePicker } from "@/components/route/ThemePicker";
+import { focusIds, shownSpots, trailsFor } from "@/lib/routeTheme";
 import { PLACE_PAGE_COPY, ROUTE_PAGE_COPY } from "@/lib/brand";
 import { CROWD_LABEL, statusAt, type OpenState } from "@/lib/openStatus";
-import { project, type LatLng, type Leg } from "@/lib/route";
-import { AIRPORT, COASTLINE, FERRY, HALLASAN, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, RING_ROAD_NAME, ROADS, ROUTE_REGIONS, ROUTE_SPOTS, SPOT_SCHEDULES } from "@/lib/routeData";
+import { project, splitMinutes, type LatLng, type Leg } from "@/lib/route";
+import { AIRPORT, COASTLINE, FERRY, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, RING_ROAD_NAME, ROADS, ROUTE_REGIONS, SPOT_SCHEDULES, TRAILS } from "@/lib/routeData";
 
 const xy = (p: LatLng) => project(p, MAP_BOUNDS, MAP_W, MAP_H);
 const toPath = (pts: LatLng[], close = false) => pts.map((p, i) => `${i ? "L" : "M"}${xy(p).x},${xy(p).y}`).join(" ") + (close ? " Z" : "");
@@ -31,7 +33,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const toDateInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 export function RouteMap() {
-  const { picked, toggle, clear, fromAirport, setFromAirport, optimize, setOptimize, returnHome, setReturnHome, when, setWhen, route, legs, returnLeg, km, minutes, saved } = useRoutePlanner();
+  const { picked, toggle, clear, fromAirport, setFromAirport, optimize, setOptimize, returnHome, setReturnHome, when, setWhen, group, setGroup, topic, setTopic, move, route, legs, returnLeg, km, minutes, saved } = useRoutePlanner();
   const statusOf = (id: string) => statusAt(SPOT_SCHEDULES[id], when);
   const setDay = (v: string) => {
     const [y, m, dd] = v.split("-").map(Number);
@@ -42,12 +44,16 @@ export function RouteMap() {
   // route[i] 로 들어오는 구간(출발점이 없으면 첫 명소는 구간이 없음)
   const legTo = (i: number): Leg | undefined => (start ? legs[i] : i > 0 ? legs[i - 1] : undefined);
   // 지도에 그을 선 조각: 차(주황)와 배(파랑). 섬으로 가는 구간은 항구에서 차 → 배로 나뉩니다.
-  const segments: { a: LatLng; b: LatLng; ferry: boolean }[] = [];
+  // 한라산 정상은 들머리(성판악)에서 차 → 걷기(초록 점선)로 나뉩니다.
+  const segments: { a: LatLng; b: LatLng; ferry: boolean; hike?: boolean }[] = [];
   route.forEach((s, i) => {
     const prev = i ? route[i - 1] : start;
     const leg = legTo(i);
     if (!prev || !leg) return;
-    if (leg.ferry && leg.via) {
+    if (leg.hike && leg.via) {
+      if (s.hike) segments.push({ a: prev, b: leg.via, ferry: false }, { a: leg.via, b: s, ferry: false, hike: true });
+      else segments.push({ a: prev, b: leg.via, ferry: false, hike: true }, { a: leg.via, b: s, ferry: false });
+    } else if (leg.ferry && leg.via) {
       if (s.ferry) segments.push({ a: prev, b: leg.via, ferry: false }, { a: leg.via, b: s, ferry: true });
       else segments.push({ a: prev, b: leg.via, ferry: true }, { a: leg.via, b: s, ferry: false });
     } else segments.push({ a: prev, b: s, ferry: false });
@@ -55,14 +61,18 @@ export function RouteMap() {
   // 공항으로 돌아오는 구간
   const lastStop = route[route.length - 1];
   if (returnLeg && lastStop) {
-    if (returnLeg.ferry && returnLeg.via) segments.push({ a: lastStop, b: returnLeg.via, ferry: true }, { a: returnLeg.via, b: AIRPORT, ferry: false });
+    if (returnLeg.hike && returnLeg.via) segments.push({ a: lastStop, b: returnLeg.via, ferry: false, hike: true }, { a: returnLeg.via, b: AIRPORT, ferry: false });
+    else if (returnLeg.ferry && returnLeg.via) segments.push({ a: lastStop, b: returnLeg.via, ferry: true }, { a: returnLeg.via, b: AIRPORT, ferry: false });
     else segments.push({ a: lastStop, b: AIRPORT, ferry: false });
   }
   const usesFerry = segments.some((g) => g.ferry);
   const orderOf = (id: string) => route.findIndex((s) => s.id === id);
-  const hall = xy(HALLASAN);
+  // 주제를 눌렀을 때만 그 장소들을 띄웁니다(평소엔 비어 있음 → 기존 지도 그대로).
+  const focus = focusIds(topic);
 
   return (
+    <div className="space-y-3">
+    <ThemePicker group={group} setGroup={setGroup} topic={topic} setTopic={setTopic} />
     <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
       <div className="overflow-hidden rounded-card bg-[var(--section-regions)] ring-1 ring-line">
         <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="block w-full touch-manipulation select-none" role="group" aria-label={ROUTE_PAGE_COPY.mapLabel}>
@@ -83,7 +93,8 @@ export function RouteMap() {
           {/* 섬 바탕 + 권역 색(중심에서 둥글게) — 섬 모양으로 잘라 냅니다 */}
           <g clipPath="url(#island)">
             <rect x={0} y={0} width={MAP_W} height={MAP_H} fill="var(--color-sand)" />
-            {ROUTE_REGIONS.map((r) => {
+            {/* 취향으로 찾기(주제)를 고르면 권역 색을 빼고, 그 활동이 어디 있는지만 보여 줍니다 */}
+            {!topic && ROUTE_REGIONS.map((r) => {
               const g = REGION_GLOW[r.id];
               const p = xy(g.center);
               return <ellipse key={r.id} cx={p.x} cy={p.y} rx={g.rx} ry={g.ry} fill={`url(#glow-${r.id})`} />;
@@ -114,12 +125,8 @@ export function RouteMap() {
             {RING_ROAD_NAME}
           </text>
 
-          <text x={hall.x} y={hall.y + 5} textAnchor="middle" fontSize={14} fontWeight={700} fill="var(--color-ink)" opacity={0.55}>
-            ▲ 한라산
-          </text>
-
           {/* 권역 이름: 권역 중심에 */}
-          {ROUTE_REGIONS.map((r) => {
+          {!topic && ROUTE_REGIONS.map((r) => {
             const p = xy(REGION_GLOW[r.id].label);
             return (
               <text key={r.id} x={p.x} y={p.y} textAnchor="middle" fontSize={24} fontWeight={800} fill="var(--color-ink)" opacity={0.4} paintOrder="stroke" stroke="white" strokeWidth={5} strokeOpacity={0.6}>
@@ -129,6 +136,29 @@ export function RouteMap() {
           })}
 
           {/* 동선: 고른 순서대로 잇고, 점선이 흐르며 움직이게 합니다. 차는 주황, 배는 파랑. */}
+          {/* 올레길 · 자전거길: 주제를 골랐을 때만. 번호는 코스 시작점 / 인증센터 */}
+          {trailsFor(topic).map((k) => {
+            const t = TRAILS[k];
+            const marks = t.loopLabel ? [...t.marks, t.loopLabel] : t.marks;
+            return (
+              <g key={k} aria-label={t.name}>
+                <path d={toPath(t.marks, true)} fill="none" stroke={t.color} strokeWidth={3.5} strokeDasharray="7 5" strokeLinejoin="round" />
+                {t.loop && <path d={toPath(t.loop, true)} fill="none" stroke={t.color} strokeWidth={3} strokeDasharray="5 4" />}
+                {marks.map((m) => {
+                  const p = xy(m);
+                  return (
+                    <g key={m.label} transform={`translate(${p.x},${p.y})`}>
+                      <circle r={m.label.length > 2 ? 12 : 9} fill="white" stroke={t.color} strokeWidth={2} />
+                      <text y={3.5} textAnchor="middle" fontSize={9} fontWeight={800} fill={t.color}>
+                        {m.label}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+
           {segments.map((g, i) => {
             const a = xy(g.a);
             const b = xy(g.b);
@@ -137,10 +167,10 @@ export function RouteMap() {
                 key={i}
                 d={`M${a.x},${a.y} L${b.x},${b.y}`}
                 fill="none"
-                stroke={g.ferry ? "var(--chart-domestic)" : "var(--color-primary)"}
+                stroke={g.hike ? "var(--color-secondary)" : g.ferry ? "var(--chart-domestic)" : "var(--color-primary)"}
                 strokeWidth={4}
                 strokeLinecap="round"
-                strokeDasharray={g.ferry ? "4 7" : "10 8"}
+                strokeDasharray={g.hike ? "2 6" : g.ferry ? "4 7" : "10 8"}
               >
                 <animate attributeName="stroke-dashoffset" from="36" to="0" dur="1s" repeatCount="indefinite" />
               </path>
@@ -177,10 +207,12 @@ export function RouteMap() {
           )}
 
           {/* 명소: 누르면 고르고, 다시 누르면 뺍니다 */}
-          {ROUTE_SPOTS.map((s) => {
+          {shownSpots(focus, picked).map((s) => {
             const p = xy(s);
             const n = orderOf(s.id);
             const on = n >= 0;
+            // 주제를 골랐으면 그 장소를 주황 테두리로 띄웁니다.
+            const inTopic = focus.includes(s.id);
             return (
               <g
                 key={s.id}
@@ -193,6 +225,7 @@ export function RouteMap() {
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && toggle(s.id)}
                 className="cursor-pointer outline-none [&:focus-visible>circle]:stroke-ink"
               >
+                {inTopic && <circle r={27} fill="color-mix(in srgb, var(--color-primary) 22%, white)" stroke="var(--color-primary)" strokeOpacity={0.6} strokeWidth={1.5} />}
                 <circle r={on ? 19 : 16} fill={on ? "var(--color-primary)" : "white"} stroke={on ? "white" : s.ferry ? "var(--chart-domestic)" : "var(--color-line)"} strokeWidth={3} />
                 {/* 입장 상태 점 */}
                 <circle cx={-13} cy={-13} r={6} fill={STATE_COLOR[statusOf(s.id).state]} stroke="white" strokeWidth={2} />
@@ -285,7 +318,7 @@ export function RouteMap() {
                       </Link>
                       {leg && (
                         <span className="text-xs text-muted tabular-nums">
-                          {leg.ferry ? "⛴ " : ""}약 {leg.minutes}분
+                          {leg.hike ? "🥾 " : leg.ferry ? "⛴ " : leg.move === "walk" ? "🚶 " : leg.move === "bike" ? "🚲 " : ""}약 {leg.minutes}분
                         </span>
                       )}
                     </div>
@@ -304,6 +337,8 @@ export function RouteMap() {
                       );
                     })()}
                     {/* 배로만 가는 섬: 차로 못 간다는 것과 배 시간을 알려 줍니다 */}
+                    {/* 걸어서만 가는 정상: 들머리와 걷는 시간을 알려 줍니다 */}
+                    {s.hike && <p className="ml-8 rounded-lg bg-secondary/10 px-2 py-1 text-[11px] text-secondary">{ROUTE_PAGE_COPY.hikeNote}</p>}
                     {s.ferry && <p className="ml-8 rounded-lg px-2 py-1 text-[11px]" style={{ background: "color-mix(in srgb, var(--chart-domestic) 10%, transparent)", color: "var(--chart-domestic)" }}>{ROUTE_PAGE_COPY.ferryNote}</p>}
                   </li>
                 );
@@ -315,16 +350,27 @@ export function RouteMap() {
                   </span>
                   <span className="flex-1 font-semibold">{ROUTE_PAGE_COPY.returnRow}</span>
                   <span className="text-xs text-muted tabular-nums">
-                    {returnLeg.ferry ? "⛴ " : ""}약 {returnLeg.minutes}분
+                    {returnLeg.hike ? "🥾 " : returnLeg.ferry ? "⛴ " : returnLeg.move === "walk" ? "🚶 " : returnLeg.move === "bike" ? "🚲 " : ""}약 {returnLeg.minutes}분
                   </span>
                 </li>
               )}
             </ol>
             <div className="rounded-xl bg-primary/10 p-3 text-center">
-              <p className="text-xs text-muted">{ROUTE_PAGE_COPY.total}</p>
+              <p className="text-xs text-muted">{ROUTE_PAGE_COPY.totalBy[move]}</p>
               <p className="text-lg font-extrabold text-primary tabular-nums">
                 약 {Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)}시간 ` : ""}
                 {minutes % 60}분 · {km}km
+              </p>
+              {/* 차·걷기·자전거·하이킹·배 시간을 따로 */}
+              <p className="mt-1 flex flex-wrap justify-center gap-x-2 text-[11px] font-semibold text-muted tabular-nums">
+                {Object.entries(splitMinutes(returnLeg ? [...legs, returnLeg] : legs))
+                  .filter(([, m]) => m > 0)
+                  .map(([k, m]) => (
+                    <span key={k}>
+                      {ROUTE_PAGE_COPY.moveLabel[k as keyof typeof ROUTE_PAGE_COPY.moveLabel]} {Math.floor(m / 60) ? `${Math.floor(m / 60)}시간 ` : ""}
+                      {m % 60}분
+                    </span>
+                  ))}
               </p>
             </div>
             <button type="button" onClick={clear} className="inline-flex w-full items-center justify-center gap-1.5 rounded-pill border border-line py-2 text-sm font-semibold hover:bg-sand">
@@ -333,10 +379,11 @@ export function RouteMap() {
             </button>
           </>
         )}
-        <p className="text-[11px] leading-relaxed text-muted">{ROUTE_PAGE_COPY.note}</p>
+        <p className="text-[11px] leading-relaxed text-muted">{move === "car" ? ROUTE_PAGE_COPY.note : ROUTE_PAGE_COPY.moveNote}</p>
         <p className="text-[11px] leading-relaxed text-alert">{ROUTE_PAGE_COPY.statusNote}</p>
         <p className="sr-only">{picked.length}</p>
       </aside>
+    </div>
     </div>
   );
 }

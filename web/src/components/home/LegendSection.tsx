@@ -2,7 +2,7 @@
 // 숫자(왜 고객을 넓혀야 하나) 다음에 이야기를 두어, 발표가 다시 제주의 풍경으로 돌아오게 합니다.
 import { Revised } from "@/components/Revised";
 import { HOME_COPY } from "@/lib/brand";
-import { EAST_BUNDLE_IDS, EAST_SPOTS, SEOLMUNDAE_STORY, SOUTH_BUNDLE_IDS, SOUTH_SPOTS, WEST_BUNDLE_IDS, WEST_SPOTS } from "@/lib/homeData";
+import { EAST_BUNDLE_IDS, EAST_SPOTS, NORTH_BUNDLE_IDS, NORTH_SPOTS, SEOLMUNDAE_STORY, SOUTH_BUNDLE_IDS, SOUTH_SPOTS, WEST_BUNDLE_IDS, WEST_SPOTS } from "@/lib/homeData";
 import { RegionQr } from "./RegionQr";
 import { SpotCards } from "./SpotCard";
 
@@ -53,6 +53,16 @@ export function LegendSection() {
         <RegionQr name={HOME_COPY.eastTitle} />
       </div>
       <SpotCards spots={EAST_SPOTS} ids={EAST_BUNDLE_IDS} />
+
+      {/* 북부 제주시는 공항 가까이 흩어진 네 곳을 보여 줍니다. */}
+      <div id="legend-north" className="flex scroll-mt-28 flex-wrap items-end justify-between gap-3 sm:flex-nowrap pt-6">
+        <div className="space-y-1">
+          <h3 className="font-bold">{HOME_COPY.northTitle}</h3>
+          <p className="text-sm text-muted">{HOME_COPY.northDescription}</p>
+        </div>
+        <RegionQr name={HOME_COPY.northTitle} />
+      </div>
+      <SpotCards spots={NORTH_SPOTS} ids={NORTH_BUNDLE_IDS} />
 
     </section>
   );

@@ -288,6 +288,69 @@ export const EAST_SPOTS: WestSpot[] = [
   },
 ];
 export const EAST_BUNDLE_IDS = ["seongsan-udo", "seopjikoji-pyoseon", "bijarim"];
+
+// 북부(제주시): 공항에서 가까워 첫날·마지막 날에 들르기 좋은 네 곳. 함덕·만장굴 사진은 api/static/photos 의 S021·S003 과 같습니다.
+export const NORTH_SPOTS: WestSpot[] = [
+  {
+    id: "geum-oreum",
+    title: "금오름",
+    place: "제주시 한림읍 금악리",
+    photo: {
+      src: "/photos/geum-oreum-crater.jpg",
+      alt: "초록 풀로 덮인 금오름 분화구",
+      credit: "Yeon So Jeong · CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Geumoreum(%EA%B8%88%EC%98%A4%EB%A6%84).jpg",
+    },
+    scenery:
+      "20분 남짓이면 정상에 올라 분화구 둘레를 한 바퀴 걸을 수 있어요. 서쪽 바다와 비양도, 둥근 오름들이 한눈에 보여요.",
+  },
+  {
+    id: "hamdeok",
+    title: "함덕해수욕장",
+    place: "제주시 조천읍 함덕리",
+    photo: {
+      src: "/photos/hamdeok-beach.jpg",
+      alt: "옥빛 바다와 흰 모래가 펼쳐진 함덕해수욕장",
+      credit: "Hong Da Hyeon · CC0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Hamdeok_Beach.jpg",
+    },
+    scenery:
+      "공항에서 차로 30분 거리예요. 물이 얕고 옥빛이라 아이와 함께 놀기 좋고, 서우봉에 오르면 바다가 내려다보여요.",
+  },
+  {
+    id: "manjanggul",
+    title: "만장굴",
+    place: "제주시 구좌읍 김녕리",
+    photo: {
+      src: "/photos/manjanggul.jpg",
+      alt: "어두운 만장굴 용암동굴 안쪽",
+      credit: "Gary Cycles · CC BY 2.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Manjanggul_Lava_tube.jpg",
+    },
+    scenery:
+      "화산이 만든 7km가 넘는 용암동굴로, 유네스코 세계자연유산이에요. 1km쯤 걸어 들어가면 높이 7m가 넘는 용암 돌기둥이 나와요. 한여름에도 서늘해 겉옷을 챙기면 좋아요.",
+  },
+  {
+    id: "dongmun",
+    title: "동문시장",
+    place: "제주시 이도1동",
+    photo: {
+      src: "/photos/dongmun-market-alley.jpg",
+      alt: "가게가 늘어선 동문시장 골목",
+      credit: "Grapesurgeon · CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Jeju_Dongmun_Traditional_Market_04.jpg",
+    },
+    // 시장에서 바로 맛볼 수 있는 제주 먹거리를 곁들여, 뒤의 "먹거리" 구역으로 자연스럽게 이어지게 합니다.
+    extra: {
+      title: "곁들여 맛보기: 오메기떡",
+      nameEn: "Omegi-tteok (Jeju millet rice cake)",
+      text: "차조 반죽에 팥고물을 묻힌 제주 떡이에요. 시장 곳곳에서 팔아 선물로도 많이 사 가요.",
+    },
+    scenery:
+      "귤·옥돔·오메기떡 같은 제주 먹거리가 가득해요. 저녁에는 야시장이 열려 여행 마지막 날 들르기 좋아요.",
+  },
+];
+export const NORTH_BUNDLE_IDS = ["geum-oreum", "hamdeok", "manjanggul", "dongmun"];
 // 제주월드컵경기장·군산오름은 뒤에 테마파크 등 다른 묶음으로 옮길 예정이라 지금은 뺐습니다.
 
 // 제주 내국인·외국인 관광객 (단위: 만 명, 제주도관광협회 집계).
@@ -464,15 +527,20 @@ export const LANGUAGE_STORY_PHOTO: Photo = {
 export const TRIP_GROUPS: { emoji: string; title: string; items: { name: string; badge?: string }[]; note?: string }[] = [
   {
     emoji: "🥾",
-    title: "걷고 달리기",
-    items: [{ name: "한라산 등반", badge: "예약" }, { name: "올레길" }, { name: "자전거 섬 일주" }, { name: "마라톤", badge: "매년" }],
-    note: "한라산 정상(백록담) 코스인 성판악·관음사는 미리 탐방 예약을 해야 해요. 바다를 따라 달리는 마라톤 대회는 해마다 열려요.",
+    title: "걷기·하이킹·자전거",
+    items: [{ name: "한라산 등반", badge: "예약" }, { name: "올레길" }, { name: "자전거 섬 일주" }],
+    note: "한라산 정상(백록담) 코스인 성판악·관음사는 미리 탐방 예약을 해야 해요.",
   },
-  { emoji: "🌊", title: "몸으로 체험", items: [{ name: "스쿠버다이빙" }, { name: "승마" }, { name: "카트·ATV" }, { name: "실탄 사격" }] },
+  {
+    emoji: "🌊",
+    title: "액티비티",
+    items: [{ name: "스쿠버다이빙" }, { name: "승마" }, { name: "카트·ATV" }, { name: "실탄 사격" }, { name: "마라톤", badge: "매년" }, { name: "축구 관람" }],
+    note: "바다를 따라 달리는 마라톤 대회는 해마다 열려요.",
+  },
   {
     emoji: "🏛️",
     title: "전시·테마파크",
-    items: [{ name: "민속촌" }, { name: "미술관" }, { name: "박물관" }, { name: "피규어뮤지엄" }, { name: "헬로키티 아일랜드" }, { name: "스누피가든" }],
+    items: [{ name: "민속촌" }, { name: "미술관" }, { name: "박물관" }, { name: "헬로키티 아일랜드·스누피가든" }],
   },
-  { emoji: "🌸", title: "계절 즐길 거리", items: [{ name: "꽃 축제 (봄·가을)" }, { name: "감귤 따기 (겨울)" }] },
+  { emoji: "🌸", title: "계절별 즐길 거리", items: [{ name: "꽃 축제 (봄·가을)" }, { name: "감귤 따기 (겨울)" }] },
 ];

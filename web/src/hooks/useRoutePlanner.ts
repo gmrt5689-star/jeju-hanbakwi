@@ -4,16 +4,16 @@
 // 기본은 손님이 누른 순서대로 길을 긋고, "가장 짧은 순서로 바꾸기" 를 켰을 때만 순서를 다시 계산합니다.
 // 우도처럼 배로만 가는 섬은 구간마다 항구(성산항)를 거쳐 차 + 배 시간으로 계산합니다.
 import { useMemo, useState } from "react";
-import { bestOrder, legBetween, type LatLng, type Leg } from "@/lib/route";
-import { AIRPORT, FERRY, ROUTE_SPOTS, type RouteSpot } from "@/lib/routeData";
+import { bestOrder, stopLeg, type Leg, type Move, type Stop } from "@/lib/route";
+import { moveOf } from "@/lib/routeTheme";
+import { AIRPORT, FERRY, ROUTE_SPOTS, TRAIL, type RouteSpot } from "@/lib/routeData";
 
-type Stop = LatLng & { ferry?: boolean };
-
-function legsOf(start: Stop | null, stops: Stop[]): Leg[] {
+// 공항에서 첫 장소까지는 차로, 장소와 장소 사이는 주제에 맞는 수단(걷기·자전거·차)으로 계산합니다.
+function legsOf(start: Stop | null, stops: Stop[], move: Move): Leg[] {
   const legs: Leg[] = [];
   let prev = start;
   for (const s of stops) {
-    if (prev) legs.push(legBetween(prev, s, FERRY, Boolean(prev.ferry), Boolean(s.ferry)));
+    if (prev) legs.push(stopLeg(prev, s, FERRY, TRAIL, prev === start ? "car" : move));
     prev = s;
   }
   return legs;
@@ -28,6 +28,11 @@ export function useRoutePlanner() {
   const [returnHome, setReturnHome] = useState(false);
   // 상태를 볼 시각: 기본은 지금. 발표·계획용으로 날짜와 시간을 바꿔 볼 수 있습니다.
   const [when, setWhen] = useState<Date>(() => new Date());
+  // 취향으로 찾기: 고른 묶음(걷고 달리기 …)과 주제(한라산 등반 …). 주제의 장소를 지도에 보여 줍니다.
+  const [group, setGroup] = useState<string | null>(null);
+  const [topic, setTopic] = useState<string | null>(null);
+  // 올레길은 걷기, 자전거 섬 일주는 자전거 시간으로(공항에서 첫 장소까지와 돌아오는 길은 차)
+  const move = moveOf(topic);
 
   const result = useMemo(() => {
     const spots = picked.map((id) => ROUTE_SPOTS.find((s) => s.id === id)).filter((s): s is RouteSpot => Boolean(s));
@@ -38,19 +43,19 @@ export function useRoutePlanner() {
     // 공항으로 돌아오는 마지막 구간(우도에서 바로 돌아오면 배 구간 포함)
     const backOf = (r: Stop[]) => {
       const last = r[r.length - 1];
-      return end && last ? legBetween(last, end, FERRY, Boolean(last.ferry), false) : null;
+      return end && last ? stopLeg(last, end, FERRY, TRAIL) : null;
     };
-    const legs = legsOf(start, route);
+    const legs = legsOf(start, route, move);
     const returnLeg = backOf(route);
     const all = returnLeg ? [...legs, returnLeg] : legs;
     const total = (r: Stop[]) => {
       const back = backOf(r);
-      return sum(legsOf(start, r), "minutes") + (back ? back.minutes : 0);
+      return sum(legsOf(start, r, move), "minutes") + (back ? back.minutes : 0);
     };
     // 누른 순서 대비 가장 짧은 순서로 줄어드는 시간(분)
     const saved = total(spots) - total(bestRoute);
     return { route, legs, returnLeg, km: Math.round(sum(all, "km") * 10) / 10, minutes: sum(all, "minutes"), saved };
-  }, [picked, fromAirport, optimize, returnHome]);
+  }, [picked, fromAirport, optimize, returnHome, move]);
 
   return {
     picked,
@@ -64,6 +69,11 @@ export function useRoutePlanner() {
     setReturnHome,
     when,
     setWhen,
+    group,
+    setGroup,
+    topic,
+    setTopic,
+    move,
     ...result,
   };
 }

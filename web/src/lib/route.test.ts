@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAP_BOUNDS, REGION_GLOW, ROADS, ROUTE_REGIONS, ROUTE_SPOTS, SPOT_SCHEDULES } from "./routeData";
-import { bestOrder, distanceKm, driveMinutes, legBetween, project, tourLength, type LatLng } from "./route";
+import { bestOrder, distanceKm, driveMinutes, legBetween, moveMinutes, project, splitMinutes, stopLeg, tourLength, type LatLng } from "./route";
 import { FERRY } from "./routeData";
 
 const airport: LatLng = { lat: 33.5113, lng: 126.493 };
@@ -136,5 +136,50 @@ describe("공항으로 돌아오기", () => {
     const pts = [sanbang, seongsan, { lat: 33.2447, lng: 126.5594 }];
     const withReturn = bestOrder(airport, pts, airport);
     expect(tourLength(airport, pts, withReturn, airport)).toBeLessThanOrEqual(tourLength(airport, pts, [0, 1, 2], airport));
+  });
+});
+
+describe("걸어서만 가는 한라산 정상", () => {
+  const trail = { trailhead: { lat: 33.3849, lng: 126.6196 }, upMinutes: 270, downMinutes: 210 };
+  const ferry = { port: { lat: 33.4744, lng: 126.9341 }, sailMinutes: 15, waitMinutes: 30 };
+  const top = { lat: 33.3617, lng: 126.5292, hike: true };
+  const airport = { lat: 33.5113, lng: 126.493 };
+
+  it("오를 때는 들머리까지 차 + 오르기, 내려올 때는 내려오기 시간", () => {
+    const drive = legBetween(airport, trail.trailhead, ferry, false, false);
+    const up = stopLeg(airport, top, ferry, trail);
+    expect(up).toMatchObject({ hike: true, ferry: false, via: trail.trailhead, km: drive.km });
+    expect(up.minutes).toBe(drive.minutes + 270);
+    expect(stopLeg(top, airport, ferry, trail).minutes).toBe(drive.minutes + 210);
+  });
+
+  it("우도에서 바로 가면 배 시간도 더한다", () => {
+    const udo = { lat: 33.5, lng: 126.95, ferry: true };
+    const fromUdo = stopLeg(udo, top, ferry, trail);
+    expect(fromUdo.minutes).toBe(legBetween(udo, trail.trailhead, ferry, true, false).minutes + 270);
+  });
+
+  it("정상이 끼지 않으면 지금까지와 같다", () => {
+    const a = { lat: 33.45, lng: 126.9 };
+    expect(stopLeg(airport, a, ferry, trail)).toEqual(legBetween(airport, a, ferry, false, false));
+  });
+});
+
+describe("이동 수단별 시간", () => {
+  it("같은 거리라도 걷기 > 자전거 > 차 순으로 오래 걸린다", () => {
+    expect(moveMinutes(10, "car")).toBe(17); // 13km / 45
+    expect(moveMinutes(10, "bike")).toBe(52); // 13km / 15
+    expect(moveMinutes(10, "walk")).toBe(195); // 13km / 4
+    expect(driveMinutes(10)).toBe(moveMinutes(10, "car"));
+  });
+
+  it("차 · 걷기 · 하이킹 · 배 시간을 따로 나눈다", () => {
+    const parts = splitMinutes([
+      { minutes: 40, km: 20, ferry: false, move: "car" },
+      { minutes: 100, km: 4, ferry: false, move: "walk" },
+      { minutes: 300, km: 15, ferry: false, move: "car", hike: true, hikeMin: 270 },
+      { minutes: 55, km: 5, ferry: true, move: "car", ferryMin: 45 },
+    ]);
+    expect(parts).toEqual({ car: 80, walk: 100, bike: 0, hike: 270, ferry: 45 });
   });
 });
