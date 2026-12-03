@@ -1,0 +1,161 @@
+// 동선 짜기 계산(화면 없이 테스트하는 순수 함수). 웹 web/src/lib/route.ts 를 그대로 옮겼습니다.
+// 두 쪽 결과가 달라지지 않게, 고칠 때는 둘을 함께 고칩니다.
+
+import 'dart:math' as math;
+
+import 'models/route_content.dart';
+
+/// 두 지점 사이의 직선 거리(km). 지구를 공으로 보고 계산합니다(하버사인 공식).
+double distanceKm(LatLng a, LatLng b) {
+  const r = 6371.0;
+  double rad(double d) => d * math.pi / 180;
+  final dLat = rad(b.lat - a.lat);
+  final dLng = rad(b.lng - a.lng);
+  final h = math.pow(math.sin(dLat / 2), 2) + math.cos(rad(a.lat)) * math.cos(rad(b.lat)) * math.pow(math.sin(dLng / 2), 2);
+  return 2 * r * math.asin(math.sqrt(h));
+}
+
+/// 출발점에서 [points] 를 [order] 순서로 도는 총거리(km). [end] 가 있으면 돌아오는 길도 더합니다.
+double tourLength(LatLng? start, List<LatLng> points, List<int> order, [LatLng? end]) {
+  var total = 0.0;
+  var prev = start;
+  for (final i in order) {
+    if (prev != null) total += distanceKm(prev, points[i]);
+    prev = points[i];
+  }
+  if (end != null && prev != null) total += distanceKm(prev, end);
+  return total;
+}
+
+List<List<int>> _permutations(int n) {
+  if (n == 0) return [[]];
+  final out = <List<int>>[];
+  for (final rest in _permutations(n - 1)) {
+    for (var i = 0; i <= rest.length; i++) {
+      out.add([...rest.sublist(0, i), n - 1, ...rest.sublist(i)]);
+    }
+  }
+  return out;
+}
+
+/// 가장 짧은 방문 순서. 8곳 이하면 모든 순서를 따지고, 더 많으면 "가까운 곳부터 + 2-opt 다듬기".
+List<int> bestOrder(LatLng? start, List<LatLng> points, [LatLng? end]) {
+  final n = points.length;
+  if (n <= 1) return List.generate(n, (i) => i);
+  if (n <= 8) {
+    var best = <int>[];
+    var bestLen = double.infinity;
+    for (final p in _permutations(n)) {
+      final len = tourLength(start, points, p, end);
+      if (len < bestLen) {
+        best = p;
+        bestLen = len;
+      }
+    }
+    return best;
+  }
+  final left = {for (var i = 0; i < n; i++) i};
+  final order = <int>[];
+  var cur = start ?? points[0];
+  if (start == null) {
+    order.add(0);
+    left.remove(0);
+  }
+  while (left.isNotEmpty) {
+    var pick = -1;
+    var d = double.infinity;
+    for (final i in left) {
+      final di = distanceKm(cur, points[i]);
+      if (di < d) {
+        pick = i;
+        d = di;
+      }
+    }
+    order.add(pick);
+    left.remove(pick);
+    cur = points[pick];
+  }
+  var improved = true;
+  while (improved) {
+    improved = false;
+    for (var i = 0; i < n - 1; i++) {
+      for (var k = i + 1; k < n; k++) {
+        final next = [...order.sublist(0, i), ...order.sublist(i, k + 1).reversed, ...order.sublist(k + 1)];
+        if (tourLength(start, points, next, end) + 1e-9 < tourLength(start, points, order, end)) {
+          order.setAll(0, next);
+          improved = true;
+        }
+      }
+    }
+  }
+  return order;
+}
+
+/// 이동 시간(분): 길은 직선보다 1.3배 돌아간다고 보고, 수단별 시속(kmh)으로 나눕니다.
+int moveMinutes(double km, int kmh) => (km * 1.3 / kmh * 60).round();
+
+/// 위경도를 지도 그림(width × height)의 x, y 로.
+({double x, double y}) project(LatLng p, Bounds b, double width, double height) => (
+      x: (p.lng - b.minLng) / (b.maxLng - b.minLng) * width,
+      y: (b.maxLat - p.lat) / (b.maxLat - b.minLat) * height,
+    );
+
+/// 한 구간. [ferryMin] · [hikeMin] 은 그 안의 배 시간 · 산을 걷는 시간, [via] 는 지도에 그릴 항구·들머리.
+typedef Leg = ({int minutes, double km, String move, int ferryMin, int hikeMin, LatLng? via});
+
+/// 두 곳 사이의 이동. 우도가 끼면 성산항까지 차 + 배, 백록담이 끼면 들머리까지 + 오르기(내려오기).
+Leg legBetween(RouteSpotStop a, RouteSpotStop b, RouteContent c, String move) {
+  final kmh = c.moveKmh[move] ?? 45;
+  if (a.hike != b.hike) {
+    final other = a.hike ? b : a;
+    final drive = legBetween(other, (at: c.hikeTrail.trailhead, ferry: false, hike: false), c, move);
+    final walk = b.hike ? c.hikeTrail.upMinutes : c.hikeTrail.downMinutes;
+    return (minutes: drive.minutes + walk, km: drive.km, move: move, ferryMin: drive.ferryMin, hikeMin: walk, via: c.hikeTrail.trailhead);
+  }
+  if (a.hike && b.hike) return (minutes: 0, km: 0, move: move, ferryMin: 0, hikeMin: 0, via: null);
+  if (a.ferry == b.ferry) {
+    if (a.ferry) return (minutes: 0, km: 0, move: move, ferryMin: 0, hikeMin: 0, via: null);
+    final km = distanceKm(a.at, b.at);
+    return (minutes: moveMinutes(km, kmh), km: km, move: move, ferryMin: 0, hikeMin: 0, via: null);
+  }
+  final land = a.ferry ? b.at : a.at;
+  final km = distanceKm(land, c.ferry.port);
+  final boat = c.ferry.sailMinutes + c.ferry.waitMinutes;
+  return (minutes: moveMinutes(km, kmh) + boat, km: km, move: move, ferryMin: boat, hikeMin: 0, via: c.ferry.port);
+}
+
+/// 구간 계산에 쓰는 지점(명소 또는 공항).
+typedef RouteSpotStop = ({LatLng at, bool ferry, bool hike});
+
+RouteSpotStop stopOf(RouteSpot s) => (at: s.at, ferry: s.ferry, hike: s.hike);
+
+/// 전체 이동 시간을 수단별로 나눕니다(car · walk · bike · hike · ferry).
+Map<String, int> splitMinutes(List<Leg> legs) {
+  final out = {'car': 0, 'walk': 0, 'bike': 0, 'hike': 0, 'ferry': 0};
+  for (final l in legs) {
+    out['hike'] = out['hike']! + l.hikeMin;
+    out['ferry'] = out['ferry']! + l.ferryMin;
+    out[l.move] = (out[l.move] ?? 0) + l.minutes - l.hikeMin - l.ferryMin;
+  }
+  return out;
+}
+
+/// 주제에 맞는 이동 수단: 올레길은 걷기, 자전거 섬 일주는 자전거, 나머지는 차.
+String moveOf(String? topic) => switch (topic) {
+      '올레길' => 'walk',
+      '자전거 섬 일주' => 'bike',
+      _ => 'car',
+    };
+
+/// 지도에 그릴 길(섬을 도는 길이 있는 주제만).
+String? trailOf(String? topic) => switch (topic) {
+      '올레길' => 'olle',
+      '자전거 섬 일주' => 'bike',
+      _ => null,
+    };
+
+/// 지도에 그릴 명소. 주제를 골랐으면 그 주제의 장소만(이미 고른 곳은 남김), 평소엔 숨김(extra) 빼고.
+List<RouteSpot> shownSpots(List<RouteSpot> all, List<String> focus, List<String> picked) {
+  if (focus.isNotEmpty) return all.where((s) => focus.contains(s.id) || picked.contains(s.id)).toList();
+  return all.where((s) => !s.extra || picked.contains(s.id)).toList();
+}

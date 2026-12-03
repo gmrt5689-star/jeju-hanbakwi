@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import '../models/chat.dart';
+import '../models/content.dart';
+import '../models/route_content.dart';
 import '../models/cursor_page.dart';
 import '../models/itinerary.dart';
 import '../models/spot.dart';
@@ -115,6 +117,18 @@ class ApiClient {
     final json = await _send('POST', '/agent/key-check', headers: {'X-Gemini-Key': key}) as Map<String, dynamic>;
     return (ok: json['ok'] == true, message: (json['message'] ?? '') as String);
   }
+
+  // ---- 발표 화면 자료 (웹과 같은 자료) ----
+
+  Future<HomeContent> getHomeContent() async =>
+      HomeContent.fromJson(await _get('/content/home') as Map<String, dynamic>);
+
+  /// 동선 지도 자료. 모양이 커서 [RouteContent] 가 필요한 것만 꺼냅니다.
+  Future<RouteContent> getRouteContent() async =>
+      RouteContent.fromJson(await _get('/content/route') as Map<String, dynamic>);
+
+  /// 서버 안의 사진 주소("/photos/...")를 앱이 열 수 있는 전체 주소로.
+  String photoUrl(String src) => src.startsWith('http') ? src : '$baseUrl$src';
 
   // ---- 기업 주제 (로그인 없이) ----
 

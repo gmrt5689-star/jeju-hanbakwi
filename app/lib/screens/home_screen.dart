@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
 import '../brand.dart';
+import '../controllers/content_controllers.dart';
 import '../controllers/home_controller.dart';
 import '../theme.dart';
+import '../widgets/presentation_sections.dart';
 import '../widgets/spot_card.dart';
 import '../widgets/state_views.dart';
 import '../widgets/weather_banner.dart';
+import 'route_screen.dart';
 import 'spot_detail_screen.dart';
 
-/// 홈 화면: 인사 + 검색 → 날씨 배너 → 테마 칩 → "지금 가기 좋은 곳" → AI 안내 카드.
+/// 홈 화면: 인사 + 검색 → 날씨 배너 → 테마 칩 → "지금 가기 좋은 곳" → AI 안내 카드 → 발표 흐름(웹 첫 화면과 같은 자료).
 /// 불러오기는 [HomeController] 가 하고, 이 화면은 그리기만 합니다.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,6 +24,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _search = TextEditingController();
   late final HomeController _controller;
+  // 발표 자료는 따로 불러옵니다: 실패해도 위쪽 홈은 그대로 보이게.
+  late final HomeContentController _content;
   bool _started = false;
 
   @override
@@ -30,11 +35,13 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_started) return;
     _started = true;
     _controller = HomeController(api: AppScope.of(context).api)..load();
+    _content = HomeContentController(api: AppScope.of(context).api)..load();
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _content.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -50,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
             : _controller.error != null
             ? ErrorView(message: _controller.error!, onRetry: _controller.load)
             : RefreshIndicator(
-                onRefresh: _controller.load,
+                onRefresh: () => Future.wait([_controller.load(), _content.load()]),
                 child: CenteredBody(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
@@ -78,6 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       _spotList(),
                       const SizedBox(height: 24),
                       _aiCard(scope),
+                      _presentation(scope),
                     ],
                   ),
                 ),
@@ -126,6 +134,31 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         },
       ),
+    );
+  }
+
+  /// 발표 흐름. 불러오는 중 · 오류(다시 시도) · 자료 순서로 그립니다.
+  Widget _presentation(AppScope scope) {
+    return ListenableBuilder(
+      listenable: _content,
+      builder: (context, _) {
+        if (_content.loading) {
+          return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()));
+        }
+        final content = _content.content;
+        if (content == null) {
+          return Padding(
+            padding: const EdgeInsets.only(top: 24),
+            child: Row(
+              children: [
+                Expanded(child: Text(_content.error ?? '', style: const TextStyle(color: AppColors.muted))),
+                TextButton(onPressed: _content.load, child: const Text('다시 시도')),
+              ],
+            ),
+          );
+        }
+        return PresentationSections(content: content, api: scope.api, onOpenRoute: () => RouteScreen.open(context));
+      },
     );
   }
 

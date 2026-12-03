@@ -1,0 +1,192 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/controllers/content_controllers.dart';
+import 'package:jeju_hanbakwi/models/content.dart';
+import 'package:jeju_hanbakwi/models/route_content.dart';
+import 'package:jeju_hanbakwi/route_math.dart';
+import 'package:jeju_hanbakwi/screens/route_screen.dart';
+import 'package:jeju_hanbakwi/widgets/presentation_sections.dart';
+
+import 'api_client_test.dart' show jsonResponse;
+import 'screens_test.dart' show pumpApp;
+import 'support.dart';
+
+// 서버가 실제로 내주는 JSON(api/data)을 그대로 읽어 시험합니다. 모양이 바뀌면 여기서 먼저 깨집니다.
+Map<String, dynamic> _json(String name) =>
+    jsonDecode(File('../api/data/content_$name.json').readAsStringSync()) as Map<String, dynamic>;
+
+final homeJson = _json('home');
+final routeJson = _json('route');
+
+/// 발표 자료를 돌려주는 가짜 서버.
+class ContentApi extends FakeApi {
+  ContentApi({this.failHome = false});
+  final bool failHome;
+
+  @override
+  Future<HomeContent> getHomeContent() async {
+    if (failHome) throw const ApiException('서버에 연결할 수 없어요.');
+    return HomeContent.fromJson(homeJson);
+  }
+
+  @override
+  Future<RouteContent> getRouteContent() async => RouteContent.fromJson(routeJson);
+}
+
+void main() {
+  group('자료 읽기', () {
+    test('홈: 서·남·동·북 권역 카드와 그래프 자료', () {
+      final h = HomeContent.fromJson(homeJson);
+      expect(h.legend.map((g) => g.id), ['west', 'south', 'east', 'north']);
+      expect(h.legend.last.spots, hasLength(4));
+      expect(h.foreignShare.first.label, '중국');
+      expect(h.thaad.afterYear, 2017);
+      expect(h.text('heroTitle'), isNotEmpty);
+      expect(h.text('없는키'), '');
+      expect(h.legend.expand((g) => g.spots).every((s) => s.photo!.src.startsWith('/photos/content/')), isTrue);
+    });
+
+    test('동선: 명소·배·산길과 중첩 문구', () {
+      final r = RouteContent.fromJson(routeJson);
+      expect(r.spots.firstWhere((s) => s.id == 'udo').ferry, isTrue);
+      expect(r.spots.firstWhere((s) => s.id == 'baengnokdam').hike, isTrue);
+      expect(r.text('moveLabel.car'), contains('차'));
+      expect(r.trails.keys, containsAll(['olle', 'bike']));
+    });
+
+    test('ApiClient: GET /content/home 을 부르고, 사진은 서버 주소를 붙인다', () async {
+      late http.Request seen;
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        client: MockClient((req) async {
+          seen = req;
+          return jsonResponse(homeJson);
+        }),
+      );
+      await api.getHomeContent();
+      expect(seen.url.path, '/content/home');
+      expect(api.photoUrl('/photos/content/a.jpg'), 'http://fake/photos/content/a.jpg');
+      expect(api.photoUrl('https://x/a.jpg'), 'https://x/a.jpg');
+    });
+  });
+
+  group('동선 계산 (웹 route.ts 와 같은 값)', () {
+    const airport = (lat: 33.5113, lng: 126.493);
+    const seongsan = (lat: 33.4581, lng: 126.9425);
+
+    test('거리와 이동 시간: 직선 × 1.3 ÷ 시속', () {
+      final km = distanceKm(airport, seongsan);
+      expect(km, closeTo(42.1, 0.5));
+      expect(moveMinutes(45, 45), 78);
+      expect(moveMinutes(4, 4), 78);
+    });
+
+    test('가장 짧은 순서: 한 줄로 늘어선 곳은 가까운 순서대로', () {
+      const pts = [(lat: 33.5, lng: 126.9), (lat: 33.5, lng: 126.6), (lat: 33.5, lng: 126.75)];
+      expect(bestOrder((lat: 33.5, lng: 126.5), pts), [1, 2, 0]);
+    });
+
+    test('구간 시간을 수단별로 나눈다', () {
+      final out = splitMinutes([
+        (minutes: 100, km: 10, move: 'car', ferryMin: 45, hikeMin: 0, via: null),
+        (minutes: 300, km: 5, move: 'walk', ferryMin: 0, hikeMin: 270, via: null),
+      ]);
+      expect(out, {'car': 55, 'walk': 30, 'bike': 0, 'hike': 270, 'ferry': 45});
+    });
+
+    test('주제에 따라 수단과 길이 바뀐다', () {
+      expect(moveOf('올레길'), 'walk');
+      expect(moveOf('자전거 섬 일주'), 'bike');
+      expect(moveOf(null), 'car');
+      expect(trailOf('올레길'), 'olle');
+      expect(trailOf('승마'), isNull);
+    });
+
+    test('시간 글: 95분 → 1시간 35분', () {
+      expect(hoursMinutes(95), '1시간 35분');
+      expect(hoursMinutes(120), '2시간');
+      expect(hoursMinutes(40), '40분');
+    });
+  });
+
+  group('RouteController', () {
+    Future<RouteController> loaded() async {
+      final c = RouteController(api: ContentApi());
+      await c.load();
+      return c;
+    }
+
+    test('우도: 공항 → 성산항까지 차 + 배(15 + 30분)', () async {
+      final c = await loaded();
+      c.toggle('udo');
+      expect(c.legs.single.ferryMin, 45);
+      expect(c.legs.single.via, isNotNull);
+    });
+
+    test('백록담: 들머리까지 차 + 오르기 4시간 30분, 돌아올 땐 내려오기 3시간 30분', () async {
+      final c = await loaded();
+      c.toggle('baengnokdam');
+      c.set(returnHome: true);
+      expect(c.legs.map((l) => l.hikeMin), [270, 210]);
+    });
+
+    test('누른 순서 그대로, 최적화를 켜면 줄어든 시간만큼 짧아진다', () async {
+      final c = await loaded();
+      for (final id in ['seongsan', 'suwolbong', 'hamdeok', 'udo']) {
+        if (c.content!.spots.any((s) => s.id == id)) c.toggle(id);
+      }
+      final before = c.minutes;
+      final saved = c.saved;
+      c.set(optimize: true);
+      expect(c.minutes, before - saved);
+      expect(c.route.map((s) => s.id).toSet(), c.picked.toSet());
+    });
+
+    test('주제를 고르면 그 주제의 장소만 보이고, 고른 곳은 남는다', () async {
+      final c = await loaded();
+      c.toggle('udo');
+      c.pickGroup(c.content!.themeGroups.first.title);
+      c.pickTopic('한라산 등반');
+      expect(c.shown.map((s) => s.id), unorderedEquals(['baengnokdam', 'hallasan', 'gwaneumsa', 'udo']));
+      c.pickGroup(c.content!.themeGroups.first.title); // 다시 누르면 닫힘
+      expect(c.topic, isNull);
+      expect(c.shown.every((s) => !s.extra || c.picked.contains(s.id)), isTrue);
+    });
+  });
+
+  testWidgets('홈: 아래쪽에 발표 흐름(권역 카드)이 이어지고, 지도 단추로 동선 짜기가 열린다', (tester) async {
+    await pumpApp(tester, ContentApi());
+    final h = HomeContent.fromJson(homeJson);
+    await tester.scrollUntilVisible(find.text(h.legend.last.title), 400, scrollable: find.byType(Scrollable).first);
+    expect(find.byType(PresentationSections), findsOneWidget);
+
+    // 단추 위치는 화면 크기에 따라 아래 탭 막대에 걸릴 수 있어, 단추의 동작을 직접 부릅니다.
+    final button = find.ancestor(of: find.text('지도에서 동선 짜 보기'), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+    tester.widget<ButtonStyleButton>(button).onPressed!();
+    await tester.pumpAndSettle();
+    expect(find.byType(RouteScreen), findsOneWidget);
+    expect(find.text(RouteContent.fromJson(routeJson).text('empty')), findsOneWidget); // 아직 고른 곳이 없음
+  });
+
+  testWidgets('홈: 발표 자료를 못 받아도 홈은 보이고 "다시 시도" 가 나온다', (tester) async {
+    await pumpApp(tester, ContentApi(failHome: true));
+    await tester.scrollUntilVisible(find.text('다시 시도'), 400, scrollable: find.byType(Scrollable).first);
+    expect(find.text('다시 시도'), findsOneWidget);
+  });
+
+  testWidgets('동선 짜기: 아무것도 안 골랐을 때 안내, 주제 칩으로 장소를 좁힌다', (tester) async {
+    await pumpApp(tester, ContentApi());
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(MaterialPageRoute<void>(builder: (_) => const RouteScreen()));
+    await tester.pumpAndSettle();
+    final r = RouteContent.fromJson(routeJson);
+    expect(find.text(r.text('empty')), findsOneWidget);
+    expect(find.text(r.text('optimize')), findsOneWidget);
+  });
+}
