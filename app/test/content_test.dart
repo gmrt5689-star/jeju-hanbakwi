@@ -192,6 +192,18 @@ void main() {
     expect(find.text(RouteContent.fromJson(routeJson).text('empty')), findsOneWidget); // 아직 고른 곳이 없음
   });
 
+  testWidgets('홈: 동선 단추 바로 밑에 제주 지도가 있고, 누르면 동선 짜기가 열린다', (tester) async {
+    await pumpApp(tester, ContentApi());
+    final map = find.byType(RouteMap, skipOffstage: false);
+    expect(map, findsOneWidget);
+    double y(Finder f) => tester.getTopLeft(f).dy;
+    expect(y(find.text(Brand.routeOpen)) < y(map), isTrue);
+    expect(y(map) < y(find.text(Brand.dishSearchOpen, skipOffstage: false)), isTrue);
+    tester.widget<RouteMap>(map).onTap!();
+    await tester.pumpAndSettle();
+    expect(find.byType(RouteScreen), findsOneWidget);
+  });
+
   test('QR: 웹 주소만 열고, 다른 글은 열지 않는다', () {
     expect(qrLink(' https://www.visitjeju.net/menu?lang=en ')!.host, 'www.visitjeju.net');
     expect(qrLink('http://a.kr'), isNotNull);

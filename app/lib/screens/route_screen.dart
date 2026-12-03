@@ -51,7 +51,7 @@ class _RouteScreenState extends State<RouteScreen> {
               children: [
                 Text(content.text('intro'), style: const TextStyle(color: AppColors.muted)),
                 const SizedBox(height: 12),
-                _RouteMap(controller: c),
+                RouteMap(controller: c),
                 const SizedBox(height: 8),
                 _Options(controller: c),
                 _Summary(controller: c),
@@ -69,9 +69,11 @@ class _RouteScreenState extends State<RouteScreen> {
 }
 
 /// 지도: 해안선·권역·(주제의) 길·명소 점·고른 길. 점을 누르면 고르기/빼기.
-class _RouteMap extends StatelessWidget {
-  const _RouteMap({required this.controller});
+/// 홈에서는 미리 보기로 쓰고, [onTap] 을 주면 점을 고르지 않고 그 동작(동선 짜기 열기)을 합니다.
+class RouteMap extends StatelessWidget {
+  const RouteMap({super.key, required this.controller, this.onTap});
   final RouteController controller;
+  final VoidCallback? onTap;
 
   static const _tapRadius = 22.0;
 
@@ -91,6 +93,7 @@ class _RouteMap extends StatelessWidget {
             final spots = controller.shown;
             return GestureDetector(
               onTapUp: (d) {
+                if (onTap != null) return onTap!();
                 RouteSpot? hit;
                 var best = _tapRadius;
                 for (final s in spots) {

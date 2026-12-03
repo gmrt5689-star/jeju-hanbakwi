@@ -19,17 +19,20 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   HomeContentController? _content;
+  RouteController? _route; // 동선 단추 밑 지도 미리 보기용
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // AppScope 는 initState 에서 못 꺼내므로, 처음 한 번만 여기서 불러옵니다.
     _content ??= HomeContentController(api: AppScope.of(context).api)..load();
+    _route ??= RouteController(api: AppScope.of(context).api)..load();
   }
 
   @override
   void dispose() {
     _content?.dispose();
+    _route?.dispose();
     super.dispose();
   }
 
@@ -57,6 +60,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     content: c.content!,
                     api: AppScope.of(context).api,
                     onOpenRoute: () => RouteScreen.open(context),
+                    // 지도는 따로 불러옵니다. 못 불러와도 홈은 그대로 보이게(지도만 빠짐).
+                    map: ListenableBuilder(
+                      listenable: _route!,
+                      builder: (context, _) => _route!.content == null
+                          ? const SizedBox.shrink()
+                          : RouteMap(controller: _route!, onTap: () => RouteScreen.open(context)),
+                    ),
                   ),
                 ],
               ),
