@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
+import '../dish_search.dart';
 import '../models/content.dart';
+import '../models/dishes.dart';
 import '../models/route_content.dart';
 import '../route_math.dart';
 import 'safe_notifier.dart';
@@ -143,5 +145,42 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   int get saved {
     int total(List<RouteSpot> r) => _legsOf(r).fold(0, (n, l) => n + l.minutes);
     return total(_pickedSpots) - total(_best());
+  }
+}
+
+/// 음식 찾기: 사전을 한 번 받아 두고, 검색어가 바뀔 때마다 앱 안에서 바로 찾습니다(서버를 다시 부르지 않음).
+class DishesController extends ChangeNotifier with SafeNotifier {
+  DishesController({required this.api, String query = ''}) : _query = query;
+
+  final ApiClient api;
+  bool loading = true;
+  String? error;
+  DishesContent? content;
+  String _query;
+
+  String get query => _query;
+
+  set query(String value) {
+    _query = value;
+    notifyListeners();
+  }
+
+  /// 검색 결과(사전을 아직 못 받았으면 null).
+  DishResult? get result => content == null ? null : searchDishes(_query, content!);
+
+  Future<void> load() async {
+    loading = true;
+    error = null;
+    notifyListeners();
+    try {
+      final loaded = await api.getDishesContent();
+      if (isDisposed) return;
+      content = loaded;
+    } on ApiException catch (e) {
+      if (isDisposed) return;
+      error = e.message;
+    }
+    loading = false;
+    notifyListeners();
   }
 }

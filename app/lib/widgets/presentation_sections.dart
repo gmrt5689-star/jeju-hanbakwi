@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../brand.dart';
 import '../models/content.dart';
+import '../screens/dish_search_screen.dart';
 import '../screens/qr_scan_screen.dart';
 import '../theme.dart';
 
-/// 웹 첫 화면의 발표 흐름(왜 → 1시간 섬 → 권역 명소 → 먹거리 → 취향 여행 → 언어·QR)을 앱 홈에 그립니다.
+/// 웹 첫 화면의 발표 흐름(왜 → 1시간 섬·취향 여행 → 권역 명소 → 먹거리 → 언어·QR)을 앱 홈에 그립니다.
 /// 자료는 서버(GET /content/home)가 웹과 같은 것을 내줍니다. 이 위젯은 그리기만 합니다.
 class PresentationSections extends StatelessWidget {
   const PresentationSections({super.key, required this.content, required this.api, required this.onOpenRoute});
@@ -31,6 +32,11 @@ class PresentationSections extends StatelessWidget {
         ]),
         _Section(title: c.text('regionsTitle'), body: c.text('regionsDescription'), children: [
           for (final r in c.regions) _RegionRow(region: r),
+          // 웹처럼 "1시간 섬" 안에 취향 여행 묶음을 둡니다(웹 RegionSection).
+          const SizedBox(height: 16),
+          Text(c.text('themeTripsTitle'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          if (c.text('themeTripsNote').isNotEmpty) Text(c.text('themeTripsNote'), style: const TextStyle(color: AppColors.muted)),
+          for (final t in c.tripGroups) _TripGroupCard(group: t),
           const SizedBox(height: 8),
           FilledButton.icon(onPressed: onOpenRoute, icon: const Icon(Icons.map_outlined), label: const Text('지도에서 동선 짜 보기')),
         ]),
@@ -41,9 +47,12 @@ class PresentationSections extends StatelessWidget {
         _Section(title: c.text('foodTitle'), body: c.text('foodDescription'), children: [
           _FoodPhotos(content: c, api: api),
           for (final f in c.foodGroups) _FoodGroupCard(group: f),
-        ]),
-        _Section(title: c.text('themeTripsTitle'), body: c.text('themeTripsNote'), children: [
-          for (final t in c.tripGroups) _TripGroupCard(group: t),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => DishSearchScreen.open(context),
+            icon: const Icon(Icons.search),
+            label: const Text('음식 이름으로 찾아보기 (여러 언어)'),
+          ),
         ]),
         _Section(title: c.text('languageTitle'), body: c.text('languageDescription'), children: [
           Card(

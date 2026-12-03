@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import '../models/chat.dart';
 import '../models/content.dart';
+import '../models/dishes.dart';
 import '../models/route_content.dart';
 import '../models/cursor_page.dart';
 import '../models/itinerary.dart';
@@ -126,6 +127,10 @@ class ApiClient {
   /// 동선 지도 자료. 모양이 커서 [RouteContent] 가 필요한 것만 꺼냅니다.
   Future<RouteContent> getRouteContent() async =>
       RouteContent.fromJson(await _get('/content/route') as Map<String, dynamic>);
+
+  /// 음식 찾기 사전. 검색은 앱이 합니다(dish_search.dart).
+  Future<DishesContent> getDishesContent() async =>
+      DishesContent.fromJson(await _get('/content/dishes') as Map<String, dynamic>);
 
   /// 서버 안의 사진 주소("/photos/...")를 앱이 열 수 있는 전체 주소로.
   String photoUrl(String src) => src.startsWith('http') ? src : '$baseUrl$src';
