@@ -25,7 +25,7 @@ export const REGIONS: Region[] = [
     area: "성산·구좌",
     mountain: "성산일출봉",
     sea: "우도",
-    activity: "비자림",
+    activity: "비자림·아쿠아플라넷",
     activityKind: "forest",
     minutes: { car: 60, bus: 100 },
   },
@@ -34,7 +34,7 @@ export const REGIONS: Region[] = [
     name: "서부",
     area: "한경·안덕",
     mountain: "산방산·형제섬",
-    sea: "수월봉",
+    sea: "수월봉·판포포구",
     activity: "오설록 녹차밭",
     minutes: { car: 60, bus: 90 },
   },
@@ -51,11 +51,11 @@ export const REGIONS: Region[] = [
   {
     id: "north",
     name: "제주시",
-    area: "공항 주변",
-    mountain: "한라산 성판악",
-    sea: "이호테우",
-    activity: "동문시장",
-    minutes: { car: 20, bus: 30 },
+    area: "애월·조천·구좌",
+    mountain: "새별오름·금오름·산굼부리",
+    sea: "함덕·이호테우",
+    activity: "만장굴·동문시장",
+    minutes: { car: 40, bus: 70 }, // 공항에서 함덕 약 25분, 산굼부리 약 35분, 만장굴 약 40분
   },
 ];
 
@@ -245,6 +245,11 @@ export const EAST_SPOTS: WestSpot[] = [
       credit: "gary4now · CC BY 3.0",
       sourceUrl: "https://commons.wikimedia.org/wiki/File:Sunrise_peak_from_Udo_island_-_panoramio.jpg",
       focus: "50% 30%", // 세로 사진이라 위쪽의 성산일출봉이 반 칸에서도 보이도록
+    },
+    // 이야기 두 가지: 성산일출봉은 앞의 설문대할망 이야기를 잇고, 우도는 결이 다른 이름 이야기로 다양하게.
+    story: {
+      title: "성산일출봉과 우도에 얽힌 이야기",
+      text: "섬을 만든 설문대할망이 성산일출봉 바위에 등잔을 올려놓고 밤새 바느질을 했다고 전해져요. 그래서 그 바위를 '등경돌'이라고 불러요. 우도는 섬 모양이 소가 머리를 들고 누워 있는 것 같아 '소 우(牛)' 자를 써 우도라고 불러요.",
     },
     scenery:
       "성산일출봉은 바다에서 솟은 분화구로, 30분쯤 계단을 오르면 정상에서 해돋이를 볼 수 있는 유네스코 세계자연유산이에요. 성산항에서 배로 15분이면 닿는 우도에서는 바다 건너 성산일출봉이 한눈에 보여요.",
@@ -453,3 +458,21 @@ export const LANGUAGE_STORY_PHOTO: Photo = {
   alt: "번역기로 비춘 홍콩 편의점 영수증. 품목이 \"가쿠 카사 다우사 다우사 탕수수\"처럼 알아볼 수 없게 번역됨",
   credit: "직접 촬영",
 };
+
+// 취향 따라 고르는 여행: 권역 말고도 "평소 좋아하던 것" 을 찾아가는 방법을 네 묶음으로 짧게 보여 줍니다.
+// 하나하나 설명하면 너무 많아 보여, 묶음 이름 + 이름표(칩)로만 적습니다. note 는 꼭 알아야 할 한 줄.
+export const TRIP_GROUPS: { emoji: string; title: string; items: { name: string; badge?: string }[]; note?: string }[] = [
+  {
+    emoji: "🥾",
+    title: "걷고 달리기",
+    items: [{ name: "한라산 등반", badge: "예약" }, { name: "올레길" }, { name: "자전거 섬 일주" }, { name: "마라톤", badge: "매년" }],
+    note: "한라산 정상(백록담) 코스인 성판악·관음사는 미리 탐방 예약을 해야 해요. 바다를 따라 달리는 마라톤 대회는 해마다 열려요.",
+  },
+  { emoji: "🌊", title: "몸으로 체험", items: [{ name: "스쿠버다이빙" }, { name: "승마" }, { name: "카트·ATV" }, { name: "실탄 사격" }] },
+  {
+    emoji: "🏛️",
+    title: "전시·테마파크",
+    items: [{ name: "민속촌" }, { name: "미술관" }, { name: "박물관" }, { name: "피규어뮤지엄" }, { name: "헬로키티 아일랜드" }, { name: "스누피가든" }],
+  },
+  { emoji: "🌸", title: "계절 즐길 거리", items: [{ name: "꽃 축제 (봄·가을)" }, { name: "감귤 따기 (겨울)" }] },
+];

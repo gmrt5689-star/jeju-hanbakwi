@@ -1,5 +1,6 @@
 // 동선 짜기 지도 데이터: 간단히 줄인 제주 해안선, 권역(동부·서부·남부·제주시) 경계, 고를 수 있는 명소.
 // 지도 라이브러리 없이 SVG 로 그리기 위해 해안선을 점 40여 개로 줄였습니다(실제 지도보다 단순).
+import { crowdShape, type Schedule } from "./openStatus";
 import type { LatLng } from "./route";
 
 export const MAP_BOUNDS = { minLat: 33.18, maxLat: 33.58, minLng: 126.13, maxLng: 126.98 };
@@ -25,18 +26,18 @@ export type RegionId = "east" | "west" | "south" | "city";
 // 권역 경계: 1시간 섬 구역과 같은 네 권역을 경도·위도 선으로 단순하게 나눕니다.
 export const ROUTE_REGIONS: { id: RegionId; name: string; color: string; box: { minLat: number; maxLat: number; minLng: number; maxLng: number } }[] = [
   { id: "west", name: "서부", color: "color-mix(in srgb, var(--color-primary) 30%, white)", box: { minLat: 33.18, maxLat: 33.58, minLng: 126.13, maxLng: 126.38 } },
-  { id: "city", name: "제주시", color: "color-mix(in srgb, var(--chart-western) 22%, white)", box: { minLat: 33.36, maxLat: 33.58, minLng: 126.38, maxLng: 126.72 } },
-  { id: "south", name: "남부", color: "color-mix(in srgb, var(--chart-domestic) 25%, white)", box: { minLat: 33.18, maxLat: 33.36, minLng: 126.38, maxLng: 126.72 } },
-  { id: "east", name: "동부", color: "color-mix(in srgb, var(--color-secondary) 28%, white)", box: { minLat: 33.18, maxLat: 33.58, minLng: 126.72, maxLng: 126.98 } },
+  { id: "city", name: "제주시", color: "color-mix(in srgb, var(--chart-western) 22%, white)", box: { minLat: 33.36, maxLat: 33.58, minLng: 126.38, maxLng: 126.79 } },
+  { id: "south", name: "남부", color: "color-mix(in srgb, var(--chart-domestic) 25%, white)", box: { minLat: 33.18, maxLat: 33.36, minLng: 126.38, maxLng: 126.79 } },
+  { id: "east", name: "동부", color: "color-mix(in srgb, var(--color-secondary) 28%, white)", box: { minLat: 33.18, maxLat: 33.58, minLng: 126.79, maxLng: 126.98 } },
 ];
 
 // 권역 색을 칠할 중심(말한 권역의 대표 명소 쪽)과 퍼지는 크기(지도 픽셀). 중심에서 둥글게 옅어집니다.
 // label: 권역 이름을 놓을 빈자리(명소 점과 겹치지 않게)
 export const REGION_GLOW: Record<RegionId, { center: LatLng; rx: number; ry: number; label: LatLng }> = {
-  west: { center: { lat: 33.28, lng: 126.25 }, rx: 170, ry: 150, label: { lat: 33.37, lng: 126.235 } }, // 수월봉·산방산·오설록
+  west: { center: { lat: 33.28, lng: 126.25 }, rx: 170, ry: 150, label: { lat: 33.275, lng: 126.225 } }, // 수월봉·산방산·오설록
   south: { center: { lat: 33.25, lng: 126.5 }, rx: 190, ry: 95, label: { lat: 33.285, lng: 126.5 } }, // 중문·서귀포
   east: { center: { lat: 33.41, lng: 126.86 }, rx: 170, ry: 170, label: { lat: 33.4, lng: 126.8 } }, // 성산·표선
-  city: { center: { lat: 33.49, lng: 126.52 }, rx: 230, ry: 100, label: { lat: 33.46, lng: 126.67 } }, // 제주시
+  city: { center: { lat: 33.49, lng: 126.6 }, rx: 260, ry: 100, label: { lat: 33.47, lng: 126.56 } }, // 제주시(조천·구좌까지)
 };
 
 // 큰길(대강의 선). 실제 도로를 점 몇 개로만 줄였습니다. ring 은 해안선을 조금 안쪽으로 당겨 그리는 일주도로.
@@ -83,16 +84,54 @@ export const ROUTE_SPOTS: RouteSpot[] = [
   { id: "seongsan", name: "성산일출봉", region: "east", emoji: "🌋", lat: 33.4581, lng: 126.9425, label: "left" },
   { id: "udo", name: "우도", region: "east", emoji: "🏝️", lat: 33.5003, lng: 126.955, ferry: true },
   { id: "seopjikoji", name: "섭지코지", region: "east", emoji: "🌊", lat: 33.424, lng: 126.9306 },
+  { id: "aquaplanet", name: "아쿠아플라넷", region: "east", emoji: "🐠", lat: 33.433, lng: 126.9273, label: "left" },
   { id: "pyoseon", name: "표선해수욕장", region: "east", emoji: "🏖️", lat: 33.3266, lng: 126.8389 },
   { id: "bijarim", name: "비자림", region: "east", emoji: "🌲", lat: 33.4887, lng: 126.8095 },
   { id: "suwolbong", name: "수월봉", region: "west", emoji: "🌅", lat: 33.2952, lng: 126.1638 },
   { id: "sanbangsan", name: "산방산", region: "west", emoji: "⛰️", lat: 33.2389, lng: 126.311 },
   { id: "osulloc", name: "오설록 녹차밭", region: "west", emoji: "🍵", lat: 33.3058, lng: 126.2895 },
+  { id: "panpo", name: "판포포구", region: "west", emoji: "🤿", lat: 33.3667, lng: 126.203 },
   { id: "cheonjiyeon", name: "천지연폭포", region: "south", emoji: "💧", lat: 33.2447, lng: 126.5594 },
   { id: "jusangjeolli", name: "주상절리", region: "south", emoji: "🪨", lat: 33.2378, lng: 126.4253 },
   { id: "saeyeongyo", name: "새연교", region: "south", emoji: "🌉", lat: 33.2387, lng: 126.5604, label: "top" },
   { id: "soesokkak", name: "쇠소깍", region: "south", emoji: "🛶", lat: 33.2522, lng: 126.6228 },
-  { id: "seongpanak", name: "한라산 성판악", region: "city", emoji: "🥾", lat: 33.3847, lng: 126.6198 },
+  { id: "sangumburi", name: "산굼부리", region: "city", emoji: "🌾", lat: 33.4344, lng: 126.6847 },
+  { id: "hamdeok", name: "함덕해수욕장", region: "city", emoji: "🏖️", lat: 33.5432, lng: 126.6692 },
+  // 금오름(한림)·새별오름(애월)은 행정구역으로 제주시라 제주시에 넣지만, 위치는 서쪽이라 지도에서는 서부 색 안에 있습니다.
+  { id: "geumoreum", name: "금오름", region: "city", emoji: "⛰️", lat: 33.355, lng: 126.307 },
+  { id: "saebyeol", name: "새별오름", region: "city", emoji: "🌄", lat: 33.366, lng: 126.357, label: "top" },
   { id: "iho", name: "이호테우 해변", region: "city", emoji: "🐴", lat: 33.4977, lng: 126.4527 },
-  { id: "dongmun", name: "동문시장", region: "city", emoji: "🛍️", lat: 33.5127, lng: 126.5283 },
+  { id: "dongmun", name: "동문재래시장", region: "city", emoji: "🛍️", lat: 33.5127, lng: 126.5283 },
+  { id: "manjanggul", name: "만장굴", region: "city", emoji: "🦇", lat: 33.5283, lng: 126.7714, label: "top" },
 ];
+
+// ---- 입장 정보(예시) ----
+// 일반적으로 알려진 운영 시간·휴무일·붐비는 시간대를 넣은 "예시" 입니다. 실제 서비스에서는
+// 관광지 공식 안내나 실시간 자료(API)와 연결해 매일 바꿔야 합니다. 화면에도 예시라고 적습니다.
+
+const ATTR = crowdShape("attraction");
+const BEACH = crowdShape("beach");
+
+export const SPOT_SCHEDULES: Record<string, Schedule> = {
+  seongsan: { open: "07:00", lastEntry: "19:00", closedNth: { nth: 1, weekday: 1 }, crowd: crowdShape("sunrise"), note: "매월 첫째 월요일 쉬어요(예시)" },
+  udo: { open: "07:30", lastEntry: "17:00", crowd: ATTR, note: "바람이 세면 배가 안 떠요. 출발 전 운항 여부를 꼭 확인하세요" },
+  seopjikoji: { always: true, crowd: ATTR },
+  pyoseon: { always: true, crowd: BEACH },
+  aquaplanet: { open: "09:30", lastEntry: "17:00", crowd: ATTR, note: "비 오는 날에 특히 붐벼요" },
+  bijarim: { open: "09:00", lastEntry: "17:00", crowd: ATTR },
+  suwolbong: { always: true, crowd: crowdShape("sunrise").map((c, h) => (h >= 17 && h <= 19 ? 2 : Math.min(c, 1))) },
+  sanbangsan: { open: "09:00", lastEntry: "17:20", crowd: ATTR },
+  osulloc: { open: "09:00", lastEntry: "17:30", crowd: ATTR },
+  panpo: { always: true, crowd: BEACH, note: "물놀이는 여름(7~8월)에 붐벼요" },
+  cheonjiyeon: { open: "09:00", lastEntry: "21:20", crowd: ATTR },
+  jusangjeolli: { open: "09:00", lastEntry: "17:40", crowd: ATTR },
+  saeyeongyo: { always: true, crowd: ATTR },
+  soesokkak: { always: true, crowd: ATTR },
+  sangumburi: { open: "09:00", lastEntry: "17:40", crowd: ATTR },
+  hamdeok: { always: true, crowd: BEACH },
+  geumoreum: { always: true, crowd: crowdShape("sunrise").map((c, h) => (h >= 16 && h <= 18 ? 2 : Math.min(c, 1))) },
+  saebyeol: { always: true, crowd: ATTR, note: "봄(3월) 들불축제 때 아주 붐벼요" },
+  iho: { always: true, crowd: BEACH },
+  dongmun: { open: "08:00", lastEntry: "21:00", crowd: crowdShape("attraction").map((c, h) => (h >= 18 && h <= 20 ? 3 : c)), note: "저녁 야시장 때 가장 붐벼요" },
+  manjanggul: { open: "09:00", lastEntry: "17:00", closedNth: { nth: 1, weekday: 3 }, crowd: ATTR, note: "매월 첫째 수요일 쉬어요(예시)" },
+};

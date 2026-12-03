@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAP_BOUNDS, REGION_GLOW, ROADS, ROUTE_REGIONS, ROUTE_SPOTS } from "./routeData";
+import { MAP_BOUNDS, REGION_GLOW, ROADS, ROUTE_REGIONS, ROUTE_SPOTS, SPOT_SCHEDULES } from "./routeData";
 import { bestOrder, distanceKm, driveMinutes, legBetween, project, tourLength, type LatLng } from "./route";
 import { FERRY } from "./routeData";
 
@@ -58,9 +58,12 @@ describe("시간과 지도 좌표", () => {
 });
 
 describe("동선 지도 데이터", () => {
+  // 행정구역(제주시)과 지도 위치(서쪽)가 다른 곳은 권역 상자 검사에서 뺍니다.
+  const ADMIN_ONLY = ["geumoreum", "saebyeol"];
   it("모든 명소가 지도 범위 안에 있고, 자기 권역 상자 안에 있다", () => {
     for (const s of ROUTE_SPOTS) {
       expect(s.lat >= MAP_BOUNDS.minLat && s.lat <= MAP_BOUNDS.maxLat && s.lng >= MAP_BOUNDS.minLng && s.lng <= MAP_BOUNDS.maxLng, s.id).toBe(true);
+      if (ADMIN_ONLY.includes(s.id)) continue;
       const box = ROUTE_REGIONS.find((r) => r.id === s.region)!.box;
       expect(s.lat >= box.minLat && s.lat <= box.maxLat && s.lng >= box.minLng && s.lng <= box.maxLng, s.id).toBe(true);
     }
@@ -108,5 +111,30 @@ describe("큰길·권역 색 데이터", () => {
       const c = REGION_GLOW[r.id].center;
       expect(c.lat >= r.box.minLat && c.lat <= r.box.maxLat && c.lng >= r.box.minLng && c.lng <= r.box.maxLng, r.id).toBe(true);
     }
+  });
+});
+
+describe("입장 정보 데이터", () => {
+  it("모든 명소에 입장 정보가 있고, 정해진 시간이 있는 곳은 여는 시간과 마지막 입장이 있다", () => {
+    for (const s of ROUTE_SPOTS) {
+      const sc = SPOT_SCHEDULES[s.id];
+      expect(sc, s.id).toBeTruthy();
+      if (!sc.always) expect(Boolean(sc.open && sc.lastEntry), s.id).toBe(true);
+      expect(sc.crowd, s.id).toHaveLength(24);
+    }
+  });
+});
+
+describe("공항으로 돌아오기", () => {
+  it("돌아오는 길을 총거리에 더한다", () => {
+    const pts = [seongsan];
+    expect(tourLength(airport, pts, [0], airport)).toBeCloseTo(2 * distanceKm(airport, seongsan), 6);
+  });
+
+  it("돌아올 때는 돌아오는 길까지 짧은 순서를 고른다", () => {
+    // 공항 서쪽과 동쪽에 하나씩: 돌아오는 길이 있으면 어느 쪽을 먼저 가도 같거나, 더 짧은 쪽을 고른다
+    const pts = [sanbang, seongsan, { lat: 33.2447, lng: 126.5594 }];
+    const withReturn = bestOrder(airport, pts, airport);
+    expect(tourLength(airport, pts, withReturn, airport)).toBeLessThanOrEqual(tourLength(airport, pts, [0, 1, 2], airport));
   });
 });

@@ -4,11 +4,13 @@
 // "가장 짧은 순서로 바꾸기" 를 켜면 같은 곳들을 가장 짧게 도는 순서로 바꿔 줍니다.
 // 지도는 라이브러리 없이 SVG 로 그립니다. 권역 색은 권역 중심에서 둥글게 번지게 칠하고,
 // 일주도로·5·16도로·평화로 같은 큰길을 흔한 도로 지도처럼(테두리 있는 흰·연주황 선) 대강 그립니다.
-import { Plane, RotateCcw, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Clock, Plane, PlaneLanding, QrCode, RotateCcw, Sparkles } from "lucide-react";
 import { useRoutePlanner } from "@/hooks/useRoutePlanner";
-import { ROUTE_PAGE_COPY } from "@/lib/brand";
+import { PLACE_PAGE_COPY, ROUTE_PAGE_COPY } from "@/lib/brand";
+import { CROWD_LABEL, statusAt, type OpenState } from "@/lib/openStatus";
 import { project, type LatLng, type Leg } from "@/lib/route";
-import { AIRPORT, COASTLINE, FERRY, HALLASAN, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, RING_ROAD_NAME, ROADS, ROUTE_REGIONS, ROUTE_SPOTS } from "@/lib/routeData";
+import { AIRPORT, COASTLINE, FERRY, HALLASAN, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, RING_ROAD_NAME, ROADS, ROUTE_REGIONS, ROUTE_SPOTS, SPOT_SCHEDULES } from "@/lib/routeData";
 
 const xy = (p: LatLng) => project(p, MAP_BOUNDS, MAP_W, MAP_H);
 const toPath = (pts: LatLng[], close = false) => pts.map((p, i) => `${i ? "L" : "M"}${xy(p).x},${xy(p).y}`).join(" ") + (close ? " Z" : "");
@@ -17,9 +19,25 @@ const coastPath = toPath(COASTLINE, true);
 const MID = { lat: 33.38, lng: 126.55 };
 const ringPath = toPath(COASTLINE.map((p) => ({ lat: MID.lat + (p.lat - MID.lat) * 0.955, lng: MID.lng + (p.lng - MID.lng) * 0.955 })), true);
 const ROAD_FILL = "color-mix(in srgb, var(--color-primary) 30%, white)";
+// 입장 상태 색: 가능(청록) · 곧 마감(주황) · 마감/열기 전(회색) · 휴무(경고)
+const STATE_COLOR: Record<OpenState, string> = {
+  open: "var(--color-secondary)",
+  closing: "var(--color-primary)",
+  before: "var(--color-muted)",
+  after: "var(--color-muted)",
+  dayoff: "var(--color-alert)",
+};
+const pad = (n: number) => String(n).padStart(2, "0");
+const toDateInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 export function RouteMap() {
-  const { picked, toggle, clear, fromAirport, setFromAirport, optimize, setOptimize, route, legs, km, minutes, saved } = useRoutePlanner();
+  const { picked, toggle, clear, fromAirport, setFromAirport, optimize, setOptimize, returnHome, setReturnHome, when, setWhen, route, legs, returnLeg, km, minutes, saved } = useRoutePlanner();
+  const statusOf = (id: string) => statusAt(SPOT_SCHEDULES[id], when);
+  const setDay = (v: string) => {
+    const [y, m, dd] = v.split("-").map(Number);
+    if (y) setWhen(new Date(y, m - 1, dd, when.getHours(), when.getMinutes()));
+  };
+  const setHour = (h: number) => setWhen(new Date(when.getFullYear(), when.getMonth(), when.getDate(), h, 0));
   const start = fromAirport ? AIRPORT : null;
   // route[i] 로 들어오는 구간(출발점이 없으면 첫 명소는 구간이 없음)
   const legTo = (i: number): Leg | undefined => (start ? legs[i] : i > 0 ? legs[i - 1] : undefined);
@@ -34,6 +52,12 @@ export function RouteMap() {
       else segments.push({ a: prev, b: leg.via, ferry: true }, { a: leg.via, b: s, ferry: false });
     } else segments.push({ a: prev, b: s, ferry: false });
   });
+  // 공항으로 돌아오는 구간
+  const lastStop = route[route.length - 1];
+  if (returnLeg && lastStop) {
+    if (returnLeg.ferry && returnLeg.via) segments.push({ a: lastStop, b: returnLeg.via, ferry: true }, { a: returnLeg.via, b: AIRPORT, ferry: false });
+    else segments.push({ a: lastStop, b: AIRPORT, ferry: false });
+  }
   const usesFerry = segments.some((g) => g.ferry);
   const orderOf = (id: string) => route.findIndex((s) => s.id === id);
   const hall = xy(HALLASAN);
@@ -134,9 +158,19 @@ export function RouteMap() {
           )}
 
           {/* 공항 */}
-          {fromAirport && (
-            <g transform={`translate(${xy(AIRPORT).x},${xy(AIRPORT).y})`}>
-              <circle r={16} fill="var(--color-ink)" />
+          {/* 공항: 누르면 "마지막에 공항으로 돌아오기" 를 켜고 끕니다 */}
+          {(
+            <g
+              transform={`translate(${xy(AIRPORT).x},${xy(AIRPORT).y})`}
+              role="button"
+              tabIndex={0}
+              aria-pressed={returnHome}
+              aria-label={ROUTE_PAGE_COPY.returnHome}
+              onClick={() => setReturnHome(!returnHome)}
+              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setReturnHome(!returnHome)}
+              className="cursor-pointer outline-none"
+            >
+              <circle r={returnHome ? 20 : 16} fill="var(--color-ink)" stroke={returnHome ? "var(--color-primary)" : "white"} strokeWidth={3} />
               <text y={6} textAnchor="middle" fontSize={16} fill="white">✈</text>
               <text y={-22} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--color-ink)">{AIRPORT.name}</text>
             </g>
@@ -160,6 +194,8 @@ export function RouteMap() {
                 className="cursor-pointer outline-none [&:focus-visible>circle]:stroke-ink"
               >
                 <circle r={on ? 19 : 16} fill={on ? "var(--color-primary)" : "white"} stroke={on ? "white" : s.ferry ? "var(--chart-domestic)" : "var(--color-line)"} strokeWidth={3} />
+                {/* 입장 상태 점 */}
+                <circle cx={-13} cy={-13} r={6} fill={STATE_COLOR[statusOf(s.id).state]} stroke="white" strokeWidth={2} />
                 {s.ferry && (
                   <text x={16} y={-12} fontSize={14} aria-hidden="true">
                     ⛴
@@ -182,10 +218,42 @@ export function RouteMap() {
 
       {/* 오른쪽(좁은 화면은 아래): 고른 순서와 거리 */}
       <aside className="space-y-3 rounded-card bg-surface p-4 ring-1 ring-line">
+        <div className="space-y-2 rounded-xl bg-sand p-3">
+          <p className="flex items-center gap-1.5 text-xs font-bold">
+            <Clock size={14} className="text-primary" aria-hidden="true" />
+            {ROUTE_PAGE_COPY.whenTitle}
+          </p>
+          <div className="flex gap-1.5">
+            <input type="date" value={toDateInput(when)} onChange={(e) => setDay(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 py-1 text-xs" />
+            <select value={when.getHours()} onChange={(e) => setHour(Number(e.target.value))} className="rounded-lg border border-line bg-surface px-2 py-1 text-xs">
+              {Array.from({ length: 24 }, (_, h) => (
+                <option key={h} value={h}>
+                  {pad(h)}시
+                </option>
+              ))}
+            </select>
+            <button type="button" onClick={() => setWhen(new Date())} className="rounded-lg border border-line bg-surface px-2 py-1 text-xs font-semibold hover:bg-white">
+              {ROUTE_PAGE_COPY.whenNow}
+            </button>
+          </div>
+          <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted">
+            {([["open", "open"], ["closing", "closing"], ["after", "closed"], ["dayoff", "dayoff"]] as const).map(([st, key]) => (
+              <li key={st} className="flex items-center gap-1">
+                <span className="size-2.5 rounded-full" style={{ background: STATE_COLOR[st] }} />
+                {ROUTE_PAGE_COPY.legend[key]}
+              </li>
+            ))}
+          </ul>
+        </div>
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" checked={fromAirport} onChange={(e) => setFromAirport(e.target.checked)} className="size-4 accent-primary" />
           <Plane size={15} className="text-primary" aria-hidden="true" />
           {ROUTE_PAGE_COPY.fromAirport}
+        </label>
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" checked={returnHome} onChange={(e) => setReturnHome(e.target.checked)} className="size-4 accent-primary" />
+          <PlaneLanding size={15} className="text-primary" aria-hidden="true" />
+          {ROUTE_PAGE_COPY.returnHome}
         </label>
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" checked={optimize} onChange={(e) => setOptimize(e.target.checked)} className="size-4 accent-primary" />
@@ -211,17 +279,46 @@ export function RouteMap() {
                       <span className="flex-1 font-semibold">
                         {s.emoji} {s.name}
                       </span>
+                      {/* 현장 QR 을 찍으면 열리는 안내 화면(손님 언어로 입장 가능 여부) */}
+                      <Link href={`/place/${s.id}`} target="_blank" className="rounded-md p-1 text-muted hover:bg-sand hover:text-primary" aria-label={`${s.name} ${PLACE_PAGE_COPY.open}`} title={PLACE_PAGE_COPY.open}>
+                        <QrCode size={15} aria-hidden="true" />
+                      </Link>
                       {leg && (
                         <span className="text-xs text-muted tabular-nums">
                           {leg.ferry ? "⛴ " : ""}약 {leg.minutes}분
                         </span>
                       )}
                     </div>
+                    {/* 입장 상태와 붐빔 정도 */}
+                    {(() => {
+                      const st = statusOf(s.id);
+                      const note = SPOT_SCHEDULES[s.id].note;
+                      return (
+                        <p className="ml-8 flex flex-wrap items-center gap-1 text-[11px]">
+                          <span className="rounded-pill px-1.5 py-0.5 font-bold text-white" style={{ background: STATE_COLOR[st.state] }}>
+                            {st.message}
+                          </span>
+                          {st.crowd !== null && <span className="text-muted">· {CROWD_LABEL[st.crowd]}</span>}
+                          {note && <span className="w-full text-muted">※ {note}</span>}
+                        </p>
+                      );
+                    })()}
                     {/* 배로만 가는 섬: 차로 못 간다는 것과 배 시간을 알려 줍니다 */}
                     {s.ferry && <p className="ml-8 rounded-lg px-2 py-1 text-[11px]" style={{ background: "color-mix(in srgb, var(--chart-domestic) 10%, transparent)", color: "var(--chart-domestic)" }}>{ROUTE_PAGE_COPY.ferryNote}</p>}
                   </li>
                 );
               })}
+              {returnLeg && (
+                <li className="flex items-center gap-2 text-sm">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink text-white">
+                    <PlaneLanding size={13} aria-hidden="true" />
+                  </span>
+                  <span className="flex-1 font-semibold">{ROUTE_PAGE_COPY.returnRow}</span>
+                  <span className="text-xs text-muted tabular-nums">
+                    {returnLeg.ferry ? "⛴ " : ""}약 {returnLeg.minutes}분
+                  </span>
+                </li>
+              )}
             </ol>
             <div className="rounded-xl bg-primary/10 p-3 text-center">
               <p className="text-xs text-muted">{ROUTE_PAGE_COPY.total}</p>
@@ -237,6 +334,7 @@ export function RouteMap() {
           </>
         )}
         <p className="text-[11px] leading-relaxed text-muted">{ROUTE_PAGE_COPY.note}</p>
+        <p className="text-[11px] leading-relaxed text-alert">{ROUTE_PAGE_COPY.statusNote}</p>
         <p className="sr-only">{picked.length}</p>
       </aside>
     </div>

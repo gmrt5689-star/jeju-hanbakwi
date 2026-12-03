@@ -9,7 +9,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeftRight, Clock, Droplets, Heart, MapPin, Mountain, Plane, Route, Trees, Waves } from "lucide-react";
 import { HOME_COPY, ROUTE_PAGE_COPY } from "@/lib/brand";
-import { NEIGHBOR_HOPS, REGIONS, TRAVEL_MODES, type TravelMode } from "@/lib/homeData";
+import { NEIGHBOR_HOPS, REGIONS, TRAVEL_MODES, TRIP_GROUPS, type TravelMode } from "@/lib/homeData";
 import { formatMinutes } from "@/lib/travelTime";
 import { btnPrimary, chip } from "@/components/ui";
 
@@ -100,6 +100,37 @@ export function RegionSection() {
         <Heart size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
         {HOME_COPY.regionsTasteNote}
       </p>
+
+      {/* 취향 따라 고르는 여행: 네 묶음 카드 안에 이름표로 짧게 */}
+      <div className="space-y-2">
+        <div className="text-center">
+          <h3 className="font-bold">{HOME_COPY.themeTripsTitle}</h3>
+          <p className="text-sm text-muted">{HOME_COPY.themeTripsNote}</p>
+        </div>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {TRIP_GROUPS.map((g) => (
+            <li key={g.title} className="space-y-2 rounded-card bg-surface p-4 ring-1 ring-line">
+              <p className="flex items-center gap-2 font-bold">
+                <span className="text-xl" aria-hidden="true">
+                  {g.emoji}
+                </span>
+                {g.title}
+              </p>
+              <ul className="flex flex-wrap gap-1.5">
+                {g.items.map((it) => (
+                  <li key={it.name} className="inline-flex items-center gap-1 rounded-pill bg-sand px-2.5 py-1 text-xs font-semibold ring-1 ring-line">
+                    {it.name}
+                    {it.badge && (
+                      <span className={`rounded-pill px-1.5 text-[10px] font-bold text-white ${it.badge === "예약" ? "bg-alert" : "bg-secondary"}`}>{it.badge}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {g.note && <p className="text-xs text-muted">※ {g.note}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {/* 1시간 섬을 직접 해 보기: 지도에서 명소를 골라 가장 짧은 동선을 그려 봅니다. */}
       <div className="flex justify-center">
