@@ -4,10 +4,11 @@ import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/models/topic.dart';
+import 'package:jeju_hanbakwi/screens/topics/topics_screen.dart';
 
 import 'support.dart';
 
-/// 폰 크기 화면에 앱을 띄우고 "기업 주제" 탭을 엽니다.
+/// 폰 크기 화면에 앱을 띄우고 기업 주제 화면을 엽니다(탭에서는 뺐지만 화면은 남아 있어 직접 엽니다).
 Future<void> openTopicsTab(WidgetTester tester, FakeApi api) async {
   tester.view.physicalSize = const Size(400, 1400);
   tester.view.devicePixelRatio = 1;
@@ -15,7 +16,8 @@ Future<void> openTopicsTab(WidgetTester tester, FakeApi api) async {
   _ignoreMapAttributionOverflow();
   await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled()));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('기업 주제'));
+  final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+  nav.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: TopicsScreen())));
   await tester.pumpAndSettle();
 }
 
@@ -37,17 +39,30 @@ Future<void> openCard(WidgetTester tester, String title) async {
 }
 
 void main() {
-  testWidgets('기업 주제 탭: 카드 3장이 보이고, 내 여행 탭은 그 다음(5번째)에 있다', (tester) async {
+  testWidgets('탭: 기업 주제는 빠지고 홈 · 탐색 · AI 플래너 · 내 여행 네 개', (tester) async {
+    tester.view.physicalSize = const Size(400, 1400); // 폰 크기(넓으면 아래 탭 대신 왼쪽 메뉴)
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(JejuApp(api: FakeApi(), auth: AuthService.disabled()));
+    await tester.pumpAndSettle();
+    final bar = find.byType(NavigationBar);
+    expect(tester.widget<NavigationBar>(bar).destinations, hasLength(4));
+    expect(find.descendant(of: bar, matching: find.text('기업 주제')), findsNothing);
+    await tester.tap(find.descendant(of: bar, matching: find.text('내 여행')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<NavigationBar>(bar).selectedIndex, 3);
+  });
+
+  testWidgets('기업 주제 화면: 카드 3장이 보인다', (tester) async {
     await openTopicsTab(tester, FakeApi());
 
     for (final company in ['트윈쉽스', '함께공', '탐라아라길']) {
       expect(find.text(company), findsOneWidget);
     }
     expect(find.text('coast 샘플 기능'), findsOneWidget);
-    expect(find.text('내 여행'), findsOneWidget);
   });
 
-  testWidgets('기업 주제 탭: 서버 오류면 다시 시도 단추가 나온다', (tester) async {
+  testWidgets('기업 주제 화면: 서버 오류면 다시 시도 단추가 나온다', (tester) async {
     await openTopicsTab(tester, _FailingTopicsApi());
     expect(find.text('다시 시도'), findsOneWidget);
   });
