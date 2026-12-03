@@ -173,3 +173,20 @@ LegendGroup? regionIntro(List<LegendGroup> legend, String region) {
   }
   return null;
 }
+
+/// 길을 따라 [done] 구간을 마쳤을 때: 총 거리·시간과 지난 만큼(시간은 짧게~길게).
+/// 남은 것 = 총 - 지난 것, 진행률 = 지난 거리 / 총 거리.
+typedef TrailProgress = ({double totalKm, double doneKm, double totalLo, double totalHi, double doneLo, double doneHi});
+
+TrailProgress trailProgress(List<TrailLeg> legs, int done) {
+  double sum(Iterable<TrailLeg> ls, double Function(TrailLeg) f) => ls.fold(0.0, (s, l) => s + f(l));
+  final past = legs.take(done.clamp(0, legs.length));
+  return (
+    totalKm: sum(legs, (l) => l.km),
+    doneKm: sum(past, (l) => l.km),
+    totalLo: sum(legs, (l) => l.lo),
+    totalHi: sum(legs, (l) => l.hi),
+    doneLo: sum(past, (l) => l.lo),
+    doneHi: sum(past, (l) => l.hi),
+  );
+}

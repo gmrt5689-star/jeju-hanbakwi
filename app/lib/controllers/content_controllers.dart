@@ -52,6 +52,7 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   String? group;
   String? topic;
   String? region; // 고른 권역(지도에 그 권역 관광지만)
+  int trailDone = 0; // 올레·자전거길에서 마친 구간 수(진행률 계산용)
 
   Future<void> load() async {
     loading = true;
@@ -97,6 +98,12 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   void pickTopic(String name) {
     topic = topic == name ? null : name;
     region = null;
+    trailDone = 0;
+    notifyListeners();
+  }
+
+  void setTrailDone(int n) {
+    trailDone = n;
     notifyListeners();
   }
 

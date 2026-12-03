@@ -293,6 +293,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(regionIntro(HomeContent.fromJson(homeJson).legend, 'west')!.title), findsOneWidget);
   });
+
+  test('올레·자전거길: 구간 자료를 읽고, 마친 만큼 / 남은 만큼을 계산한다', () {
+    final r = RouteContent.fromJson(routeJson);
+    final olle = r.trails['olle']!;
+    final bike = r.trails['bike']!;
+    expect(olle.legs, hasLength(21));
+    expect(olle.loopLeg!.km, 13.2);
+    expect(olle.marks.first.name, '시흥초등학교');
+    expect(bike.legs.fold(0.0, (s, l) => s + l.km), 234);
+
+    final start = trailProgress(olle.legs, 0);
+    expect(start.doneKm, 0);
+    expect(start.totalKm, closeTo(340.9, 1e-6));
+    final two = trailProgress(olle.legs, 2); // 1·2코스를 마침
+    expect(two.doneKm, closeTo(15.1 + 15.8, 1e-9));
+    expect(two.doneLo, 8);
+    expect(two.doneHi, 10);
+    final all = trailProgress(olle.legs, 99); // 넘쳐도 한 바퀴까지만
+    expect(all.doneKm, all.totalKm);
+  });
+
+  testWidgets('동선 짜기: 올레길을 고르면 완주 거리·시간, 막대를 밀면 이동한 거리와 남은 거리', (tester) async {
+    await pumpApp(tester, ContentApi());
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(MaterialPageRoute<void>(builder: (_) => const RouteScreen()));
+    await tester.pumpAndSettle();
+    final c = RouteContent.fromJson(routeJson);
+    final group = c.themeGroups.firstWhere((g) => g.items.contains('올레길'));
+    final scroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('${group.emoji} ${group.title}'), 300, scrollable: scroll);
+    await tester.tap(find.text('${group.emoji} ${group.title}'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('올레길'), 200, scrollable: scroll);
+    await tester.tap(find.text('올레길'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byType(Slider), 200, scrollable: scroll);
+    expect(find.textContaining('이동한 거리 0.0km'), findsOneWidget);
+    expect(find.textContaining('지금 1 시흥초등학교'), findsOneWidget);
+    tester.widget<Slider>(find.byType(Slider)).onChanged!(2);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('지금 3 온평포구'), findsOneWidget);
+    expect(find.textContaining('이동한 거리 30.9km'), findsOneWidget);
+  });
+
+  testWidgets('동선 짜기: 한라산 권역은 정상 코스 두 길만 넣은 까닭을 보여 준다', (tester) async {
+    await pumpApp(tester, ContentApi());
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(MaterialPageRoute<void>(builder: (_) => const RouteScreen()));
+    await tester.pumpAndSettle();
+    final scroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.widgetWithText(ChoiceChip, '한라산'), 300, scrollable: scroll);
+    await tester.tap(find.widgetWithText(ChoiceChip, '한라산'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('성판악과 관음사'), findsOneWidget);
+  });
 }
 
 /// 처음엔 꺼져 있다가 켜지는 서버.

@@ -51,24 +51,54 @@ class RouteSpot {
 
 /// 섬을 도는 길(올레길·자전거길). 웹처럼 번호 지점(marks)을 차례로 잇고,
 /// 우도처럼 따로 도는 작은 고리(loop)와 그 번호(loopLabel)는 있을 때만 더 그립니다.
+/// 길 위의 번호 점(올레 n코스 시작점, 자전거길 인증센터).
+typedef TrailMark = ({String label, String name, LatLng at});
+
+/// 한 구간(marks[i] → 다음 점)의 길이와 보통 걸리는 시간(시간, 짧게~길게).
+typedef TrailLeg = ({double km, double lo, double hi});
+
 class RouteTrail {
   final String name;
-  final List<({String label, LatLng at})> marks;
+  final List<TrailMark> marks;
   final List<LatLng> loop;
-  final ({String label, LatLng at})? loopLabel;
+  final TrailMark? loopLabel;
+  final List<TrailLeg> legs;
+  final TrailLeg? loopLeg; // 올레 우도 1-1코스(본섬 한 바퀴와 따로)
+  final String legsNote;
 
-  const RouteTrail({required this.name, required this.marks, this.loop = const [], this.loopLabel});
+  const RouteTrail({
+    required this.name,
+    required this.marks,
+    this.loop = const [],
+    this.loopLabel,
+    this.legs = const [],
+    this.loopLeg,
+    this.legsNote = '',
+  });
 
   /// 지도에 번호를 붙일 지점 모두(고리 번호 포함).
-  List<({String label, LatLng at})> get labels => [...marks, ?loopLabel];
+  List<TrailMark> get labels => [...marks, ?loopLabel];
 
   factory RouteTrail.fromJson(Map<String, dynamic> j) {
-    ({String label, LatLng at}) mark(Object? m) => (label: (m as Map<String, dynamic>)['label'] as String, at: _pt(m));
+    TrailMark mark(Object? m) {
+      final o = m as Map<String, dynamic>;
+      return (label: o['label'] as String, name: (o['name'] ?? '') as String, at: _pt(o));
+    }
+
+    TrailLeg leg(Object? l) {
+      final o = l as Map<String, dynamic>;
+      final h = o['hours'] as List;
+      return (km: (o['km'] as num).toDouble(), lo: (h[0] as num).toDouble(), hi: (h[1] as num).toDouble());
+    }
+
     return RouteTrail(
       name: j['name'] as String,
       marks: (j['marks'] as List).map(mark).toList(),
       loop: j['loop'] is List ? (j['loop'] as List).map(_pt).toList() : const [],
       loopLabel: j['loopLabel'] == null ? null : mark(j['loopLabel']),
+      legs: j['legs'] is List ? (j['legs'] as List).map(leg).toList() : const [],
+      loopLeg: j['loopLeg'] == null ? null : leg(j['loopLeg']),
+      legsNote: (j['legsNote'] ?? '') as String,
     );
   }
 }

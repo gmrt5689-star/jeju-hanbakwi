@@ -384,6 +384,8 @@ class _Themes extends StatelessWidget {
           const SizedBox(height: 8),
           Text(content.topicHints[c.topic] ?? (c.focus.isEmpty ? '지도에는 아직 넣지 않았어요.' : ''),
               style: const TextStyle(color: AppColors.muted)),
+          if (content.trails[trailOf(c.topic)] case final trail? when trail.legs.isNotEmpty)
+            _TrailProgress(controller: c, trail: trail),
         ],
       ],
     );
@@ -430,6 +432,11 @@ class _Regions extends StatelessWidget {
                     Text(intro.description),
                     const SizedBox(height: 12),
                   ],
+                  // 한라산은 홈 자료에 소개가 없어 동선 자료의 글을 씁니다.
+                  if (intro == null && region == 'hallasan' && content.text('hallasanRegion').isNotEmpty) ...[
+                    Text(content.text('hallasanRegion')),
+                    const SizedBox(height: 12),
+                  ],
                   Wrap(spacing: 6, runSpacing: 4, children: [
                     for (final s in spotsInRegion(content.spots, region))
                       FilterChip(
@@ -443,6 +450,71 @@ class _Regions extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// 올레길·자전거길: 한 바퀴 완주 거리·시간, 그리고 어디까지 왔는지 밀면 지난 만큼 / 남은 만큼.
+class _TrailProgress extends StatelessWidget {
+  const _TrailProgress({required this.controller, required this.trail});
+  final RouteController controller;
+  final RouteTrail trail;
+
+  /// 시간 범위: 짧게~길게(같으면 하나). 시간 단위를 분으로 바꿔 "4시간 30분" 처럼.
+  static String _hours(double lo, double hi) {
+    String one(double h) => hoursMinutes((h * 60).round());
+    return (hi - lo).abs() < 0.05 ? '약 ${one(lo)}' : '약 ${one(lo)} ~ ${one(hi)}';
+  }
+
+  static String _km(double km) => '${km.toStringAsFixed(km >= 100 ? 0 : 1)}km';
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final legs = trail.legs;
+    final done = c.trailDone.clamp(0, legs.length);
+    final p = trailProgress(legs, done);
+    final ratio = p.totalKm == 0 ? 0.0 : p.doneKm / p.totalKm;
+    // 지금 있는 점: 마친 구간 수번째 점(한 바퀴 돌면 처음 점으로 돌아옴).
+    final here = trail.marks[done % trail.marks.length];
+    final where = done == legs.length ? '${Brand.trailTotal}! (${here.label} ${here.name})' : '지금 ${here.label} ${here.name}';
+    final loop = trail.loopLeg;
+    return Card(
+      margin: const EdgeInsets.only(top: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${trail.name} ${Brand.trailTotal}', style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text('${_km(p.totalKm)} · ${_hours(p.totalLo, p.totalHi)}'),
+            if (loop != null && trail.loopLabel != null)
+              Text('+ ${trail.loopLabel!.label} ${trail.loopLabel!.name}: ${_km(loop.km)} · ${_hours(loop.lo, loop.hi)} (따로)',
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            const SizedBox(height: 12),
+            Text(Brand.trailWhere, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Slider(
+              value: done.toDouble(),
+              max: legs.length.toDouble(),
+              divisions: legs.length,
+              label: '$done/${legs.length}',
+              onChanged: (v) => c.setTrailDone(v.round()),
+            ),
+            Text(where),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(value: ratio, minHeight: 8, borderRadius: BorderRadius.circular(4)),
+            const SizedBox(height: 8),
+            Text('${Brand.trailDoneKm} ${_km(p.doneKm)} / ${_km(p.totalKm)} (${(ratio * 100).round()}%) · '
+                '${Brand.trailLeftKm} ${_km(p.totalKm - p.doneKm)}'),
+            Text('${Brand.trailDoneTime} ${_hours(p.doneLo, p.doneHi)} / ${_hours(p.totalLo, p.totalHi)} · '
+                '${Brand.trailLeftTime} ${_hours(p.totalLo - p.doneLo, p.totalHi - p.doneHi)}'),
+            if (trail.legsNote.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(trail.legsNote, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

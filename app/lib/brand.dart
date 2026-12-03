@@ -8,6 +8,12 @@ class Brand {
   static const String routeCardBody = '지도에서 가고 싶은 곳을 누르면 길과 이동 시간을 보여 드려요.';
   static const String routeOpen = '지도에서 동선 짜 보기';
   static const String regionTitle = '권역별로 둘러보기';
+  static const String trailTotal = '한 바퀴 완주';
+  static const String trailWhere = '어디까지 왔나요? 막대를 밀어 보세요';
+  static const String trailDoneKm = '이동한 거리';
+  static const String trailLeftKm = '남은 거리';
+  static const String trailDoneTime = '걸린 시간';
+  static const String trailLeftTime = '남은 시간';
   static const String regionBody = '권역을 누르면 소개와 그곳 관광지가 나와요. 관광지를 누르면 동선에 담겨요.';
   static const String dishSearchOpen = '음식 이름으로 찾아보기 (여러 언어)';
   static const String loginNeedTitle = '로그인이 필요해요';
