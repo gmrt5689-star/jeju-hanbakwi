@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "content:export": "node scripts/content-export.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
