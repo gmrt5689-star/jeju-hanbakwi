@@ -58,6 +58,11 @@ void main() {
       expect(r.spots.firstWhere((s) => s.id == 'baengnokdam').hike, isTrue);
       expect(r.text('moveLabel.car'), contains('차'));
       expect(r.trails.keys, containsAll(['olle', 'bike']));
+      // 올레길: 본섬 코스 지점을 잇고, 우도 고리와 그 번호(1-1)도 따로
+      expect(r.trails['olle']!.marks.length, greaterThan(15));
+      expect(r.trails['olle']!.loop, isNotEmpty);
+      expect(r.trails['olle']!.labels.last.label, '1-1');
+      expect(r.trails['bike']!.loop, isEmpty);
     });
 
     test('ApiClient: GET /content/home 을 부르고, 사진은 서버 주소를 붙인다', () async {

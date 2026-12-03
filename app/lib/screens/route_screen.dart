@@ -192,13 +192,23 @@ class _MapPainter extends CustomPainter {
     final key = trailOf(c.topic);
     final trail = key == null ? null : content.trails[key];
     if (trail != null) {
-      canvas.drawPath(
-        line(trail.loop, close: true),
-        Paint()
-          ..color = AppColors.secondary.withValues(alpha: 0.6)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3,
-      );
+      final stroke = Paint()
+        ..color = (key == 'bike' ? const Color(0xFFD9467A) : AppColors.secondary).withValues(alpha: 0.75)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeJoin = StrokeJoin.round;
+      canvas.drawPath(line([for (final m in trail.marks) m.at], close: true), stroke);
+      if (trail.loop.isNotEmpty) canvas.drawPath(line(trail.loop, close: true), stroke);
+      // 코스 번호(올레 1·2·…, 자전거 ①·②·…)
+      for (final m in trail.labels) {
+        final at = o(m.at);
+        canvas.drawCircle(at, 9, Paint()..color = stroke.color.withValues(alpha: 1));
+        final tp = TextPainter(
+          text: TextSpan(text: m.label, style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w800)),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
+      }
     }
     // 고른 길: 공항 → 명소들 → (공항). 배·들머리를 거치는 구간은 그 점을 지나게.
     final route = c.route;

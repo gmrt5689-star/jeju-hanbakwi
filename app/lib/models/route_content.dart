@@ -49,19 +49,27 @@ class RouteSpot {
       );
 }
 
-/// 섬을 도는 길(올레길·자전거길): 이어진 선과 번호 표시.
+/// 섬을 도는 길(올레길·자전거길). 웹처럼 번호 지점(marks)을 차례로 잇고,
+/// 우도처럼 따로 도는 작은 고리(loop)와 그 번호(loopLabel)는 있을 때만 더 그립니다.
 class RouteTrail {
   final String name;
-  final List<LatLng> loop;
   final List<({String label, LatLng at})> marks;
+  final List<LatLng> loop;
+  final ({String label, LatLng at})? loopLabel;
 
-  const RouteTrail({required this.name, required this.loop, required this.marks});
+  const RouteTrail({required this.name, required this.marks, this.loop = const [], this.loopLabel});
+
+  /// 지도에 번호를 붙일 지점 모두(고리 번호 포함).
+  List<({String label, LatLng at})> get labels => [...marks, ?loopLabel];
 
   factory RouteTrail.fromJson(Map<String, dynamic> j) {
-    final marks = [for (final m in j['marks'] as List) (label: (m as Map<String, dynamic>)['label'] as String, at: _pt(m))];
-    // 자전거길처럼 따로 그린 선(loop)이 없으면 번호 지점을 차례로 이어 그립니다.
-    final loop = j['loop'] is List ? (j['loop'] as List).map(_pt).toList() : [for (final m in marks) m.at];
-    return RouteTrail(name: j['name'] as String, loop: loop, marks: marks);
+    ({String label, LatLng at}) mark(Object? m) => (label: (m as Map<String, dynamic>)['label'] as String, at: _pt(m));
+    return RouteTrail(
+      name: j['name'] as String,
+      marks: (j['marks'] as List).map(mark).toList(),
+      loop: j['loop'] is List ? (j['loop'] as List).map(_pt).toList() : const [],
+      loopLabel: j['loopLabel'] == null ? null : mark(j['loopLabel']),
+    );
   }
 }
 
