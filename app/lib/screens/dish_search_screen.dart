@@ -84,6 +84,8 @@ class _DishSearchScreenState extends State<DishSearchScreen> {
                   for (final l in dishLangs)
                     ChoiceChip(label: Text(dishLangLabels[l]!), selected: c.lang == l, onSelected: (_) => c.setBrowseLang(l)),
                 ]),
+                const SizedBox(height: 4),
+                Text(content.text('langNote'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
                 const SizedBox(height: 12),
                 if (c.query.trim().isEmpty) ..._browse(content, c.lang) else ..._results(content, result, c.lang),
                 const SizedBox(height: 16),

@@ -71,17 +71,20 @@ void main() {
     expect(spiceMarks(0), '');
   });
 
-  test('언어: 비면 고른 언어, 칩으로 찾으면 고른 언어, 손으로 치면 알아낸 언어', () async {
+  test('언어: 단추를 안 눌렀으면 글자 모양으로, 눌렀으면 무엇을 치든 그 언어로', () async {
     final c = DishesController(api: DishApi());
     await c.load();
     expect(c.lang, 'en');
-    c.setBrowseLang('zh-Hant');
-    c.pick('帶魚');
-    expect(c.lang, 'zh-Hant');
-    c.setBrowseLang('ja'); // 결과를 보다가 언어를 바꾸면 그 언어로
-    expect(c.lang, 'ja');
     c.query = '갈치';
-    expect(c.lang, 'ko');
+    expect(c.lang, 'ko'); // 아직 단추를 안 눌렀으니 글자 모양으로
+    c.setBrowseLang('ja');
+    expect(c.lang, 'ja');
+    c.query = 'mackerel'; // 일본어 자판이 없어 영어로 쳐도
+    expect(c.lang, 'ja');
+    expect(c.result!.groups.single.family.id, 'mackerel');
+    c.setBrowseLang('zh-Hant');
+    c.query = '고등어';
+    expect(c.lang, 'zh-Hant');
   });
 
   testWidgets('화면: 日本語 를 고르면 둘러보기·결과가 일본어로', (tester) async {
@@ -97,6 +100,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(dict.ui['ja']!['showing']!), findsOneWidget);
     expect(find.textContaining('${dict.ui['ja']!['ko']}: 고등어'), findsWidgets);
+
+    // 일본어를 고른 채 한글로 쳐도 일본어로
+    await tester.enterText(find.byType(TextField), '갈치');
+    await tester.pumpAndSettle();
+    expect(find.text(dict.ui['ja']!['showing']!), findsOneWidget);
   });
 
   testWidgets('화면: 예시 검색어를 누르면 그 언어로 결과와 한국어 이름이 함께 나온다', (tester) async {
@@ -105,6 +113,7 @@ void main() {
     nav.push(MaterialPageRoute<void>(builder: (_) => const DishSearchScreen()));
     await tester.pumpAndSettle();
     expect(find.text('English'), findsOneWidget);
+    expect(find.textContaining('다음 업데이트 때 추가돼요'), findsOneWidget);
 
     await tester.tap(find.text('mackerel'));
     await tester.pumpAndSettle();

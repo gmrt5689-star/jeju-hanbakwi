@@ -161,13 +161,16 @@ class DishesController extends ChangeNotifier with SafeNotifier {
   /// 둘러볼 때 보여 줄 언어(웹처럼 처음엔 영어). 단추로 다섯 언어 중에서 고릅니다.
   String browseLang = 'en';
 
-  // 둘러보기 칩을 눌러 찾은 경우엔 고른 언어 그대로 보여 줍니다.
-  // ("青花鱼" 같은 한자 이름은 글자만으로 간체·번체·일본어를 가리기 어려워서)
+  // 손님이 언어 단추를 직접 눌렀는지. 눌렀으면 무엇을 치든(한글·영어로 쳐도) 그 언어로 보여 줍니다.
+  // 휴대폰에 일본어·중국어 자판이 없어도 그 나라 말 결과를 볼 수 있게 하려는 것입니다.
+  bool _chosen = false;
+
+  // 둘러보기 칩으로 찾은 경우의 언어("青花鱼" 같은 한자 이름은 글자만으로 간체·번체·일본어를 가리기 어려워서).
   String? _pickedLang;
 
   String get query => _query;
 
-  /// 손으로 친 검색어: 글자 모양으로 언어를 알아냅니다.
+  /// 손으로 친 검색어.
   set query(String value) {
     _query = value;
     _pickedLang = null;
@@ -181,18 +184,19 @@ class DishesController extends ChangeNotifier with SafeNotifier {
     notifyListeners();
   }
 
+  /// 언어 단추: 이제부터 이 언어로 보여 줍니다.
   void setBrowseLang(String lang) {
     browseLang = lang;
-    if (_pickedLang != null) _pickedLang = lang;
+    _chosen = true;
     notifyListeners();
   }
 
   /// 검색 결과(사전을 아직 못 받았으면 null).
   DishResult? get result => content == null ? null : searchDishes(_query, content!);
 
-  /// 화면에 쓰는 언어: 칩으로 찾았으면 고른 언어, 손으로 쳤으면 알아낸 언어, 비어 있으면 둘러보기 언어.
+  /// 화면에 쓰는 언어: 언어 단추를 눌렀으면 그 언어, 아니면 칩으로 찾은 언어 → 검색어 글자로 알아낸 언어.
   String get lang {
-    if (_query.trim().isEmpty) return browseLang;
+    if (_query.trim().isEmpty || _chosen) return browseLang;
     return _pickedLang ?? result?.lang ?? browseLang;
   }
 
