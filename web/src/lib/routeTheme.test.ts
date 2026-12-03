@@ -42,6 +42,11 @@ describe("올레길 · 자전거길", () => {
     expect(TRAILS.olle.marks.map((m) => m.label)).toEqual(Array.from({ length: 21 }, (_, i) => String(i + 1)));
     expect(TRAILS.olle.loopLabel?.label).toBe("1-1");
     expect(TRAILS.bike.marks).toHaveLength(10);
+    // 구간 길이·시간: 점마다 한 구간(n코스 = n번 점에서 다음 점까지), 자전거길은 합이 234km
+    expect(TRAILS.olle.legs).toHaveLength(21);
+    expect(TRAILS.bike.legs).toHaveLength(10);
+    expect(TRAILS.bike.legs.reduce((s, l) => s + l.km, 0)).toBe(234);
+    expect(TRAILS.olle.legs.every((l) => l.km > 0 && l.hours[0] <= l.hours[1])).toBe(true);
     for (const m of [...TRAILS.olle.marks, ...TRAILS.bike.marks]) {
       expect(m.lat >= MAP_BOUNDS.minLat && m.lat <= MAP_BOUNDS.maxLat && m.lng >= MAP_BOUNDS.minLng && m.lng <= MAP_BOUNDS.maxLng, m.name).toBe(true);
     }

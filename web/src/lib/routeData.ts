@@ -76,7 +76,13 @@ export const RING_ROAD_NAME = "일주도로";
 // label: 지도에 다는 짧은 번호, name: 옆 칸 목록에 적는 곳 이름.
 export type TrailMark = LatLng & { label: string; name: string };
 const mark = (label: string, name: string, lat: number, lng: number): TrailMark => ({ label, name, lat, lng });
-export const TRAILS: Record<"olle" | "bike", { name: string; color: string; marks: TrailMark[]; loop?: LatLng[]; loopLabel?: TrailMark }> = {
+/** 한 구간(marks[i] → 다음 점)의 길이와 보통 걸리는 시간(시간, [짧게, 길게]). */
+export type TrailLeg = { km: number; hours: [number, number] };
+const leg = (km: number, lo: number, hi = lo): TrailLeg => ({ km, hours: [lo, hi] });
+export const TRAILS: Record<
+  "olle" | "bike",
+  { name: string; color: string; marks: TrailMark[]; loop?: LatLng[]; loopLabel?: TrailMark; legs: TrailLeg[]; loopLeg?: TrailLeg; legsNote: string }
+> = {
   // 제주올레: 본섬 21코스(시작점, 1코스부터 시계 반대 방향으로 섬을 한 바퀴) + 우도 1-1코스. 가파도·추자도 코스는 뺐습니다.
   olle: {
     name: "제주올레",
@@ -110,6 +116,14 @@ export const TRAILS: Record<"olle" | "bike", { name: string; color: string; mark
       return { lat: 33.5003 + 0.014 * Math.sin(a), lng: 126.955 + 0.017 * Math.cos(a) };
     }),
     loopLabel: mark("1-1", "우도(천진항)", 33.4875, 126.9655),
+    // 코스별 길이·걷는 시간(n코스 = n번 점에서 다음 점까지). 3·15코스는 A 기준.
+    legs: [
+      leg(15.1, 4, 5), leg(15.8, 4, 5), leg(20.9, 6, 7), leg(19, 5, 6), leg(13.4, 4, 5), leg(10.1, 4, 5), leg(12.9, 3, 4),
+      leg(20, 5, 6), leg(12, 3, 4), leg(15.6, 5, 6), leg(17.3, 5, 6), leg(17.5, 5, 6), leg(14.8, 4, 5), leg(19.9, 6, 7),
+      leg(15.5, 5, 6), leg(14.8, 5, 6), leg(19.5, 6, 7), leg(18.7, 6, 7), leg(19.4, 6, 7), leg(17.4, 5, 6), leg(11.3, 3, 4),
+    ],
+    loopLeg: leg(13.2, 4, 5),
+    legsNote: "코스별 거리·시간은 안내 자료의 보통 값(3·15코스는 A 기준)이에요. 실제는 걸음과 날씨에 따라 달라요.",
   },
   // 제주 환상자전거길: 해안을 따라 약 234km. 번호는 인증센터 10곳(용두암에서 시계 반대 방향).
   bike: {
@@ -127,6 +141,10 @@ export const TRAILS: Record<"olle" | "bike", { name: string; color: string; mark
       mark("⑨", "김녕성세기해변", 33.5586, 126.7593),
       mark("⑩", "함덕서우봉해변", 33.5434, 126.6697),
     ],
+    // 인증센터 사이 거리(⑩ 다음은 다시 ①). 알려진 구간은 그 값, 모르는 네 구간은 남은 거리를 지도 거리 비율로 나눈 대략값.
+    // 시간은 평균 시속 15km 로 계산(쉬는 시간 빼고 달리는 시간).
+    legs: [21, 21, 32, 34, 16, 28, 22, 30, 9, 21].map((km) => leg(km, Math.round((km / 15) * 10) / 10)),
+    legsNote: "구간 거리는 대략값이고, 시간은 평균 시속 15km 로 쉬지 않고 달린 시간이에요.",
   },
 };
 
