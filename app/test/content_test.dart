@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/brand.dart';
+import 'package:jeju_hanbakwi/format.dart';
 import 'package:jeju_hanbakwi/controllers/content_controllers.dart';
 import 'package:jeju_hanbakwi/models/content.dart';
 import 'package:jeju_hanbakwi/models/route_content.dart';
@@ -177,6 +179,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RouteScreen), findsOneWidget);
     expect(find.text(RouteContent.fromJson(routeJson).text('empty')), findsOneWidget); // 아직 고른 곳이 없음
+  });
+
+  test('QR: 웹 주소만 열고, 다른 글은 열지 않는다', () {
+    expect(qrLink(' https://www.visitjeju.net/menu?lang=en ')!.host, 'www.visitjeju.net');
+    expect(qrLink('http://a.kr'), isNotNull);
+    expect(qrLink('WIFI:S:jeju;P:1234;;'), isNull);
+    expect(qrLink('tel:0641234567'), isNull);
+    expect(qrLink('그냥 글'), isNull);
+  });
+
+  testWidgets('홈: 언어·QR 칸에 카메라로 QR 찍기 단추가 있다', (tester) async {
+    await pumpApp(tester, ContentApi());
+    await tester.scrollUntilVisible(find.text(Brand.qrScan), 500, scrollable: find.byType(Scrollable).first);
+    expect(find.text(Brand.qrScan), findsOneWidget);
   });
 
   testWidgets('홈: 발표 자료를 못 받아도 홈은 보이고 "다시 시도" 가 나온다', (tester) async {

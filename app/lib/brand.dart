@@ -20,4 +20,10 @@ class Brand {
   static const String chatReset = '새 대화';
   static const String chatThinking = '답을 찾고 있어요…';
   static const String chatNotice = 'AI 답은 틀릴 수 있어요. 운영 시간·요금은 공식 안내로 한 번 더 확인해 주세요.';
+
+  // ---- QR 찍기 ----
+  static const String qrScan = '카메라로 QR 찍기';
+  static const String qrScanTitle = 'QR 코드를 화면 안에 맞춰 주세요';
+  static const String qrOpen = '열기';
+  static const String qrNotLink = '주소가 아닌 QR 이에요';
 }

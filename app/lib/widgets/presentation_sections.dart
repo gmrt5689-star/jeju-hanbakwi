@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../brand.dart';
 import '../models/content.dart';
+import '../screens/qr_scan_screen.dart';
 import '../theme.dart';
 
 /// 웹 첫 화면의 발표 흐름(왜 → 1시간 섬 → 권역 명소 → 먹거리 → 취향 여행 → 언어·QR)을 앱 홈에 그립니다.
@@ -55,6 +57,12 @@ class PresentationSections extends StatelessWidget {
                   Text(c.text('qrDescription'), style: const TextStyle(color: AppColors.muted)),
                   const SizedBox(height: 8),
                   for (final p in c.texts('qrPoints')) Text('• $p'),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: () => QrScanScreen.open(context),
+                    icon: const Icon(Icons.qr_code_scanner),
+                    label: const Text(Brand.qrScan),
+                  ),
                 ],
               ),
             ),

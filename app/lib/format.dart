@@ -48,3 +48,11 @@ String distanceText(double km) {
   if (km < 1) return '약 ${(km * 10).round() * 100}m';
   return '약 ${km.toStringAsFixed(1)}km';
 }
+
+/// QR 에서 읽은 글이 열 수 있는 웹 주소(http·https)면 그 주소, 아니면 null.
+/// 다른 형식(전화·와이파이·앱 주소 등)은 열지 않고 글만 보여 줍니다.
+Uri? qrLink(String raw) {
+  final uri = Uri.tryParse(raw.trim());
+  if (uri == null || !(uri.scheme == 'http' || uri.scheme == 'https') || uri.host.isEmpty) return null;
+  return uri;
+}
