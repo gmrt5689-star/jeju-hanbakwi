@@ -1,5 +1,5 @@
 // 육해공 제주 먹거리: 땅(육)·바다(해)·날개 달린 것(공) 세 묶음.
-// 다양하게 먹는 즐거움이 제주의 큰 장점이라는 점을 보여 주고, 아래 "언어 걱정 없이"의 메뉴 카드로 이어집니다.
+// 다양하게 먹는 즐거움이 제주의 큰 장점이라는 점을 보여 줍니다. 바로 위 "언어 걱정 없이"(QR·경험담)로 말 걱정을 푼 뒤에 나오고, 끝의 음식 찾기(여러 언어)로 다시 이어집니다.
 import Link from "next/link";
 import { ArrowRight, Beef, Drumstick, Fish, Search } from "lucide-react";
 import { btnOutline } from "@/components/ui";
