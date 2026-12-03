@@ -340,11 +340,10 @@ export const NORTH_SPOTS: WestSpot[] = [
       credit: "Grapesurgeon · CC BY-SA 4.0",
       sourceUrl: "https://commons.wikimedia.org/wiki/File:Jeju_Dongmun_Traditional_Market_04.jpg",
     },
-    // 시장에서 바로 맛볼 수 있는 제주 먹거리를 곁들여, 뒤의 "먹거리" 구역으로 자연스럽게 이어지게 합니다.
-    extra: {
-      title: "곁들여 맛보기: 오메기떡",
-      nameEn: "Omegi-tteok (Jeju millet rice cake)",
-      text: "차조 반죽에 팥고물을 묻힌 제주 떡이에요. 시장 곳곳에서 팔아 선물로도 많이 사 가요.",
+    // 권역 구역이 "이야기"로 이어지므로, 북부에도 이름 유래가 분명한 동문시장 하나만 이야기를 둡니다.
+    story: {
+      title: "동문시장 이름 이야기",
+      text: "옛 제주성의 동쪽 문(동문) 밖에 생긴 시장이라 동문시장이에요. 광복 무렵부터 이어 온 제주에서 가장 오래된 상설시장이에요.",
     },
     scenery:
       "귤·옥돔·오메기떡 같은 제주 먹거리가 가득해요. 저녁에는 야시장이 열려 여행 마지막 날 들르기 좋아요.",
@@ -533,7 +532,7 @@ export const TRIP_GROUPS: { emoji: string; title: string; items: { name: string;
   },
   {
     emoji: "🌊",
-    title: "액티비티",
+    title: "액티비티·관람",
     items: [{ name: "스쿠버다이빙" }, { name: "승마" }, { name: "카트·ATV" }, { name: "실탄 사격" }, { name: "마라톤", badge: "매년" }, { name: "축구 관람" }],
     note: "바다를 따라 달리는 마라톤 대회는 해마다 열려요.",
   },

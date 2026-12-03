@@ -14,7 +14,7 @@ describe("취향으로 찾기", () => {
   });
 
   it("네 묶음 모두 지도에 장소가 뜨는 주제가 하나 이상 있다", () => {
-    expect(THEME_GROUPS.map((g) => g.title)).toEqual(["걷기·하이킹·자전거", "액티비티", "전시·테마파크", "계절별 즐길 거리"]);
+    expect(THEME_GROUPS.map((g) => g.title)).toEqual(["걷기·하이킹·자전거", "액티비티·관람", "전시·테마파크", "계절별 즐길 거리"]);
     for (const g of THEME_GROUPS) expect(g.items.some((i) => focusIds(i.name).length > 0), g.title).toBe(true);
   });
 

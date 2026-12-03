@@ -2,10 +2,11 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { ChatBot } from "@/components/chat/ChatBot";
-import { BRAND } from "@/lib/brand";
+import { BRAND, HOME_COPY } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
+  // 발표 화면의 브라우저 탭에도 발표 제목이 보이도록 첫 화면 제목을 씁니다.
+  title: { default: `${HOME_COPY.heroTitle} - ${HOME_COPY.heroTitleKo}`, template: `%s | ${HOME_COPY.heroTitle}` },
   description: BRAND.description,
 };
 
