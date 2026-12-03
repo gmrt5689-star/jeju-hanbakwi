@@ -103,6 +103,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | POST | `/chat` | - | 제주 여행 도우미 챗봇 (Gemini). 대화는 저장하지 않음 |
 | GET | `/content/home` | - | 발표 첫 화면 자료: 문구 · 관광객 추세 · 국적 비율 · 권역 카드 · 먹거리 · 취향 여행 묶음 |
 | GET | `/content/route` | - | 동선 짜기 지도 자료: 해안선 · 권역 · 큰길 · 올레길/자전거길 · 명소 · 취향 주제 · 이동 속도 |
+| GET | `/content/dishes` | - | 음식 찾기 자료: 육·해·공 → 재료 → 요리(다섯 언어) · 비슷한 말 묶음 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
 | GET | `/me/favorites` | 필요 | 찜한 관광지 목록 |
 | GET | `/me/favorites/{spot_id}` | 필요 | 이 한 곳을 찜했는지 |
@@ -254,7 +255,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - `truncated`: 기간 안의 기록이 1000줄 이상이라 최근 1000줄만 센 경우 `true`.
 - 사용량 표가 아직 없으면(SQL `004_ai_usage.sql` 을 실행하지 않음) `503`.
 
-### GET /content/home · GET /content/route (2026-12-03 추가)
+### GET /content/home · GET /content/route · GET /content/dishes (2026-12-03 추가)
 
 앱이 웹과 같은 발표 화면·동선 지도를 그리려고 부릅니다. 서버는 `api/data/content_home.json` · `content_route.json` 을 그대로 돌려줍니다.
 
@@ -263,6 +264,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - 사진 주소는 `/photos/content/xxx.jpg` 처럼 짧게 옵니다. 화면이 이 서버 주소를 앞에 붙여 씁니다.
 - `home` 의 큰 키: `copy`(문구) · `regions` · `neighborHops` · `visitorTrend` · `trendPhases` · `foreignShare2025` · `jejuReach2025` · `thaadDrop` · `seolmundae` · `legend`(권역 서·남·동·북, 카드 `spots`) · `foodGroups` · `foodPhotos` · `tripGroups`
 - `route` 의 큰 키: `copy` · `bounds` · `coastline` · `regions`(`box`) · `roads` · `trails`(`olle` · `bike`) · `airport` · `ferry` · `hikeTrail` · `spots` · `moveKmh` · `themeGroups` · `topicSpots` · `topicHints`
+- `dishes` 의 큰 키: `copy` · `ui`(언어별 안내) · `examples` · `groups`(육·해·공) · `families`(재료) · `dishes`(이름·풀이는 `ko` · `en` · `ja` · `zh` · `zh-Hant`, `spice` 0~4, `photo`) · `categories`(검색어 `terms`, 그 묶음에 드는 `dishIds` — 웹의 고르는 규칙을 미리 계산한 것). 검색은 화면이 합니다(웹 `dishSearch.ts`, 앱 `dish_search.dart`).
 
 ### POST /chat (2026-12-03 추가)
 

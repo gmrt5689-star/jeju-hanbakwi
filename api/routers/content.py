@@ -17,3 +17,9 @@ def home():
 def route():
     """동선 짜기 지도: 해안선·권역·큰길·올레길/자전거길, 명소, 취향 주제, 이동 속도."""
     return content.load("route")
+
+
+@router.get("/dishes")
+def dishes():
+    """음식 찾기: 육·해·공 → 재료 → 요리(다섯 언어 이름·풀이·맵기·사진), 비슷한 말 묶음(생선·매운 …)과 그 요리 id."""
+    return content.load("dishes")

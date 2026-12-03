@@ -20,8 +20,18 @@ def test_동선_지도_자료(client):
     assert body["moveKmh"] == {"car": 45, "walk": 4, "bike": 15}
 
 
+def test_음식_찾기_자료(client):
+    body = client.get("/content/dishes").json()
+    ids = {d["id"] for d in body["dishes"]}
+    families = {f["id"] for f in body["families"]}
+    assert all(d["family"] in families for d in body["dishes"])
+    # 묶음(생선·매운 …)에 든 요리는 모두 사전에 있어야 합니다.
+    assert all(i in ids for c in body["categories"] for i in c["dishIds"])
+    assert set(body["dishes"][0]["name"]) == {"ko", "en", "ja", "zh", "zh-Hant"}
+
+
 def test_자료의_사진은_서버가_내줄_수_있다(client):
-    body = client.get("/content/home").json()
+    body = [client.get(f"/content/{n}").json() for n in ("home", "dishes")]
     srcs = []
 
     def walk(v):
