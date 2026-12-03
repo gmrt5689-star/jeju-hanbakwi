@@ -14,13 +14,14 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "#legend-south", label: "남", sub: true },
       { href: "#legend-east", label: "동", sub: true },
       { href: "#legend-north", label: "북", sub: true },
-      { href: "#food", label: "먹거리" },
     ],
   },
   {
     title: "여행 도움",
     items: [
+      // 화면 순서와 같게: 언어 도움 → 먹거리
       { href: "#language", label: "언어 도움" },
+      { href: "#food", label: "먹거리" },
       { href: "#planner", label: "AI 플래너" },
     ],
   },

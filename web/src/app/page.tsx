@@ -22,8 +22,9 @@ export default function HomePage() {
       <Transition />
       <RegionSection />
       <LegendSection />
-      <FoodSection />
+      {/* 언어 도움(QR·경험담)을 먹거리보다 먼저: 말이 안 통하는 걱정을 풀어 준 뒤 음식으로 넘어갑니다. */}
       <LanguageSection />
+      <FoodSection />
       <PlannerCta />
     </div>
   );
