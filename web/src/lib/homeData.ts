@@ -339,6 +339,18 @@ export const WHY_SOURCE_LINKS: { label: string; href: string }[] = [
   { label: "공공데이터포털 제주 관광객 통계", href: "https://www.data.go.kr/data/15007317/fileData.do" },
 ];
 
+// 한국에 온 외국인 중 제주까지 온 비율의 재료 (2025년, 단위: 만 명).
+// 한국 방문: 한국관광공사 2025년 연간 방한객(1,894만) 국적별 / 제주 방문: 제주도관광협회 2025년 국적별 집계.
+// 제주 직항으로 바로 들어온 손님도 두 숫자에 함께 들어가므로 대략의 비교값입니다.
+// direct: 2025년 대부분 기간 제주 직항이 있었는지 (일본은 2025년 12월에 6년 만에 다시 열림)
+export const JEJU_REACH_2025: { label: string; korea: number; jeju: number; direct: boolean }[] = [
+  { label: "중국", korea: 548, jeju: 158.8, direct: true },
+  { label: "대만", korea: 189, jeju: 23.4, direct: true },
+  { label: "홍콩", korea: 62, jeju: 5.0, direct: true },
+  { label: "미국", korea: 148, jeju: 5.5, direct: false },
+  { label: "일본", korea: 365, jeju: 8.2, direct: false },
+];
+
 // 사드 갈등 전후 제주 외국인 관광객 (단위: 만 명)
 export const THAAD_DROP = { beforeYear: 2016, before: 360, afterYear: 2017, after: 123 };
 

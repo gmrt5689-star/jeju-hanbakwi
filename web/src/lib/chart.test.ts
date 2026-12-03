@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { barHeights, changePercent, conicGradient, phaseOf, stackedBarHeights, sumPercent, toPercents } from "./chart";
+import { JEJU_REACH_2025 } from "./homeData";
+import { barHeights, changePercent, conicGradient, phaseOf, sharePercent, stackedBarHeights, sumPercent, toPercents } from "./chart";
 
 describe("stackedBarHeights", () => {
   it("합계가 가장 큰 칸을 100 으로 맞추고, 칸 안 조각도 같은 기준을 쓴다", () => {
@@ -91,5 +92,25 @@ describe("sumPercent", () => {
       { percent: 2.5, group: "western" },
     ];
     expect(sumPercent(items, (i) => i.group === "chinese")).toBe(82.8);
+  });
+});
+
+describe("sharePercent", () => {
+  it("일부/전체 비율을 소수 첫째 자리로", () => {
+    expect(sharePercent(5.5, 148)).toBe(3.7);
+    expect(sharePercent(158.8, 548)).toBe(29);
+    expect(sharePercent(1, 0)).toBe(0);
+  });
+
+  it("제주까지 온 비율: 직항 있는 나라가 직항 없던 나라보다 높다", () => {
+    const pct = (l: string) => {
+      const r = JEJU_REACH_2025.find((x) => x.label === l)!;
+      return sharePercent(r.jeju, r.korea);
+    };
+    expect(pct("미국")).toBe(3.7);
+    expect(pct("일본")).toBe(2.2);
+    const direct = JEJU_REACH_2025.filter((r) => r.direct).map((r) => sharePercent(r.jeju, r.korea));
+    const none = JEJU_REACH_2025.filter((r) => !r.direct).map((r) => sharePercent(r.jeju, r.korea));
+    expect(Math.min(...direct)).toBeGreaterThan(Math.max(...none));
   });
 });

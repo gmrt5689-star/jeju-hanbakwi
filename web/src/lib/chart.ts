@@ -60,3 +60,9 @@ export function phaseOf<T extends { from: number; to: number }>(year: number, ph
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
+
+/** 일부가 전체에서 차지하는 비율(%), 소수 첫째 자리. 전체가 0 이하면 0. 예) 5.5 / 148 → 3.7 */
+export function sharePercent(part: number, whole: number): number {
+  if (whole <= 0) return 0;
+  return Math.round((part / whole) * 1000) / 10;
+}
