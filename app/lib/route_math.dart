@@ -3,6 +3,7 @@
 
 import 'dart:math' as math;
 
+import 'models/content.dart';
 import 'models/route_content.dart';
 
 /// 두 지점 사이의 직선 거리(km). 지구를 공으로 보고 계산합니다(하버사인 공식).
@@ -158,4 +159,17 @@ String? trailOf(String? topic) => switch (topic) {
 List<RouteSpot> shownSpots(List<RouteSpot> all, List<String> focus, List<String> picked) {
   if (focus.isNotEmpty) return all.where((s) => focus.contains(s.id) || picked.contains(s.id)).toList();
   return all.where((s) => !s.extra || picked.contains(s.id)).toList();
+}
+
+/// 한 권역의 관광지(지도 점 순서 그대로).
+List<RouteSpot> spotsInRegion(List<RouteSpot> all, String region) => all.where((s) => s.region == region).toList();
+
+/// 권역 소개: 홈 자료의 권역 소개(legend)에서 찾습니다. 지도는 "city", 소개는 "north" 라 이름이 달라 이어 줍니다.
+/// 소개가 없는 권역(한라산)은 null.
+LegendGroup? regionIntro(List<LegendGroup> legend, String region) {
+  final id = region == 'city' ? 'north' : region;
+  for (final g in legend) {
+    if (g.id == id) return g;
+  }
+  return null;
 }

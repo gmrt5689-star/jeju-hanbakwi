@@ -232,4 +232,82 @@ void main() {
     expect(find.text(r.text('empty')), findsOneWidget);
     expect(find.text(r.text('optimize')), findsOneWidget);
   });
+
+  test('권역: 그 권역 관광지만 고르고, 지도의 city 는 소개의 north 로 잇는다', () {
+    final r = RouteContent.fromJson(routeJson);
+    final legend = HomeContent.fromJson(homeJson).legend;
+    final east = spotsInRegion(r.spots, 'east');
+    expect(east.map((s) => s.name), contains('성산일출봉'));
+    expect(east.every((s) => s.region == 'east'), isTrue);
+    expect(regionIntro(legend, 'city')!.id, 'north');
+    expect(regionIntro(legend, 'west')!.description, isNotEmpty);
+    expect(regionIntro(legend, 'hallasan'), isNull); // 소개가 없는 권역
+  });
+
+  test('권역: 고르면 지도가 그 권역만, 다시 누르면 닫히고, 취향 주제와는 하나만', () async {
+    final c = RouteController(api: ContentApi());
+    await c.load();
+    c.pickRegion('west');
+    expect(c.shown.every((s) => s.region == 'west'), isTrue);
+    expect(c.shown, isNotEmpty);
+    c.pickTopic(c.content!.topicSpots.keys.first);
+    expect(c.region, isNull);
+    c.pickRegion('west');
+    expect(c.topic, isNull);
+    c.pickRegion('west');
+    expect(c.region, isNull);
+    expect(c.focus, isEmpty);
+  });
+
+  testWidgets('동선 짜기: 권역을 누르면 소개와 관광지가 나오고, 관광지를 누르면 동선에 담긴다', (tester) async {
+    await pumpApp(tester, ContentApi());
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(MaterialPageRoute<void>(builder: (_) => const RouteScreen()));
+    await tester.pumpAndSettle();
+    final scroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('서부'), 300, scrollable: scroll);
+    await tester.tap(find.text('서부'));
+    await tester.pumpAndSettle();
+    final intro = regionIntro(HomeContent.fromJson(homeJson).legend, 'west')!;
+    expect(find.text(intro.title), findsOneWidget);
+    final osulloc = find.widgetWithText(FilterChip, '🍵 오설록 녹차밭');
+    await tester.scrollUntilVisible(osulloc, 200, scrollable: scroll);
+    await tester.tap(osulloc);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilterChip>(osulloc).selected, isTrue);
+  });
+
+  testWidgets('동선 짜기: 처음에 서버가 안 되면, 다시 시도로 지도와 권역 소개를 함께 다시 받는다', (tester) async {
+    final api = _FlakyApi();
+    await pumpApp(tester, api);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(MaterialPageRoute<void>(builder: (_) => const RouteScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('다시 시도'), findsOneWidget);
+    api.down = false;
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    final scroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('서부'), 300, scrollable: scroll);
+    await tester.tap(find.text('서부'));
+    await tester.pumpAndSettle();
+    expect(find.text(regionIntro(HomeContent.fromJson(homeJson).legend, 'west')!.title), findsOneWidget);
+  });
+}
+
+/// 처음엔 꺼져 있다가 켜지는 서버.
+class _FlakyApi extends ContentApi {
+  bool down = true;
+
+  @override
+  Future<HomeContent> getHomeContent() async {
+    if (down) throw const ApiException('서버에 연결할 수 없어요.');
+    return super.getHomeContent();
+  }
+
+  @override
+  Future<RouteContent> getRouteContent() async {
+    if (down) throw const ApiException('서버에 연결할 수 없어요.');
+    return super.getRouteContent();
+  }
 }

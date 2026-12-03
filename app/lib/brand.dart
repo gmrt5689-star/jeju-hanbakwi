@@ -7,6 +7,8 @@ class Brand {
   static const String routeCardTitle = '동선 짜기';
   static const String routeCardBody = '지도에서 가고 싶은 곳을 누르면 길과 이동 시간을 보여 드려요.';
   static const String routeOpen = '지도에서 동선 짜 보기';
+  static const String regionTitle = '권역별로 둘러보기';
+  static const String regionBody = '권역을 누르면 소개와 그곳 관광지가 나와요. 관광지를 누르면 동선에 담겨요.';
   static const String dishSearchOpen = '음식 이름으로 찾아보기 (여러 언어)';
   static const String loginNeedTitle = '로그인이 필요해요';
   static const String loginNeedBody = '찜하기와 일정 저장은 로그인 후에 쓸 수 있어요.\n"내 여행" 탭에서 구글로 로그인해 주세요.';

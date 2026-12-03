@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
+import '../brand.dart';
 import '../controllers/content_controllers.dart';
+import '../models/content.dart';
 import '../models/route_content.dart';
 import '../route_math.dart';
 import '../theme.dart';
@@ -21,17 +23,26 @@ class RouteScreen extends StatefulWidget {
 
 class _RouteScreenState extends State<RouteScreen> {
   RouteController? _controller;
+  HomeContentController? _intro; // 권역 소개 글(홈 자료). 못 받으면 소개만 빠집니다.
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _controller ??= RouteController(api: AppScope.of(context).api)..load();
+    _intro ??= HomeContentController(api: AppScope.of(context).api)..load();
   }
 
   @override
   void dispose() {
     _controller?.dispose();
+    _intro?.dispose();
     super.dispose();
+  }
+
+  /// 다시 시도: 지도 자료와 함께, 못 받았던 권역 소개도 다시 받습니다.
+  void _retry() {
+    _controller!.load();
+    if (_intro!.content == null) _intro!.load();
   }
 
   @override
@@ -43,7 +54,7 @@ class _RouteScreenState extends State<RouteScreen> {
         listenable: c,
         builder: (context, _) {
           if (c.loading) return const LoadingView();
-          if (c.error != null) return ErrorView(message: c.error!, onRetry: c.load);
+          if (c.error != null) return ErrorView(message: c.error!, onRetry: _retry);
           final content = c.content!;
           return CenteredBody(
             child: ListView(
@@ -55,6 +66,11 @@ class _RouteScreenState extends State<RouteScreen> {
                 const SizedBox(height: 8),
                 _Options(controller: c),
                 _Summary(controller: c),
+                const SizedBox(height: 16),
+                ListenableBuilder(
+                  listenable: _intro!,
+                  builder: (context, _) => _Regions(controller: c, legend: _intro!.content?.legend ?? const []),
+                ),
                 const SizedBox(height: 16),
                 _Themes(controller: c),
                 const SizedBox(height: 12),
@@ -376,3 +392,57 @@ class _Themes extends StatelessWidget {
 
 /// 위의 _Summary._hm 을 테스트에서 쓰려고 밖으로 꺼낸 것.
 String hoursMinutes(int m) => _Summary._hm(m);
+
+/// 권역별로 둘러보기: 권역 칩 → 소개 한 단락 + 그 권역 관광지(누르면 동선에 담기).
+class _Regions extends StatelessWidget {
+  const _Regions({required this.controller, required this.legend});
+  final RouteController controller;
+  final List<LegendGroup> legend;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final content = c.content!;
+    final region = c.region;
+    final intro = region == null ? null : regionIntro(legend, region);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(Brand.regionTitle, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 4),
+        const Text(Brand.regionBody, style: TextStyle(color: AppColors.muted)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 6, runSpacing: 4, children: [
+          for (final r in content.regions)
+            ChoiceChip(label: Text(r.name), selected: region == r.id, onSelected: (_) => c.pickRegion(r.id)),
+        ]),
+        if (region != null)
+          Card(
+            margin: const EdgeInsets.only(top: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (intro != null) ...[
+                    Text(intro.title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text(intro.description),
+                    const SizedBox(height: 12),
+                  ],
+                  Wrap(spacing: 6, runSpacing: 4, children: [
+                    for (final s in spotsInRegion(content.spots, region))
+                      FilterChip(
+                        label: Text('${s.emoji} ${s.name}'),
+                        selected: c.picked.contains(s.id),
+                        onSelected: (_) => c.toggle(s.id),
+                      ),
+                  ]),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

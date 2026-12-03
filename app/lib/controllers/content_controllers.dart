@@ -51,6 +51,7 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   bool returnHome = false;
   String? group;
   String? topic;
+  String? region; // 고른 권역(지도에 그 권역 관광지만)
 
   Future<void> load() async {
     loading = true;
@@ -89,18 +90,33 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   void pickGroup(String title) {
     group = group == title ? null : title;
     topic = null;
+    region = null;
     notifyListeners();
   }
 
   void pickTopic(String name) {
     topic = topic == name ? null : name;
+    region = null;
+    notifyListeners();
+  }
+
+  /// 권역을 다시 누르면 닫습니다. 권역과 취향 주제는 한 번에 하나만(둘 다 지도를 좁히니까).
+  void pickRegion(String id) {
+    region = region == id ? null : id;
+    group = null;
+    topic = null;
     notifyListeners();
   }
 
   String get move => moveOf(topic);
 
   /// 주제를 눌렀을 때 지도에 띄울 장소 id.
-  List<String> get focus => topic == null ? const [] : (content?.topicSpots[topic] ?? const []);
+  /// 권역을 골랐으면 그 권역의 장소.
+  List<String> get focus {
+    if (topic != null) return content?.topicSpots[topic] ?? const [];
+    if (region != null && content != null) return [for (final s in spotsInRegion(content!.spots, region!)) s.id];
+    return const [];
+  }
 
   List<RouteSpot> get shown => content == null ? const [] : shownSpots(content!.spots, focus, picked);
 
