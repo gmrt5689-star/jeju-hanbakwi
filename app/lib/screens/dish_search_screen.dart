@@ -21,6 +21,7 @@ class DishSearchScreen extends StatefulWidget {
 
 class _DishSearchScreenState extends State<DishSearchScreen> {
   final _input = TextEditingController();
+  final _focus = FocusNode();
   DishesController? _controller;
 
   @override
@@ -33,7 +34,24 @@ class _DishSearchScreenState extends State<DishSearchScreen> {
   void dispose() {
     _controller?.dispose();
     _input.dispose();
+    _focus.dispose();
     super.dispose();
+  }
+
+  static Locale _keyboardLocale(String lang) {
+    final (code, country) = dishKeyboardLocales[lang] ?? ('en', 'US');
+    return Locale(code, country);
+  }
+
+  /// 언어 단추: 키보드가 열려 있으면 닫았다 다시 열어 새 언어 자판이 바로 뜨게 합니다
+  /// (키보드는 입력을 새로 시작할 때 언어 힌트를 읽기 때문).
+  Future<void> _chooseLang(String lang) async {
+    final wasTyping = _focus.hasFocus;
+    _controller!.setBrowseLang(lang);
+    if (!wasTyping) return;
+    _focus.unfocus();
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    if (mounted) _focus.requestFocus();
   }
 
   /// 예시 검색어: 손으로 친 것처럼 글자 모양으로 언어를 알아냅니다(ウニ → 일본어).
@@ -68,6 +86,9 @@ class _DishSearchScreenState extends State<DishSearchScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _input,
+                  focusNode: _focus,
+                  // 고른 언어의 키보드로 바꿔 달라고 알립니다(일본어를 고르면 일본어 자판).
+                  hintLocales: [_keyboardLocale(c.lang)],
                   onChanged: (v) => c.query = v,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
@@ -82,7 +103,7 @@ class _DishSearchScreenState extends State<DishSearchScreen> {
                 // 다섯 언어 고르기(웹과 같음). 고른 언어로 둘러보기 이름과 결과가 바뀝니다.
                 Wrap(spacing: 6, runSpacing: 4, children: [
                   for (final l in dishLangs)
-                    ChoiceChip(label: Text(dishLangLabels[l]!), selected: c.lang == l, onSelected: (_) => c.setBrowseLang(l)),
+                    ChoiceChip(label: Text(dishLangLabels[l]!), selected: c.lang == l, onSelected: (_) => _chooseLang(l)),
                 ]),
                 const SizedBox(height: 4),
                 Text(content.text('langNote'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),

@@ -94,6 +94,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('日本語'));
     await tester.pumpAndSettle();
+    // 키보드에도 일본어로 칠 거라고 알린다
+    expect(tester.widget<TextField>(find.byType(TextField)).hintLocales, [const Locale('ja', 'JP')]);
     final saba = dict.families.firstWhere((f) => f.id == 'mackerel');
     await tester.scrollUntilVisible(find.text('${saba.emoji} ${saba.name['ja']}'), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('${saba.emoji} ${saba.name['ja']}'));

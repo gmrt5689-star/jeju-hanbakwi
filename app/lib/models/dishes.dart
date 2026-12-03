@@ -6,6 +6,16 @@ const dishLangs = ['ko', 'en', 'ja', 'zh', 'zh-Hant'];
 /// 언어 고르기 단추에 쓰는 이름(그 나라 말로).
 const dishLangLabels = {'ko': '한국어', 'en': 'English', 'ja': '日本語', 'zh': '简体中文', 'zh-Hant': '繁體中文'};
 
+/// 언어별 키보드 언어(안드로이드 7 이상에서 키보드에 "이 언어로 칠 거예요" 라고 알려 줌).
+/// 휴대폰에 그 언어 키보드가 추가돼 있어야 실제로 바뀝니다.
+const dishKeyboardLocales = {
+  'ko': ('ko', 'KR'),
+  'en': ('en', 'US'),
+  'ja': ('ja', 'JP'),
+  'zh': ('zh', 'CN'),
+  'zh-Hant': ('zh', 'TW'),
+};
+
 Map<String, String> _text(Object? j) => {for (final e in (j as Map<String, dynamic>).entries) e.key: e.value as String};
 
 class DishFamily {
