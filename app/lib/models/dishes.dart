@@ -3,6 +3,9 @@
 
 const dishLangs = ['ko', 'en', 'ja', 'zh', 'zh-Hant'];
 
+/// 언어 고르기 단추에 쓰는 이름(그 나라 말로).
+const dishLangLabels = {'ko': '한국어', 'en': 'English', 'ja': '日本語', 'zh': '简体中文', 'zh-Hant': '繁體中文'};
+
 Map<String, String> _text(Object? j) => {for (final e in (j as Map<String, dynamic>).entries) e.key: e.value as String};
 
 class DishFamily {

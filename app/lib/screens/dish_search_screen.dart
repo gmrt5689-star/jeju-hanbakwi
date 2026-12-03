@@ -36,9 +36,16 @@ class _DishSearchScreenState extends State<DishSearchScreen> {
     super.dispose();
   }
 
-  void _search(String text) {
+  /// 예시 검색어: 손으로 친 것처럼 글자 모양으로 언어를 알아냅니다(ウニ → 일본어).
+  void _type(String text) {
     _input.text = text;
     _controller!.query = text;
+  }
+
+  /// 둘러보기 칩으로 찾기: 고른 언어 그대로 보여 줍니다.
+  void _search(String text) {
+    _input.text = text;
+    _controller!.pick(text);
   }
 
   @override
@@ -72,7 +79,13 @@ class _DishSearchScreenState extends State<DishSearchScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (c.query.trim().isEmpty) ..._browse(content) else ..._results(content, result),
+                // 다섯 언어 고르기(웹과 같음). 고른 언어로 둘러보기 이름과 결과가 바뀝니다.
+                Wrap(spacing: 6, runSpacing: 4, children: [
+                  for (final l in dishLangs)
+                    ChoiceChip(label: Text(dishLangLabels[l]!), selected: c.lang == l, onSelected: (_) => c.setBrowseLang(l)),
+                ]),
+                const SizedBox(height: 12),
+                if (c.query.trim().isEmpty) ..._browse(content, c.lang) else ..._results(content, result, c.lang),
                 const SizedBox(height: 16),
                 Text(content.text('note'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
@@ -84,34 +97,34 @@ class _DishSearchScreenState extends State<DishSearchScreen> {
   }
 
   /// 비어 있을 때: 예시 검색어 · 맛으로 찾기 · 육해공 둘러보기.
-  List<Widget> _browse(DishesContent content) => [
+  List<Widget> _browse(DishesContent content, String lang) => [
         Text(content.text('examples'), style: const TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 4, children: [
-          for (final e in content.examples) ActionChip(label: Text(e), onPressed: () => _search(e)),
+          for (final e in content.examples) ActionChip(label: Text(e), onPressed: () => _type(e)),
         ]),
         const SizedBox(height: 16),
         Text(content.text('byTaste'), style: const TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 4, children: [
           for (final cat in content.categories.where((x) => x.kind == 'taste'))
-            ActionChip(label: Text('${cat.emoji} ${cat.label['ko']}'), onPressed: () => _search(cat.label['ko'] ?? '')),
+            ActionChip(label: Text('${cat.emoji} ${cat.label[lang]}'), onPressed: () => _search(cat.label[lang] ?? '')),
         ]),
         const SizedBox(height: 16),
         Text(content.text('browse'), style: const TextStyle(fontWeight: FontWeight.w700)),
         for (final g in content.groups) ...[
           const SizedBox(height: 8),
-          Text('${g.emoji} ${g.name['ko']}', style: const TextStyle(color: AppColors.muted)),
+          Text('${g.emoji} ${g.name[lang]}', style: const TextStyle(color: AppColors.muted)),
           const SizedBox(height: 4),
           Wrap(spacing: 8, runSpacing: 4, children: [
             for (final f in content.families.where((f) => f.group == g.id))
-              ActionChip(label: Text('${f.emoji} ${f.name['ko']}'), onPressed: () => _search(f.name['ko'] ?? '')),
+              ActionChip(label: Text('${f.emoji} ${f.name[lang]}'), onPressed: () => _search(f.name[lang] ?? '')),
           ]),
         ],
       ];
 
-  List<Widget> _results(DishesContent content, DishResult result) {
-    final ui = content.ui[result.lang] ?? content.ui['ko']!;
+  List<Widget> _results(DishesContent content, DishResult result, String lang) {
+    final ui = content.ui[lang] ?? content.ui['ko']!;
     if (result.groups.isEmpty) {
       return [
         Padding(
@@ -123,13 +136,13 @@ class _DishSearchScreenState extends State<DishSearchScreen> {
     final category = result.category;
     return [
       Text(ui['showing'] ?? '', style: const TextStyle(fontSize: 12, color: AppColors.secondary)),
-      if (category != null) Text('${category.emoji} ${category.label[result.lang]}', style: const TextStyle(fontWeight: FontWeight.w700)),
+      if (category != null) Text('${category.emoji} ${category.label[lang]}', style: const TextStyle(fontWeight: FontWeight.w700)),
       for (final section in dishSections(result.groups, content)) ...[
         for (final g in section.families) ...[
           const SizedBox(height: 12),
-          Text('${g.family.emoji} ${g.family.name[result.lang]}',
+          Text('${g.family.emoji} ${g.family.name[lang]}',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-          for (final d in g.dishes) _DishCard(dish: d, lang: result.lang, koLabel: ui['ko'] ?? '한국어'),
+          for (final d in g.dishes) _DishCard(dish: d, lang: lang, koLabel: ui['ko'] ?? '한국어'),
         ],
       ],
     ];

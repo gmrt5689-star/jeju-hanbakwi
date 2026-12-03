@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/controllers/content_controllers.dart';
 import 'package:jeju_hanbakwi/dish_search.dart';
 import 'package:jeju_hanbakwi/models/dishes.dart';
 import 'package:jeju_hanbakwi/screens/dish_search_screen.dart';
@@ -70,17 +71,52 @@ void main() {
     expect(spiceMarks(0), '');
   });
 
+  test('언어: 비면 고른 언어, 칩으로 찾으면 고른 언어, 손으로 치면 알아낸 언어', () async {
+    final c = DishesController(api: DishApi());
+    await c.load();
+    expect(c.lang, 'en');
+    c.setBrowseLang('zh-Hant');
+    c.pick('帶魚');
+    expect(c.lang, 'zh-Hant');
+    c.setBrowseLang('ja'); // 결과를 보다가 언어를 바꾸면 그 언어로
+    expect(c.lang, 'ja');
+    c.query = '갈치';
+    expect(c.lang, 'ko');
+  });
+
+  testWidgets('화면: 日本語 를 고르면 둘러보기·결과가 일본어로', (tester) async {
+    await pumpApp(tester, DishApi());
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(MaterialPageRoute<void>(builder: (_) => const DishSearchScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('日本語'));
+    await tester.pumpAndSettle();
+    final saba = dict.families.firstWhere((f) => f.id == 'mackerel');
+    await tester.scrollUntilVisible(find.text('${saba.emoji} ${saba.name['ja']}'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('${saba.emoji} ${saba.name['ja']}'));
+    await tester.pumpAndSettle();
+    expect(find.text(dict.ui['ja']!['showing']!), findsOneWidget);
+    expect(find.textContaining('${dict.ui['ja']!['ko']}: 고등어'), findsWidgets);
+  });
+
   testWidgets('화면: 예시 검색어를 누르면 그 언어로 결과와 한국어 이름이 함께 나온다', (tester) async {
     await pumpApp(tester, DishApi());
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     nav.push(MaterialPageRoute<void>(builder: (_) => const DishSearchScreen()));
     await tester.pumpAndSettle();
-    expect(find.text(dict.text('browse')), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
 
     await tester.tap(find.text('mackerel'));
     await tester.pumpAndSettle();
     expect(find.text(dict.ui['en']!['showing']!), findsOneWidget);
     expect(find.textContaining('In Korean: 고등어'), findsWidgets);
+
+    // 예시 검색어는 손으로 친 것처럼 글자 모양으로 언어를 정합니다: ウニ → 일본어
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ウニ'));
+    await tester.pumpAndSettle();
+    expect(find.text(dict.ui['ja']!['showing']!), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'pizza');
     await tester.pumpAndSettle();
