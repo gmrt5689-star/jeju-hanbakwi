@@ -100,6 +100,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | 선택 | AI 일정 짜기 (`X-Gemini-Key` 헤더로 내 AI 키를 쓸 수 있음). 로그인한 채로 부르면 "내 여행"에 자동 저장 |
 | POST | `/agent/key-check` | - | 내 AI 키가 쓸 수 있는 키인지 확인 |
+| POST | `/chat` | - | 제주 여행 도우미 챗봇 (Gemini). 대화는 저장하지 않음 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
 | GET | `/me/favorites` | 필요 | 찜한 관광지 목록 |
 | GET | `/me/favorites/{spot_id}` | 필요 | 이 한 곳을 찜했는지 |
@@ -250,6 +251,30 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - `/me/ai-usage` 는 로그인한 본인의 것만 셉니다(이용 정지된 계정도 자기 사용량은 볼 수 있음).
 - `truncated`: 기간 안의 기록이 1000줄 이상이라 최근 1000줄만 센 경우 `true`.
 - 사용량 표가 아직 없으면(SQL `004_ai_usage.sql` 을 실행하지 않음) `503`.
+
+### POST /chat (2026-12-03 추가)
+
+제주 여행 도우미 챗봇. 웹 화면 오른쪽 아래 💬 단추로 엽니다.
+
+요청:
+
+```json
+{ "message": "비 오는 날 아이랑 갈 곳?", "history": [ { "role": "user", "text": "안녕" }, { "role": "model", "text": "안녕하세요!" } ] }
+```
+
+- `message` 필수(1~300자). `history` 는 앞선 대화(최대 10개, 한 개 1000자까지, `role` = `user` · `model`).
+- 서버는 대화를 **저장하지 않습니다.** 기억은 화면이 최근 대화를 함께 보내는 것으로 합니다.
+- 헤더 `X-Gemini-Key`(선택): `/agent/plan` 과 같습니다. 없으면 서버 키를 씁니다.
+
+응답:
+
+```json
+{ "answer": "비 오는 날엔 실내 명소가 좋아요. …", "sources": [ Spot, ... ] }
+```
+
+- AI 는 `search_spots` 도구로 **DB 관광지만** 찾아 말합니다. `sources` 는 그중 답에 이름이 나온 곳(최대 5곳)입니다.
+- 질문한 언어(한국어 · 영어 · 일본어 · 중국어 …)로 답합니다. 제주 여행과 상관없는 질문은 정중히 제주 여행 이야기로 돌립니다.
+- 오류: AI 키가 없으면 `503`, AI 가 답하지 못하면(시간 초과 등) `502`. 화면은 대화 창 안에 안내 글을 보여 줍니다.
 
 ### POST /agent/key-check
 

@@ -103,6 +103,24 @@ class PlanResponse(BaseModel):
     saved_trip: SavedTrip | None = None
 
 
+class ChatTurn(BaseModel):
+    """앞선 대화 한 줄. role 은 user(손님) 또는 model(도우미)."""
+
+    role: Literal["user", "model"]
+    text: str = Field(min_length=1, max_length=1000)
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=300)
+    # 서버는 대화를 저장하지 않습니다. 화면이 최근 대화를 함께 보내 앞 이야기를 기억하게 합니다.
+    history: list[ChatTurn] = Field(default_factory=list, max_length=10)
+
+
+class ChatResponse(BaseModel):
+    answer: str
+    sources: list[Spot]
+
+
 class KeyCheck(BaseModel):
     """POST /agent/key-check 응답. 키 값은 담지 않습니다."""
 
