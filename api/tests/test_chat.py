@@ -3,7 +3,7 @@
 import main
 from config import settings
 from deps import get_chat_asker
-from services.chat import pick_sources
+from services.chat import localize_names, pick_sources, text_lang
 
 
 def use_fake_ai(answer_fn):
@@ -93,3 +93,27 @@ def test_카드는_다섯_곳까지():
     found = {i: {"id": i, "title": f"명소{i}"} for i in range(1, 9)}
     answer = " ".join(f"명소{i}" for i in range(1, 9))
     assert len(pick_sources(answer, found)) == 5
+
+
+
+FOUND = {1: {"id": 1, "title": "협재해수욕장"}, 2: {"id": 2, "title": "만장굴"}}
+
+
+def test_외국어_답의_관광지_이름을_그_언어로_바꾸고_한국어는_괄호에():
+    assert localize_names("Try 협재해수욕장 with kids.", FOUND, "en") == "Try Hyeopjae Beach (협재해수욕장) with kids."
+    assert localize_names("- 万丈窟：可以探索熔岩洞窟", FOUND, "zh") == "- 万丈窟 (만장굴)：可以探索熔岩洞窟"
+    assert "挟才海水浴場 (협재해수욕장)" in localize_names("挟才海水浴場 (협재해수욕장) がおすすめです", FOUND, "ja")
+
+
+def test_한국어_답은_그대로():
+    text = "비 오는 날은 만장굴이 좋아요."
+    assert localize_names(text, FOUND, "ko") == text
+
+
+def test_답의_언어_어림():
+    assert [text_lang(t) for t in ["Hello", "こんにちは", "你好", "안녕"]] == ["en", "ja", "zh", "ko"]
+
+
+def test_외국어_이름으로_답해도_카드를_찾는다():
+    assert [s["title"] for s in pick_sources("Visit Hyeopjae Beach (협재해수욕장)", FOUND)] == ["협재해수욕장"]
+    assert [s["title"] for s in pick_sources("万丈窟がおすすめ", FOUND)] == ["만장굴"]

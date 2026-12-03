@@ -6,6 +6,7 @@ AI 가 없는 장소를 지어내지 않게 합니다. 답에 이름이 나온 �
 """
 
 import logging
+import re
 
 from fastapi import HTTPException
 
@@ -14,6 +15,7 @@ from constants import AREAS, THEMES
 from schemas import ChatRequest
 from services.plan_ai import AI_TIMEOUT_MS, run_tool
 from services.plan_common import brief
+from services.spot_names import name_in
 
 log = logging.getLogger("chat")
 
@@ -36,8 +38,9 @@ def ask_gemini_chat(message: str, history: list[dict], tools: dict, api_key: str
     from google.genai import types
 
     client = genai.Client(api_key=api_key or settings.gemini_api_key, http_options=types.HttpOptions(timeout=AI_TIMEOUT_MS))
+    # 가벼운 모델은 가끔 한국어로 새어 나가서, 질문의 언어를 서버가 짚어 한 줄로 못 박습니다.
     config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_PROMPT,
+        system_instruction=f"{SYSTEM_PROMPT}\n- 이번 질문의 언어: {LANG_LABEL[text_lang(message)]}. 답 전체를 이 언어로만 쓴다.",
         tools=list(tools.values()),
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         temperature=0.6,
@@ -58,8 +61,50 @@ def ask_gemini_chat(message: str, history: list[dict], tools: dict, api_key: str
 
 def pick_sources(answer: str, found: dict[int, dict]) -> list[dict]:
     """AI 에게 보여 준 관광지 가운데 답에 이름이 나온 곳만 고릅니다. (말하지 않은 곳까지 카드로 보이면 헷갈립니다)"""
-    picked = [spot for spot in found.values() if spot["title"] in answer]
+    picked = [spot for spot in found.values() if any(name in answer for name in names_of(spot["title"]))]
     return picked[:MAX_SOURCES]
+
+
+LANG_LABEL = {"ko": "한국어", "en": "영어", "ja": "일본어", "zh": "중국어"}
+
+
+def text_lang(text: str) -> str:
+    """글의 언어를 글자 모양으로 어림합니다: 가나가 있으면 일본어, 한글이 있으면 한국어, 한자만 있으면 중국어, 아니면 영어."""
+    if re.search("[\\u3040-\\u30ff]", text):
+        return "ja"
+    if re.search("[\\uac00-\\ud7a3]", text):
+        return "ko"
+    if re.search("[\\u4e00-\\u9fff]", text):
+        return "zh"
+    return "en"
+
+
+def names_of(title: str) -> list[str]:
+    """한국어 이름과 표에 있는 외국어 이름들."""
+    return [title, *(name for lang in ("en", "ja", "zh") if (name := name_in(title, lang)))]
+
+
+def localize_names(answer: str, found: dict[int, dict], lang: str) -> str:
+    """외국어 답에서 관광지 이름을 "그 언어 이름 (한국어 이름)" 으로 맞춥니다.
+    AI 는 도구가 준 외국어 이름을 쓰지만 가끔 한국어 이름을 그대로 쓰기도 해서 두 경우 모두 바꿉니다.
+    한국어 이름은 괄호에 남겨, 현지에서 표지판·지도와 맞춰 볼 수 있게 합니다."""
+    if lang == "ko":
+        return answer
+    # 긴 이름부터 자리표로 바꿔 두고 나중에 채워, 이미 바꾼 이름이 다시 바뀌지 않게 합니다.
+    marks = {}
+    for i, spot in enumerate(found.values()):
+        title = spot["title"]
+        local = name_in(title, lang)
+        if not local:
+            continue
+        mark = f"<<{i}>>"  # 답 글에 나올 일 없는 자리표
+        marks[mark] = f"{local} ({title})"
+        answer = answer.replace(f"{local} ({title})", mark)  # AI 가 이미 이 모양으로 쓴 경우
+        for name in sorted({local, title}, key=len, reverse=True):
+            answer = answer.replace(name, mark)
+    for mark, text in marks.items():
+        answer = answer.replace(mark, text)
+    return answer
 
 
 def chat(body: ChatRequest, repo, ask=ask_gemini_chat, user_key: str | None = None) -> dict:
@@ -68,6 +113,7 @@ def chat(body: ChatRequest, repo, ask=ask_gemini_chat, user_key: str | None = No
         raise HTTPException(status_code=503, detail="지금은 챗봇을 쓸 수 없어요. (AI 키가 설정되지 않았어요)")
 
     found: dict[int, dict] = {}
+    lang = text_lang(body.message)  # 답이 아니라 질문의 언어로 정합니다(답은 이름 때문에 글자가 섞입니다)
 
     def search_spots(keyword: str = "", theme: str = "", area: str = "", indoor_only: bool = False) -> list[dict]:
         """제주 관광지를 우리 DB 에서 찾는다.
@@ -87,7 +133,8 @@ def chat(body: ChatRequest, repo, ask=ask_gemini_chat, user_key: str | None = No
         )
         for spot in items:
             found[spot["id"]] = spot
-        return [brief(spot) for spot in items]
+        # 외국어 질문이면 이름을 미리 옮겨 줍니다. AI 가 이름을 스스로 옮기면 글자가 섞이기 쉽습니다.
+        return [{**brief(spot), "title": name_in(spot["title"], lang) or spot["title"]} for spot in items]
 
     history = [turn.model_dump() for turn in body.history]
     try:
@@ -98,4 +145,4 @@ def chat(body: ChatRequest, repo, ask=ask_gemini_chat, user_key: str | None = No
         raise HTTPException(status_code=502, detail="AI 가 답하지 못했어요. 잠시 뒤 다시 물어봐 주세요.") from error
     if not answer:
         raise HTTPException(status_code=502, detail="AI 가 빈 답을 보냈어요. 다시 물어봐 주세요.")
-    return {"answer": answer[:2000], "sources": pick_sources(answer, found)}
+    return {"answer": localize_names(answer, found, lang)[:2000], "sources": pick_sources(answer, found)}
