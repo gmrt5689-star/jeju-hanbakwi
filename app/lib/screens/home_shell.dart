@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../brand.dart';
 import '../theme.dart';
+import 'chat_sheet.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'my_trips_screen.dart';
@@ -33,8 +34,17 @@ class HomeShell extends StatelessWidget {
           children: const [HomeScreen(), ExploreScreen(), PlannerScreen(), TopicsScreen(), MyTripsScreen()],
         );
         final wide = MediaQuery.sizeOf(context).width >= 768;
+        // 어느 탭에서든 챗봇을 열 수 있게 오른쪽 아래에 둡니다(웹의 💬 단추와 같은 자리).
+        final chatButton = FloatingActionButton(
+          tooltip: Brand.chatOpen,
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          onPressed: () => ChatSheet.open(context),
+          child: const Icon(Icons.chat_bubble_outline),
+        );
         if (wide) {
           return Scaffold(
+            floatingActionButton: chatButton,
             body: Row(
               children: [
                 NavigationRail(
@@ -59,6 +69,7 @@ class HomeShell extends StatelessWidget {
         }
         return Scaffold(
           body: body,
+          floatingActionButton: chatButton,
           bottomNavigationBar: NavigationBar(
             selectedIndex: shell.tab,
             onDestinationSelected: shell.goTab,

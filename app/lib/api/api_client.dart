@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../models/chat.dart';
 import '../models/cursor_page.dart';
 import '../models/itinerary.dart';
 import '../models/spot.dart';
@@ -99,6 +100,14 @@ class ApiClient {
     final aiKey = aiKeyProvider?.call();
     final headers = (aiKey != null && aiKey.isNotEmpty) ? {'X-Gemini-Key': aiKey} : null;
     return PlanResult.fromJson(await _send('POST', '/agent/plan', body: body, headers: headers) as Map<String, dynamic>);
+  }
+
+  /// 제주 여행 도우미 챗봇. [history] 는 앞선 대화 `{role, text}` (서버는 대화를 저장하지 않습니다).
+  Future<ChatReply> chat({required String message, List<Map<String, String>> history = const []}) async {
+    final aiKey = aiKeyProvider?.call();
+    final headers = (aiKey != null && aiKey.isNotEmpty) ? {'X-Gemini-Key': aiKey} : null;
+    final body = {'message': message, 'history': history};
+    return ChatReply.fromJson(await _send('POST', '/chat', body: body, headers: headers) as Map<String, dynamic>);
   }
 
   /// 내 AI 키가 쓸 수 있는 키인지 서버에 묻습니다.
