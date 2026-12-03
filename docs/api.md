@@ -101,6 +101,8 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | POST | `/agent/plan` | 선택 | AI 일정 짜기 (`X-Gemini-Key` 헤더로 내 AI 키를 쓸 수 있음). 로그인한 채로 부르면 "내 여행"에 자동 저장 |
 | POST | `/agent/key-check` | - | 내 AI 키가 쓸 수 있는 키인지 확인 |
 | POST | `/chat` | - | 제주 여행 도우미 챗봇 (Gemini). 대화는 저장하지 않음 |
+| GET | `/content/home` | - | 발표 첫 화면 자료: 문구 · 관광객 추세 · 국적 비율 · 권역 카드 · 먹거리 · 취향 여행 묶음 |
+| GET | `/content/route` | - | 동선 짜기 지도 자료: 해안선 · 권역 · 큰길 · 올레길/자전거길 · 명소 · 취향 주제 · 이동 속도 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
 | GET | `/me/favorites` | 필요 | 찜한 관광지 목록 |
 | GET | `/me/favorites/{spot_id}` | 필요 | 이 한 곳을 찜했는지 |
@@ -251,6 +253,16 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - `/me/ai-usage` 는 로그인한 본인의 것만 셉니다(이용 정지된 계정도 자기 사용량은 볼 수 있음).
 - `truncated`: 기간 안의 기록이 1000줄 이상이라 최근 1000줄만 센 경우 `true`.
 - 사용량 표가 아직 없으면(SQL `004_ai_usage.sql` 을 실행하지 않음) `503`.
+
+### GET /content/home · GET /content/route (2026-12-03 추가)
+
+앱이 웹과 같은 발표 화면·동선 지도를 그리려고 부릅니다. 서버는 `api/data/content_home.json` · `content_route.json` 을 그대로 돌려줍니다.
+
+- 자료의 원본은 웹의 `homeData.ts` · `routeData.ts` · `routeTheme.ts` · `brand.ts` 입니다. 고친 뒤 `web` 에서 `npm run content:export` 로 JSON 과 사진(`api/static/photos/content/`)을 다시 만듭니다. 웹 테스트 `contentExport.test.ts` 가 둘이 다르면 실패합니다.
+- 확인 전 문구(지운 글 → 새 글)는 새 글만 담고, 웹 전용 CSS 색은 뺍니다. 색은 앱의 `theme.dart` 가 정합니다.
+- 사진 주소는 `/photos/content/xxx.jpg` 처럼 짧게 옵니다. 화면이 이 서버 주소를 앞에 붙여 씁니다.
+- `home` 의 큰 키: `copy`(문구) · `regions` · `neighborHops` · `visitorTrend` · `trendPhases` · `foreignShare2025` · `jejuReach2025` · `thaadDrop` · `seolmundae` · `legend`(권역 서·남·동·북, 카드 `spots`) · `foodGroups` · `foodPhotos` · `tripGroups`
+- `route` 의 큰 키: `copy` · `bounds` · `coastline` · `regions`(`box`) · `roads` · `trails`(`olle` · `bike`) · `airport` · `ferry` · `hikeTrail` · `spots` · `moveKmh` · `themeGroups` · `topicSpots` · `topicHints`
 
 ### POST /chat (2026-12-03 추가)
 

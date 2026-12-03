@@ -1,0 +1,1381 @@
+{
+ "copy": {
+  "title": "동선 짜기",
+  "intro": "지도에서 가고 싶은 곳을 누른 순서대로 길을 그어 드려요. 원하면 가장 짧은 순서로 바꿔 드려요.",
+  "mapLabel": "제주 지도: 권역별 색과 고를 수 있는 명소",
+  "fromAirport": "제주공항에서 출발",
+  "returnHome": "마지막에 공항으로 돌아오기",
+  "returnRow": "제주공항 (돌아오기)",
+  "optimize": "가장 짧은 순서로 바꾸기",
+  "whenTitle": "입장 가능 여부를 볼 시간",
+  "whenNow": "지금",
+  "statusNote": "운영 시간·휴무일·붐비는 시간은 예시예요. 가기 전에 꼭 공식 안내를 확인하세요. 실제 서비스에서는 공식 실시간 자료와 연결해요.",
+  "legend": {
+   "open": "입장 가능",
+   "closing": "곧 마감",
+   "closed": "마감·열기 전",
+   "dayoff": "휴무"
+  },
+  "themeTitle": "취향으로 찾기",
+  "themeTagline": "아이와도, 부모님과도, 친구와도 — 남녀노소 즐길 거리가 가득한 제주",
+  "themeNote": "묶음을 누르고 주제를 고르면, 그 활동을 할 수 있는 곳만 지도에 나타나요.",
+  "hikeNote": "차로는 성판악 탐방안내소까지 가요. 정상까지 걸어서 오르기 약 4시간 30분, 내려오기 약 3시간 30분을 더했어요. 탐방 예약이 필요해요.",
+  "ferryNote": "차로는 못 가요. 성산항에서 배로 약 15분이고, 표 사기·배 기다리기 약 30분을 더했어요. 렌터카는 섬에 들어갈 수 없어요.",
+  "empty": "지도에서 가고 싶은 곳을 눌러 보세요. 2곳 이상 고르면 길이 그려져요.",
+  "total": "이동 시간 (차·배 포함, 대략)",
+  "totalBy": {
+   "car": "이동 시간 (차·배 포함, 대략)",
+   "walk": "이동 시간 (걸어서, 대략)",
+   "bike": "이동 시간 (자전거로, 대략)"
+  },
+  "moveLabel": {
+   "car": "🚗 차",
+   "walk": "🚶 걷기",
+   "bike": "🚲 자전거",
+   "hike": "🥾 하이킹",
+   "ferry": "⛴ 배"
+  },
+  "moveNote": "올레길은 걸어서(시속 4km), 자전거 섬 일주는 자전거로(시속 15km) 계산한 통상적인 시간이에요. 공항에서 첫 장소까지와 공항으로 돌아오는 길은 차로 계산해요. 쉬는 시간은 빼고 셌어요.",
+  "reset": "다시 고르기",
+  "note": "직선 거리에 1.3배를 곱하고 평균 시속 45km 로 계산한 대략값이에요. 우도는 성산항까지 차, 그다음은 배(⛴ 파란 점선)로 계산해요. 실제 길·교통·배 시간에 따라 달라요.",
+  "open": "지도에서 동선 짜 보기"
+ },
+ "bounds": {
+  "minLat": 33.18,
+  "maxLat": 33.58,
+  "minLng": 126.13,
+  "maxLng": 126.98
+ },
+ "coastline": [
+  {
+   "lat": 33.295,
+   "lng": 126.163
+  },
+  {
+   "lat": 33.31,
+   "lng": 126.16
+  },
+  {
+   "lat": 33.34,
+   "lng": 126.17
+  },
+  {
+   "lat": 33.37,
+   "lng": 126.21
+  },
+  {
+   "lat": 33.395,
+   "lng": 126.24
+  },
+  {
+   "lat": 33.415,
+   "lng": 126.27
+  },
+  {
+   "lat": 33.44,
+   "lng": 126.29
+  },
+  {
+   "lat": 33.46,
+   "lng": 126.31
+  },
+  {
+   "lat": 33.47,
+   "lng": 126.36
+  },
+  {
+   "lat": 33.48,
+   "lng": 126.4
+  },
+  {
+   "lat": 33.5,
+   "lng": 126.45
+  },
+  {
+   "lat": 33.515,
+   "lng": 126.49
+  },
+  {
+   "lat": 33.52,
+   "lng": 126.53
+  },
+  {
+   "lat": 33.525,
+   "lng": 126.59
+  },
+  {
+   "lat": 33.54,
+   "lng": 126.64
+  },
+  {
+   "lat": 33.545,
+   "lng": 126.67
+  },
+  {
+   "lat": 33.56,
+   "lng": 126.75
+  },
+  {
+   "lat": 33.56,
+   "lng": 126.79
+  },
+  {
+   "lat": 33.53,
+   "lng": 126.86
+  },
+  {
+   "lat": 33.5,
+   "lng": 126.9
+  },
+  {
+   "lat": 33.47,
+   "lng": 126.93
+  },
+  {
+   "lat": 33.458,
+   "lng": 126.945
+  },
+  {
+   "lat": 33.43,
+   "lng": 126.93
+  },
+  {
+   "lat": 33.38,
+   "lng": 126.89
+  },
+  {
+   "lat": 33.33,
+   "lng": 126.84
+  },
+  {
+   "lat": 33.29,
+   "lng": 126.76
+  },
+  {
+   "lat": 33.27,
+   "lng": 126.71
+  },
+  {
+   "lat": 33.265,
+   "lng": 126.66
+  },
+  {
+   "lat": 33.25,
+   "lng": 126.62
+  },
+  {
+   "lat": 33.24,
+   "lng": 126.56
+  },
+  {
+   "lat": 33.225,
+   "lng": 126.48
+  },
+  {
+   "lat": 33.235,
+   "lng": 126.41
+  },
+  {
+   "lat": 33.23,
+   "lng": 126.36
+  },
+  {
+   "lat": 33.215,
+   "lng": 126.31
+  },
+  {
+   "lat": 33.2,
+   "lng": 126.29
+  },
+  {
+   "lat": 33.215,
+   "lng": 126.25
+  },
+  {
+   "lat": 33.24,
+   "lng": 126.21
+  },
+  {
+   "lat": 33.27,
+   "lng": 126.18
+  }
+ ],
+ "hallasan": {
+  "lat": 33.3617,
+  "lng": 126.5292
+ },
+ "regions": [
+  {
+   "id": "west",
+   "name": "서부",
+   "box": {
+    "minLat": 33.18,
+    "maxLat": 33.58,
+    "minLng": 126.13,
+    "maxLng": 126.38
+   }
+  },
+  {
+   "id": "city",
+   "name": "제주시",
+   "box": {
+    "minLat": 33.36,
+    "maxLat": 33.58,
+    "minLng": 126.38,
+    "maxLng": 126.79
+   }
+  },
+  {
+   "id": "south",
+   "name": "남부",
+   "box": {
+    "minLat": 33.18,
+    "maxLat": 33.36,
+    "minLng": 126.38,
+    "maxLng": 126.79
+   }
+  },
+  {
+   "id": "east",
+   "name": "동부",
+   "box": {
+    "minLat": 33.18,
+    "maxLat": 33.58,
+    "minLng": 126.79,
+    "maxLng": 126.98
+   }
+  },
+  {
+   "id": "hallasan",
+   "name": "한라산",
+   "box": {
+    "minLat": 33.33,
+    "maxLat": 33.44,
+    "minLng": 126.45,
+    "maxLng": 126.65
+   }
+  }
+ ],
+ "roads": [
+  {
+   "name": "5·16도로",
+   "points": [
+    {
+     "lat": 33.505,
+     "lng": 126.535
+    },
+    {
+     "lat": 33.46,
+     "lng": 126.57
+    },
+    {
+     "lat": 33.42,
+     "lng": 126.6
+    },
+    {
+     "lat": 33.385,
+     "lng": 126.62
+    },
+    {
+     "lat": 33.33,
+     "lng": 126.6
+    },
+    {
+     "lat": 33.28,
+     "lng": 126.575
+    },
+    {
+     "lat": 33.25,
+     "lng": 126.565
+    }
+   ],
+   "labelAt": 2
+  },
+  {
+   "name": "평화로",
+   "points": [
+    {
+     "lat": 33.485,
+     "lng": 126.47
+    },
+    {
+     "lat": 33.44,
+     "lng": 126.43
+    },
+    {
+     "lat": 33.4,
+     "lng": 126.39
+    },
+    {
+     "lat": 33.35,
+     "lng": 126.35
+    },
+    {
+     "lat": 33.3,
+     "lng": 126.3
+    },
+    {
+     "lat": 33.255,
+     "lng": 126.265
+    }
+   ],
+   "labelAt": 2
+  },
+  {
+   "name": "1100도로",
+   "points": [
+    {
+     "lat": 33.48,
+     "lng": 126.49
+    },
+    {
+     "lat": 33.42,
+     "lng": 126.47
+    },
+    {
+     "lat": 33.357,
+     "lng": 126.462
+    },
+    {
+     "lat": 33.3,
+     "lng": 126.445
+    },
+    {
+     "lat": 33.255,
+     "lng": 126.43
+    }
+   ],
+   "labelAt": 2
+  },
+  {
+   "name": "번영로",
+   "points": [
+    {
+     "lat": 33.505,
+     "lng": 126.56
+    },
+    {
+     "lat": 33.47,
+     "lng": 126.64
+    },
+    {
+     "lat": 33.43,
+     "lng": 126.71
+    },
+    {
+     "lat": 33.38,
+     "lng": 126.78
+    },
+    {
+     "lat": 33.33,
+     "lng": 126.83
+    }
+   ],
+   "labelAt": 2
+  }
+ ],
+ "trails": {
+  "olle": {
+   "name": "제주올레",
+   "marks": [
+    {
+     "label": "1",
+     "name": "시흥초등학교",
+     "lat": 33.481,
+     "lng": 126.905
+    },
+    {
+     "label": "2",
+     "name": "광치기해변",
+     "lat": 33.4513,
+     "lng": 126.9268
+    },
+    {
+     "label": "3",
+     "name": "온평포구",
+     "lat": 33.4053,
+     "lng": 126.9024
+    },
+    {
+     "label": "4",
+     "name": "표선해수욕장",
+     "lat": 33.3266,
+     "lng": 126.8389
+    },
+    {
+     "label": "5",
+     "name": "남원포구",
+     "lat": 33.2774,
+     "lng": 126.7177
+    },
+    {
+     "label": "6",
+     "name": "쇠소깍",
+     "lat": 33.2523,
+     "lng": 126.6236
+    },
+    {
+     "label": "7",
+     "name": "올레여행자센터(서귀포)",
+     "lat": 33.2463,
+     "lng": 126.5609
+    },
+    {
+     "label": "8",
+     "name": "월평 아왜낭목",
+     "lat": 33.2465,
+     "lng": 126.4475
+    },
+    {
+     "label": "9",
+     "name": "대평포구",
+     "lat": 33.2339,
+     "lng": 126.3687
+    },
+    {
+     "label": "10",
+     "name": "화순금모래해변",
+     "lat": 33.2387,
+     "lng": 126.3335
+    },
+    {
+     "label": "11",
+     "name": "하모체육공원",
+     "lat": 33.2192,
+     "lng": 126.2534
+    },
+    {
+     "label": "12",
+     "name": "무릉외갓집",
+     "lat": 33.277,
+     "lng": 126.213
+    },
+    {
+     "label": "13",
+     "name": "용수포구",
+     "lat": 33.3218,
+     "lng": 126.1675
+    },
+    {
+     "label": "14",
+     "name": "저지마을",
+     "lat": 33.3367,
+     "lng": 126.2577
+    },
+    {
+     "label": "15",
+     "name": "한림항",
+     "lat": 33.4134,
+     "lng": 126.2647
+    },
+    {
+     "label": "16",
+     "name": "고내포구",
+     "lat": 33.4683,
+     "lng": 126.3355
+    },
+    {
+     "label": "17",
+     "name": "광령1리",
+     "lat": 33.465,
+     "lng": 126.436
+    },
+    {
+     "label": "18",
+     "name": "관덕정(제주 원도심)",
+     "lat": 33.5129,
+     "lng": 126.5205
+    },
+    {
+     "label": "19",
+     "name": "조천 만세동산",
+     "lat": 33.5378,
+     "lng": 126.6342
+    },
+    {
+     "label": "20",
+     "name": "김녕서포구",
+     "lat": 33.5578,
+     "lng": 126.748
+    },
+    {
+     "label": "21",
+     "name": "해녀박물관(하도)",
+     "lat": 33.5226,
+     "lng": 126.8636
+    }
+   ],
+   "loop": [
+    {
+     "lat": 33.5003,
+     "lng": 126.972
+    },
+    {
+     "lat": 33.5073,
+     "lng": 126.96972243186434
+    },
+    {
+     "lat": 33.51242435565298,
+     "lng": 126.9635
+    },
+    {
+     "lat": 33.514300000000006,
+     "lng": 126.955
+    },
+    {
+     "lat": 33.51242435565298,
+     "lng": 126.9465
+    },
+    {
+     "lat": 33.5073,
+     "lng": 126.94027756813566
+    },
+    {
+     "lat": 33.5003,
+     "lng": 126.938
+    },
+    {
+     "lat": 33.493300000000005,
+     "lng": 126.94027756813566
+    },
+    {
+     "lat": 33.488175644347024,
+     "lng": 126.9465
+    },
+    {
+     "lat": 33.4863,
+     "lng": 126.955
+    },
+    {
+     "lat": 33.488175644347024,
+     "lng": 126.9635
+    },
+    {
+     "lat": 33.493300000000005,
+     "lng": 126.96972243186434
+    },
+    {
+     "lat": 33.5003,
+     "lng": 126.972
+    }
+   ],
+   "loopLabel": {
+    "label": "1-1",
+    "name": "우도(천진항)",
+    "lat": 33.4875,
+    "lng": 126.9655
+   }
+  },
+  "bike": {
+   "name": "환상자전거길",
+   "marks": [
+    {
+     "label": "①",
+     "name": "용두암",
+     "lat": 33.5163,
+     "lng": 126.512
+    },
+    {
+     "label": "②",
+     "name": "다락쉼터(애월)",
+     "lat": 33.4669,
+     "lng": 126.3266
+    },
+    {
+     "label": "③",
+     "name": "해거름마을공원(한경)",
+     "lat": 33.3644,
+     "lng": 126.1883
+    },
+    {
+     "label": "④",
+     "name": "송악산",
+     "lat": 33.2066,
+     "lng": 126.2902
+    },
+    {
+     "label": "⑤",
+     "name": "법환바당",
+     "lat": 33.2364,
+     "lng": 126.5148
+    },
+    {
+     "label": "⑥",
+     "name": "쇠소깍",
+     "lat": 33.2523,
+     "lng": 126.6236
+    },
+    {
+     "label": "⑦",
+     "name": "표선해비치",
+     "lat": 33.3266,
+     "lng": 126.8389
+    },
+    {
+     "label": "⑧",
+     "name": "광치기해변",
+     "lat": 33.4513,
+     "lng": 126.9268
+    },
+    {
+     "label": "⑨",
+     "name": "김녕성세기해변",
+     "lat": 33.5586,
+     "lng": 126.7593
+    },
+    {
+     "label": "⑩",
+     "name": "함덕서우봉해변",
+     "lat": 33.5434,
+     "lng": 126.6697
+    }
+   ]
+  }
+ },
+ "airport": {
+  "name": "제주공항",
+  "lat": 33.5113,
+  "lng": 126.493
+ },
+ "ferry": {
+  "port": {
+   "name": "성산항",
+   "lat": 33.4744,
+   "lng": 126.9341
+  },
+  "sailMinutes": 15,
+  "waitMinutes": 30
+ },
+ "hikeTrail": {
+  "trailhead": {
+   "lat": 33.3849,
+   "lng": 126.6196
+  },
+  "upMinutes": 270,
+  "downMinutes": 210
+ },
+ "spots": [
+  {
+   "id": "seongsan",
+   "name": "성산일출봉",
+   "region": "east",
+   "emoji": "🌋",
+   "lat": 33.4581,
+   "lng": 126.9425,
+   "label": "left"
+  },
+  {
+   "id": "udo",
+   "name": "우도",
+   "region": "east",
+   "emoji": "🏝️",
+   "lat": 33.5003,
+   "lng": 126.955,
+   "ferry": true
+  },
+  {
+   "id": "seopjikoji",
+   "name": "섭지코지",
+   "region": "east",
+   "emoji": "🌊",
+   "lat": 33.424,
+   "lng": 126.9306
+  },
+  {
+   "id": "aquaplanet",
+   "name": "아쿠아플라넷",
+   "region": "east",
+   "emoji": "🐠",
+   "lat": 33.433,
+   "lng": 126.9273,
+   "label": "left"
+  },
+  {
+   "id": "pyoseon",
+   "name": "표선해수욕장",
+   "region": "east",
+   "emoji": "🏖️",
+   "lat": 33.3266,
+   "lng": 126.8389
+  },
+  {
+   "id": "bijarim",
+   "name": "비자림",
+   "region": "east",
+   "emoji": "🌲",
+   "lat": 33.4887,
+   "lng": 126.8095
+  },
+  {
+   "id": "suwolbong",
+   "name": "수월봉",
+   "region": "west",
+   "emoji": "🌅",
+   "lat": 33.2952,
+   "lng": 126.1638
+  },
+  {
+   "id": "sanbangsan",
+   "name": "산방산",
+   "region": "west",
+   "emoji": "⛰️",
+   "lat": 33.2389,
+   "lng": 126.311
+  },
+  {
+   "id": "osulloc",
+   "name": "오설록 녹차밭",
+   "region": "west",
+   "emoji": "🍵",
+   "lat": 33.3058,
+   "lng": 126.2895
+  },
+  {
+   "id": "panpo",
+   "name": "판포포구",
+   "region": "west",
+   "emoji": "🤿",
+   "lat": 33.3667,
+   "lng": 126.203
+  },
+  {
+   "id": "cheonjiyeon",
+   "name": "천지연폭포",
+   "region": "south",
+   "emoji": "💧",
+   "lat": 33.2447,
+   "lng": 126.5594
+  },
+  {
+   "id": "jusangjeolli",
+   "name": "주상절리",
+   "region": "south",
+   "emoji": "🪨",
+   "lat": 33.2378,
+   "lng": 126.4253
+  },
+  {
+   "id": "saeyeongyo",
+   "name": "새연교",
+   "region": "south",
+   "emoji": "🌉",
+   "lat": 33.2387,
+   "lng": 126.5604,
+   "label": "top"
+  },
+  {
+   "id": "soesokkak",
+   "name": "쇠소깍",
+   "region": "south",
+   "emoji": "🛶",
+   "lat": 33.2522,
+   "lng": 126.6228
+  },
+  {
+   "id": "sangumburi",
+   "name": "산굼부리",
+   "region": "city",
+   "emoji": "🌾",
+   "lat": 33.4344,
+   "lng": 126.6847
+  },
+  {
+   "id": "hamdeok",
+   "name": "함덕해수욕장",
+   "region": "city",
+   "emoji": "🏖️",
+   "lat": 33.5432,
+   "lng": 126.6692
+  },
+  {
+   "id": "geumoreum",
+   "name": "금오름",
+   "region": "city",
+   "emoji": "⛰️",
+   "lat": 33.355,
+   "lng": 126.307
+  },
+  {
+   "id": "saebyeol",
+   "name": "새별오름",
+   "region": "city",
+   "emoji": "🌄",
+   "lat": 33.366,
+   "lng": 126.357,
+   "label": "top"
+  },
+  {
+   "id": "iho",
+   "name": "이호테우 해변",
+   "region": "city",
+   "emoji": "🐴",
+   "lat": 33.4977,
+   "lng": 126.4527
+  },
+  {
+   "id": "dongmun",
+   "name": "동문재래시장",
+   "region": "city",
+   "emoji": "🛍️",
+   "lat": 33.5127,
+   "lng": 126.5283
+  },
+  {
+   "id": "manjanggul",
+   "name": "만장굴",
+   "region": "city",
+   "emoji": "🦇",
+   "lat": 33.5283,
+   "lng": 126.7714,
+   "label": "top"
+  },
+  {
+   "id": "hallasan",
+   "name": "한라산(성판악)",
+   "region": "hallasan",
+   "emoji": "🏔️",
+   "lat": 33.3849,
+   "lng": 126.6196
+  },
+  {
+   "id": "beophwan",
+   "name": "법환 다이빙(범섬)",
+   "region": "south",
+   "emoji": "🤿",
+   "lat": 33.2364,
+   "lng": 126.5148,
+   "extra": true
+  },
+  {
+   "id": "park981",
+   "name": "9.81파크(카트)",
+   "region": "west",
+   "emoji": "🏎️",
+   "lat": 33.3907,
+   "lng": 126.3687,
+   "extra": true
+  },
+  {
+   "id": "hueree",
+   "name": "휴애리(꽃 축제)",
+   "region": "south",
+   "emoji": "🌸",
+   "lat": 33.3095,
+   "lng": 126.6343,
+   "extra": true
+  },
+  {
+   "id": "gasiri",
+   "name": "가시리 유채꽃길",
+   "region": "city",
+   "emoji": "🌼",
+   "lat": 33.385,
+   "lng": 126.735,
+   "extra": true
+  },
+  {
+   "id": "worldcup",
+   "name": "제주월드컵경기장",
+   "region": "south",
+   "emoji": "⚽",
+   "lat": 33.2465,
+   "lng": 126.5096,
+   "extra": true
+  },
+  {
+   "id": "wind1947",
+   "name": "윈드1947 테마파크",
+   "region": "south",
+   "emoji": "🏁",
+   "lat": 33.2945,
+   "lng": 126.5905,
+   "extra": true
+  },
+  {
+   "id": "horsepark",
+   "name": "제주승마공원(애월)",
+   "region": "city",
+   "emoji": "🐎",
+   "lat": 33.418,
+   "lng": 126.39,
+   "extra": true
+  },
+  {
+   "id": "sanbangride",
+   "name": "산방산 승마체험",
+   "region": "west",
+   "emoji": "🏇",
+   "lat": 33.248,
+   "lng": 126.33,
+   "extra": true
+  },
+  {
+   "id": "shooting",
+   "name": "제주실탄사격장",
+   "region": "south",
+   "emoji": "🎯",
+   "lat": 33.252,
+   "lng": 126.412,
+   "extra": true
+  },
+  {
+   "id": "deureukumda",
+   "name": "드르쿰다 승마장",
+   "region": "east",
+   "emoji": "🐴",
+   "lat": 33.433,
+   "lng": 126.905,
+   "extra": true
+  },
+  {
+   "id": "gimnyeongdive",
+   "name": "김녕 체험다이빙",
+   "region": "city",
+   "emoji": "🤿",
+   "lat": 33.5575,
+   "lng": 126.758,
+   "extra": true
+  },
+  {
+   "id": "run_gujwa",
+   "name": "구좌 해안도로 코스",
+   "region": "east",
+   "emoji": "🏃",
+   "lat": 33.536,
+   "lng": 126.82,
+   "extra": true
+  },
+  {
+   "id": "run_seogwipo",
+   "name": "서귀포 감귤마라톤 코스",
+   "region": "south",
+   "emoji": "🏃",
+   "lat": 33.25,
+   "lng": 126.545,
+   "extra": true
+  },
+  {
+   "id": "run_jeju",
+   "name": "제주시 탑동 코스",
+   "region": "city",
+   "emoji": "🏃",
+   "lat": 33.517,
+   "lng": 126.53,
+   "extra": true
+  },
+  {
+   "id": "chagwido",
+   "name": "차귀도 다이빙(고산)",
+   "region": "west",
+   "emoji": "🤿",
+   "lat": 33.31,
+   "lng": 126.165,
+   "extra": true
+  },
+  {
+   "id": "seongsandive",
+   "name": "성산 다이빙",
+   "region": "east",
+   "emoji": "🤿",
+   "lat": 33.468,
+   "lng": 126.935,
+   "extra": true
+  },
+  {
+   "id": "jorangmal",
+   "name": "가시리 조랑말체험공원",
+   "region": "city",
+   "emoji": "🐴",
+   "lat": 33.391,
+   "lng": 126.728,
+   "extra": true
+  },
+  {
+   "id": "jejumuseum",
+   "name": "국립제주박물관",
+   "region": "city",
+   "emoji": "🏛️",
+   "lat": 33.5133,
+   "lng": 126.549,
+   "extra": true
+  },
+  {
+   "id": "stonepark",
+   "name": "제주돌문화공원",
+   "region": "city",
+   "emoji": "🗿",
+   "lat": 33.4537,
+   "lng": 126.6646,
+   "extra": true
+  },
+  {
+   "id": "haenyeo",
+   "name": "해녀박물관",
+   "region": "east",
+   "emoji": "🐚",
+   "lat": 33.5226,
+   "lng": 126.8636,
+   "extra": true
+  },
+  {
+   "id": "aerospace",
+   "name": "제주항공우주박물관",
+   "region": "west",
+   "emoji": "🚀",
+   "lat": 33.304,
+   "lng": 126.29,
+   "extra": true
+  },
+  {
+   "id": "leejungseop",
+   "name": "이중섭미술관",
+   "region": "south",
+   "emoji": "🖼️",
+   "lat": 33.2465,
+   "lng": 126.5652,
+   "extra": true
+  },
+  {
+   "id": "kimtschang",
+   "name": "김창열미술관(저지)",
+   "region": "west",
+   "emoji": "🖼️",
+   "lat": 33.3372,
+   "lng": 126.2668,
+   "extra": true
+  },
+  {
+   "id": "bunker",
+   "name": "빛의 벙커(성산)",
+   "region": "east",
+   "emoji": "🖼️",
+   "lat": 33.4396,
+   "lng": 126.8995,
+   "extra": true
+  },
+  {
+   "id": "seongeup",
+   "name": "성읍민속마을",
+   "region": "east",
+   "emoji": "🏘️",
+   "lat": 33.3873,
+   "lng": 126.8018,
+   "extra": true
+  },
+  {
+   "id": "hallimpark",
+   "name": "한림공원",
+   "region": "west",
+   "emoji": "🌷",
+   "lat": 33.3896,
+   "lng": 126.2394,
+   "extra": true
+  },
+  {
+   "id": "jeonnongro",
+   "name": "전농로 벚꽃길",
+   "region": "city",
+   "emoji": "🌸",
+   "lat": 33.5085,
+   "lng": 126.5135,
+   "extra": true
+  },
+  {
+   "id": "seongsancanola",
+   "name": "성산 유채꽃밭",
+   "region": "east",
+   "emoji": "🌼",
+   "lat": 33.455,
+   "lng": 126.92,
+   "extra": true
+  },
+  {
+   "id": "aewolcitrus",
+   "name": "감귤 따기(애월)",
+   "region": "west",
+   "emoji": "🍊",
+   "lat": 33.435,
+   "lng": 126.37,
+   "extra": true
+  },
+  {
+   "id": "pyoseoncitrus",
+   "name": "감귤 따기(표선)",
+   "region": "east",
+   "emoji": "🍊",
+   "lat": 33.345,
+   "lng": 126.8,
+   "extra": true
+  },
+  {
+   "id": "figure",
+   "name": "피규어뮤지엄(창천)",
+   "region": "west",
+   "emoji": "🧸",
+   "lat": 33.265,
+   "lng": 126.375,
+   "extra": true
+  },
+  {
+   "id": "wimi",
+   "name": "감귤 따기(위미)",
+   "region": "south",
+   "emoji": "🍊",
+   "lat": 33.2765,
+   "lng": 126.6619,
+   "extra": true
+  },
+  {
+   "id": "folkvillage",
+   "name": "제주민속촌",
+   "region": "east",
+   "emoji": "🏘️",
+   "lat": 33.315,
+   "lng": 126.822,
+   "extra": true
+  },
+  {
+   "id": "jmoa",
+   "name": "제주도립미술관",
+   "region": "city",
+   "emoji": "🖼️",
+   "lat": 33.4523,
+   "lng": 126.4893,
+   "extra": true
+  },
+  {
+   "id": "bonte",
+   "name": "본태박물관",
+   "region": "south",
+   "emoji": "🏛️",
+   "lat": 33.3036,
+   "lng": 126.3946,
+   "extra": true
+  },
+  {
+   "id": "hellokitty",
+   "name": "헬로키티 아일랜드",
+   "region": "west",
+   "emoji": "🎀",
+   "lat": 33.2896,
+   "lng": 126.3507,
+   "extra": true
+  },
+  {
+   "id": "snoopy",
+   "name": "스누피가든",
+   "region": "city",
+   "emoji": "🐶",
+   "lat": 33.4434,
+   "lng": 126.7834,
+   "extra": true
+  },
+  {
+   "id": "baengnokdam",
+   "name": "한라산 정상(백록담)",
+   "region": "hallasan",
+   "emoji": "⛰️",
+   "lat": 33.3617,
+   "lng": 126.5292,
+   "hike": true
+  },
+  {
+   "id": "gwaneumsa",
+   "name": "한라산(관음사)",
+   "region": "hallasan",
+   "emoji": "🏔️",
+   "lat": 33.4228,
+   "lng": 126.5531,
+   "label": "left"
+  }
+ ],
+ "moveKmh": {
+  "car": 45,
+  "walk": 4,
+  "bike": 15
+ },
+ "themeGroups": [
+  {
+   "emoji": "🥾",
+   "title": "걷기·하이킹·자전거",
+   "items": [
+    {
+     "name": "한라산 등반",
+     "badge": "예약"
+    },
+    {
+     "name": "올레길"
+    },
+    {
+     "name": "자전거 섬 일주"
+    }
+   ],
+   "note": "한라산 정상(백록담) 코스인 성판악·관음사는 미리 탐방 예약을 해야 해요."
+  },
+  {
+   "emoji": "🌊",
+   "title": "액티비티·관람",
+   "items": [
+    {
+     "name": "스쿠버다이빙"
+    },
+    {
+     "name": "승마"
+    },
+    {
+     "name": "카트·ATV"
+    },
+    {
+     "name": "실탄 사격"
+    },
+    {
+     "name": "마라톤",
+     "badge": "매년"
+    },
+    {
+     "name": "축구 관람"
+    }
+   ],
+   "note": "바다를 따라 달리는 마라톤 대회는 해마다 열려요."
+  },
+  {
+   "emoji": "🏛️",
+   "title": "전시·테마파크",
+   "items": [
+    {
+     "name": "민속촌"
+    },
+    {
+     "name": "미술관"
+    },
+    {
+     "name": "박물관"
+    },
+    {
+     "name": "헬로키티 아일랜드·스누피가든"
+    }
+   ]
+  },
+  {
+   "emoji": "🌸",
+   "title": "계절별 즐길 거리",
+   "items": [
+    {
+     "name": "꽃 축제 (봄·가을)"
+    },
+    {
+     "name": "감귤 따기 (겨울)"
+    }
+   ]
+  }
+ ],
+ "topicSpots": {
+  "한라산 등반": [
+   "baengnokdam",
+   "hallasan",
+   "gwaneumsa"
+  ],
+  "올레길": [
+   "seongsan",
+   "udo",
+   "pyoseon",
+   "soesokkak",
+   "saeyeongyo",
+   "jusangjeolli",
+   "sanbangsan",
+   "suwolbong",
+   "panpo",
+   "iho",
+   "hamdeok"
+  ],
+  "자전거 섬 일주": [
+   "iho",
+   "panpo",
+   "suwolbong",
+   "sanbangsan",
+   "jusangjeolli",
+   "beophwan",
+   "saeyeongyo",
+   "soesokkak",
+   "pyoseon",
+   "seopjikoji",
+   "seongsan",
+   "hamdeok"
+  ],
+  "스쿠버다이빙": [
+   "beophwan",
+   "gimnyeongdive",
+   "chagwido",
+   "seongsandive"
+  ],
+  "마라톤": [
+   "run_gujwa",
+   "run_seogwipo",
+   "run_jeju"
+  ],
+  "카트·ATV": [
+   "park981",
+   "wind1947",
+   "deureukumda"
+  ],
+  "승마": [
+   "horsepark",
+   "sanbangride",
+   "deureukumda",
+   "jorangmal"
+  ],
+  "실탄 사격": [
+   "shooting"
+  ],
+  "민속촌": [
+   "folkvillage",
+   "seongeup"
+  ],
+  "미술관": [
+   "jmoa",
+   "leejungseop",
+   "kimtschang",
+   "bunker"
+  ],
+  "박물관": [
+   "bonte",
+   "jejumuseum",
+   "stonepark",
+   "haenyeo",
+   "aerospace",
+   "figure"
+  ],
+  "헬로키티 아일랜드·스누피가든": [
+   "hellokitty",
+   "snoopy"
+  ],
+  "꽃 축제 (봄·가을)": [
+   "hueree",
+   "gasiri",
+   "hallimpark",
+   "jeonnongro",
+   "seongsancanola"
+  ],
+  "축구 관람": [
+   "worldcup"
+  ],
+  "감귤 따기 (겨울)": [
+   "wimi",
+   "aewolcitrus",
+   "pyoseoncitrus"
+  ]
+ },
+ "topicHints": {
+  "한라산 등반": "정상(백록담) 코스인 성판악·관음사는 미리 탐방 예약을 해야 해요.",
+  "올레길": "제주 본섬 21코스와 우도(1-1코스)를 그렸어요. 숫자는 코스 시작점이에요. 한 코스는 보통 15km 안팎, 4~6시간 걸어요.",
+  "자전거 섬 일주": "환상자전거길: 해안을 따라 약 234km, 보통 3~4일에 나눠 달려요. 번호는 도장을 찍는 인증센터 10곳이고, 길을 따라 들르기 좋은 명소도 함께 표시했어요.",
+  "마라톤": "바다를 따라 달리는 대회가 해마다 열려요. 대회가 열려 온 코스 몇 곳을 표시했어요(예시). 날짜와 코스는 해마다 달라요.",
+  "승마": "애월 제주승마공원, 산방산 승마체험, 성산 드르쿰다, 가시리 조랑말체험공원에서 말을 탈 수 있어요.",
+  "실탄 사격": "제주실탄사격장이에요. 실내라 비 오는 날에도 좋아요. 서바이벌 사격은 윈드1947 테마파크(카트·ATV)에서 즐길 수 있어요.",
+  "박물관": "피규어뮤지엄은 서귀포 안덕면 창천리에 있어요. 박물관은 모두 실내라 비 오는 날 좋아요.",
+  "헬로키티 아일랜드·스누피가든": "헬로키티 아일랜드는 서쪽 안덕, 스누피가든은 동쪽 구좌에 있어요. 아이와 함께 가기 좋아요.",
+  "꽃 축제 (봄·가을)": "봄(3~4월)엔 가시리 유채꽃길에서 유채꽃 축제와 걷기대회가, 전농로에서 벚꽃 축제가 열려요. 휴애리는 철마다 꽃이 바뀌어요: 봄 매화, 여름 수국, 가을 핑크뮬리(예시).",
+  "축구 관람": "서귀포 제주월드컵경기장에서 프로축구(제주SK FC)의 홈경기가 열려요. 경기 일정은 구단 안내를 확인하세요.",
+  "감귤 따기 (겨울)": "11~1월 겨울에만 해요(예시)."
+ }
+}
