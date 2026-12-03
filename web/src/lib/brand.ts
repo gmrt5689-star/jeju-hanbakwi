@@ -129,6 +129,7 @@ export const NAV_ITEMS = [
   { href: "/", label: "홈", icon: "home" },
   { href: "/dishes", label: "음식 찾기", icon: "utensils" },
   { href: "/menu", label: "QR 메뉴", icon: "qr" },
+  { href: "/route", label: "동선 짜기", icon: "route" },
   { href: "/explore", label: "탐색", icon: "compass" },
 ] as const;
 
@@ -151,4 +152,20 @@ export const DISHES_PAGE_COPY = {
   byTaste: "맛으로 찾기",
   note: "발표용 예시 사전이에요. 번역은 원어민 검수 전이고, 사진이 없는 요리는 그림 글자로 대신했어요.",
   open: "음식 이름으로 찾아보기 (여러 언어)",
+};
+
+// 동선 짜기(예시) 화면 문구
+export const ROUTE_PAGE_COPY = {
+  title: "동선 짜기",
+  intro: "지도에서 가고 싶은 곳을 누른 순서대로 길을 그어 드려요. 원하면 가장 짧은 순서로 바꿔 드려요.",
+  mapLabel: "제주 지도: 권역별 색과 고를 수 있는 명소",
+  fromAirport: "제주공항에서 출발",
+  optimize: "가장 짧은 순서로 바꾸기",
+  ferryNote: "차로는 못 가요. 성산항에서 배로 약 15분이고, 표 사기·배 기다리기 약 30분을 더했어요. 렌터카는 섬에 들어갈 수 없어요.",
+  canSave: (min: number) => `가장 짧은 순서로 바꾸면 약 ${min}분 줄어요.`,
+  empty: "지도에서 가고 싶은 곳을 눌러 보세요. 2곳 이상 고르면 길이 그려져요.",
+  total: "이동 시간 (차·배 포함, 대략)",
+  reset: "다시 고르기",
+  note: "직선 거리에 1.3배를 곱하고 평균 시속 45km 로 계산한 대략값이에요. 우도는 성산항까지 차, 그다음은 배(⛴ 파란 점선)로 계산해요. 실제 길·교통·배 시간에 따라 달라요.",
+  open: "지도에서 동선 짜 보기",
 };

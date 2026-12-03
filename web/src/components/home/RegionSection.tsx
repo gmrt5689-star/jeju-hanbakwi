@@ -6,11 +6,12 @@
 // 마지막에 권역은 나눠 보는 기준일 뿐 순서대로 돌 필요는 없다는 안내를 덧붙입니다.
 import { Revised } from "@/components/Revised";
 import { useState } from "react";
-import { ArrowLeftRight, Clock, Droplets, Heart, MapPin, Mountain, Plane, Trees, Waves } from "lucide-react";
-import { HOME_COPY } from "@/lib/brand";
+import Link from "next/link";
+import { ArrowLeftRight, Clock, Droplets, Heart, MapPin, Mountain, Plane, Route, Trees, Waves } from "lucide-react";
+import { HOME_COPY, ROUTE_PAGE_COPY } from "@/lib/brand";
 import { NEIGHBOR_HOPS, REGIONS, TRAVEL_MODES, type TravelMode } from "@/lib/homeData";
 import { formatMinutes } from "@/lib/travelTime";
-import { chip } from "@/components/ui";
+import { btnPrimary, chip } from "@/components/ui";
 
 export function RegionSection() {
   const [mode, setMode] = useState<TravelMode>("car");
@@ -99,6 +100,14 @@ export function RegionSection() {
         <Heart size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
         {HOME_COPY.regionsTasteNote}
       </p>
+
+      {/* 1시간 섬을 직접 해 보기: 지도에서 명소를 골라 가장 짧은 동선을 그려 봅니다. */}
+      <div className="flex justify-center">
+        <Link href="/route" className={btnPrimary}>
+          <Route size={16} aria-hidden="true" />
+          {ROUTE_PAGE_COPY.open}
+        </Link>
+      </div>
     </section>
   );
 }

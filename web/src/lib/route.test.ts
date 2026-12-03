@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vitest";
+import { MAP_BOUNDS, REGION_GLOW, ROADS, ROUTE_REGIONS, ROUTE_SPOTS } from "./routeData";
+import { bestOrder, distanceKm, driveMinutes, legBetween, project, tourLength, type LatLng } from "./route";
+import { FERRY } from "./routeData";
+
+const airport: LatLng = { lat: 33.5113, lng: 126.493 };
+const seongsan: LatLng = { lat: 33.4581, lng: 126.9425 };
+const sanbang: LatLng = { lat: 33.2389, lng: 126.311 };
+
+describe("거리", () => {
+  it("제주공항 → 성산일출봉 은 직선 약 42km", () => {
+    expect(distanceKm(airport, seongsan)).toBeGreaterThan(40);
+    expect(distanceKm(airport, seongsan)).toBeLessThan(44);
+  });
+
+  it("같은 곳은 0, 순서를 바꿔도 같다", () => {
+    expect(distanceKm(airport, airport)).toBe(0);
+    expect(distanceKm(airport, sanbang)).toBeCloseTo(distanceKm(sanbang, airport), 6);
+  });
+});
+
+describe("가장 짧은 순서", () => {
+  it("한 줄로 놓인 점은 가까운 쪽부터 차례로 간다", () => {
+    const line = [3, 1, 4, 2].map((x) => ({ lat: 33.4, lng: 126.0 + x * 0.1 }));
+    const start = { lat: 33.4, lng: 126.0 };
+    expect(bestOrder(start, line).map((i) => line[i].lng)).toEqual([126.1, 126.2, 126.3, 126.4]);
+  });
+
+  it("모든 순서를 따져 본 결과가 입력 순서보다 길지 않다", () => {
+    const pts = [seongsan, sanbang, { lat: 33.2447, lng: 126.5594 }, { lat: 33.4887, lng: 126.8095 }];
+    const best = bestOrder(airport, pts);
+    expect(tourLength(airport, pts, best)).toBeLessThanOrEqual(tourLength(airport, pts, [0, 1, 2, 3]));
+    expect([...best].sort()).toEqual([0, 1, 2, 3]);
+  });
+
+  it("9곳 이상이어도 모든 곳을 한 번씩 들른다", () => {
+    const pts = Array.from({ length: 10 }, (_, i) => ({ lat: 33.3 + (i % 3) * 0.05, lng: 126.2 + i * 0.07 }));
+    const order = bestOrder(airport, pts);
+    expect([...order].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  });
+
+  it("0곳·1곳도 깨지지 않는다", () => {
+    expect(bestOrder(airport, [])).toEqual([]);
+    expect(bestOrder(airport, [seongsan])).toEqual([0]);
+  });
+});
+
+describe("시간과 지도 좌표", () => {
+  it("45km 를 1.3배 돌아가면 약 78분", () => {
+    expect(driveMinutes(45)).toBe(78);
+  });
+
+  it("범위의 왼쪽 위는 (0,0), 오른쪽 아래는 (width,height)", () => {
+    const b = { minLat: 33, maxLat: 34, minLng: 126, maxLng: 127 };
+    expect(project({ lat: 34, lng: 126 }, b, 100, 50)).toEqual({ x: 0, y: 0 });
+    expect(project({ lat: 33, lng: 127 }, b, 100, 50)).toEqual({ x: 100, y: 50 });
+  });
+});
+
+describe("동선 지도 데이터", () => {
+  it("모든 명소가 지도 범위 안에 있고, 자기 권역 상자 안에 있다", () => {
+    for (const s of ROUTE_SPOTS) {
+      expect(s.lat >= MAP_BOUNDS.minLat && s.lat <= MAP_BOUNDS.maxLat && s.lng >= MAP_BOUNDS.minLng && s.lng <= MAP_BOUNDS.maxLng, s.id).toBe(true);
+      const box = ROUTE_REGIONS.find((r) => r.id === s.region)!.box;
+      expect(s.lat >= box.minLat && s.lat <= box.maxLat && s.lng >= box.minLng && s.lng <= box.maxLng, s.id).toBe(true);
+    }
+  });
+
+  it("명소 id 가 겹치지 않는다", () => {
+    expect(new Set(ROUTE_SPOTS.map((s) => s.id)).size).toBe(ROUTE_SPOTS.length);
+  });
+});
+
+describe("배로 가는 섬(우도)", () => {
+  const udo = { lat: 33.5003, lng: 126.955 };
+  it("섬으로 가는 구간은 항구까지 차 + 배 15분 + 대기 30분, 차 거리는 항구까지만", () => {
+    const leg = legBetween(seongsan, udo, FERRY, false, true);
+    expect(leg.ferry).toBe(true);
+    expect(leg.km).toBeCloseTo(distanceKm(seongsan, FERRY.port), 6);
+    expect(leg.minutes).toBe(driveMinutes(distanceKm(seongsan, FERRY.port)) + 45);
+    expect(leg.via).toEqual(FERRY.port);
+  });
+
+  it("섬에서 나오는 구간도 똑같이 배를 탄다", () => {
+    expect(legBetween(udo, airport, FERRY, true, false).ferry).toBe(true);
+  });
+
+  it("섬이 아닌 구간은 차로만", () => {
+    const leg = legBetween(airport, seongsan, FERRY, false, false);
+    expect(leg.ferry).toBe(false);
+    expect(leg.minutes).toBe(driveMinutes(distanceKm(airport, seongsan)));
+  });
+});
+
+describe("큰길·권역 색 데이터", () => {
+  const inside = (p: LatLng) => p.lat >= MAP_BOUNDS.minLat && p.lat <= MAP_BOUNDS.maxLat && p.lng >= MAP_BOUNDS.minLng && p.lng <= MAP_BOUNDS.maxLng;
+  it("큰길은 두 점 이상이고 모두 지도 안, 이름표 위치가 점 범위 안", () => {
+    for (const r of ROADS) {
+      expect(r.points.length, r.name).toBeGreaterThan(1);
+      expect(r.points.every(inside), r.name).toBe(true);
+      expect(r.labelAt < r.points.length, r.name).toBe(true);
+    }
+    expect(ROADS.map((r) => r.name)).toEqual(expect.arrayContaining(["5·16도로", "평화로"]));
+  });
+
+  it("권역 색 중심은 그 권역 상자 안에 있다", () => {
+    for (const r of ROUTE_REGIONS) {
+      const c = REGION_GLOW[r.id].center;
+      expect(c.lat >= r.box.minLat && c.lat <= r.box.maxLat && c.lng >= r.box.minLng && c.lng <= r.box.maxLng, r.id).toBe(true);
+    }
+  });
+});
