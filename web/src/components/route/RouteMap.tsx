@@ -23,7 +23,6 @@ const ringPath = toPath(COASTLINE.map((p) => ({ lat: MID.lat + (p.lat - MID.lat)
 // 권역 모양 → 그림 경로. 절벽이 솟는 높이(지도 픽셀)
 const shapePath = (id: RegionId) => toPath(REGION_SHAPE[id], true);
 const CLIFF = 24;
-const ROAD_FILL = "color-mix(in srgb, var(--color-primary) 30%, white)";
 // 입장 상태 색: 가능(청록) · 곧 마감(주황) · 마감/열기 전(회색) · 휴무(경고)
 const STATE_COLOR: Record<OpenState, string> = {
   open: "var(--color-secondary)",
@@ -69,6 +68,7 @@ export function RouteMap() {
     else segments.push({ a: lastStop, b: AIRPORT, ferry: false });
   }
   const usesFerry = segments.some((g) => g.ferry);
+  const onTrail = trailsFor(topic).length > 0;
   const orderOf = (id: string) => route.findIndex((s) => s.id === id);
   // 주제를 눌렀을 때만 그 장소들을 띄웁니다(평소엔 비어 있음 → 기존 지도 그대로).
   const focus = focusIds(topic);
@@ -103,14 +103,17 @@ export function RouteMap() {
           </g>
           <path d={coastPath} fill="none" stroke="var(--color-ink)" strokeOpacity={0.35} strokeWidth={2} />
 
-          {/* 큰길: 회색 테두리 위에 안쪽 색을 겹쳐 도로처럼 보이게 */}
+          {/* 큰길: 짙은 테두리 위에 아스팔트 색, 가운데에 노란 점선을 겹쳐 도로처럼 */}
           <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path d={ringPath} stroke="var(--color-muted)" strokeOpacity={0.45} strokeWidth={7} />
-            <path d={ringPath} stroke="white" strokeWidth={4} />
+            {/* 일주도로: 큰길과 다른 색(섬을 한 바퀴 도는 특별한 길) */}
+            <path d={ringPath} stroke="var(--map-ring-edge)" strokeWidth={8} />
+            <path d={ringPath} stroke="var(--map-ring)" strokeWidth={5.5} />
+            <path d={ringPath} stroke="white" strokeOpacity={0.9} strokeWidth={1.2} strokeDasharray="7 6" />
             {ROADS.map((r) => (
               <g key={r.name}>
-                <path d={toPath(r.points)} stroke="var(--color-muted)" strokeOpacity={0.5} strokeWidth={9} />
-                <path d={toPath(r.points)} stroke={ROAD_FILL} strokeWidth={6} />
+                <path d={toPath(r.points)} stroke="var(--map-road-edge)" strokeWidth={9} />
+                <path d={toPath(r.points)} stroke="var(--map-road)" strokeWidth={6.5} />
+                <path d={toPath(r.points)} stroke="var(--map-road-line)" strokeWidth={1.5} strokeDasharray="9 6" />
               </g>
             ))}
           </g>
@@ -189,22 +192,10 @@ export function RouteMap() {
           {/* 올레길 · 자전거길: 주제를 골랐을 때만. 번호는 코스 시작점 / 인증센터 */}
           {trailsFor(topic).map((k) => {
             const t = TRAILS[k];
-            const marks = t.loopLabel ? [...t.marks, t.loopLabel] : t.marks;
             return (
               <g key={k} aria-label={t.name}>
                 <path d={toPath(t.marks, true)} fill="none" stroke={t.color} strokeWidth={3.5} strokeDasharray="7 5" strokeLinejoin="round" />
                 {t.loop && <path d={toPath(t.loop, true)} fill="none" stroke={t.color} strokeWidth={3} strokeDasharray="5 4" />}
-                {marks.map((m) => {
-                  const p = xy(m);
-                  return (
-                    <g key={m.label} transform={`translate(${p.x},${p.y})`}>
-                      <circle r={m.label.length > 2 ? 12 : 9} fill="white" stroke={t.color} strokeWidth={2} />
-                      <text y={3.5} textAnchor="middle" fontSize={9} fontWeight={800} fill={t.color}>
-                        {m.label}
-                      </text>
-                    </g>
-                  );
-                })}
               </g>
             );
           })}
@@ -265,11 +256,13 @@ export function RouteMap() {
             const inTopic = focus.includes(s.id);
             // 다른 권역을 띄웠으면 이 명소는 흐리게(고른 곳은 그대로)
             const dim = !topic && !on && regionLook(region, s.region) === "dim";
+            // 올레길·자전거길을 볼 때는 코스 번호(도장 자리)가 주인공: 명소는 작고 옅게(고른 곳은 그대로)
+            const small = onTrail && !on;
             return (
               <g
                 key={s.id}
-                transform={`translate(${p.x},${p.y})`}
-                opacity={dim ? 0.3 : 1}
+                transform={`translate(${p.x},${p.y})${small ? " scale(0.6)" : ""}`}
+                opacity={dim ? 0.3 : small ? 0.4 : 1}
                 style={{ transition: "opacity 300ms ease" }}
                 role="button"
                 tabIndex={0}
@@ -297,6 +290,27 @@ export function RouteMap() {
                   textAnchor={s.label === "left" ? "end" : "middle"} fontSize={13} fontWeight={on ? 800 : 600} fill="var(--color-ink)" paintOrder="stroke" stroke="white" strokeWidth={4}>
                   {s.name}
                 </text>
+              </g>
+            );
+          })}
+
+          {/* 올레길 · 자전거길 번호(코스 시작점 / 인증센터 = 도장 자리): 명소보다 위에, 크게 */}
+          {trailsFor(topic).map((k) => {
+            const t = TRAILS[k];
+            const marks = t.loopLabel ? [...t.marks, t.loopLabel] : t.marks;
+            return (
+              <g key={k} pointerEvents="none">
+                {marks.map((m) => {
+                  const p = xy(m);
+                  return (
+                    <g key={m.label} transform={`translate(${p.x},${p.y})`}>
+                      <circle r={m.label.length > 2 ? 17 : 14} fill="white" stroke={t.color} strokeWidth={3} />
+                      <text y={5} textAnchor="middle" fontSize={14} fontWeight={800} fill={t.color}>
+                        {m.label}
+                      </text>
+                    </g>
+                  );
+                })}
               </g>
             );
           })}
