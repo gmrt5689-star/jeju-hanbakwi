@@ -4,11 +4,12 @@
 // 손님의 언어로 "지금 들어갈 수 있는지 · 붐비는지 · 언제 여는지" 를 한눈에 보여 주는 것이 목적입니다.
 // 지금 시각으로 계산하므로 브라우저에서만 그립니다(PlaceGuideClient 참고).
 import { useState } from "react";
-import { Clock, ShieldCheck, TriangleAlert, Users } from "lucide-react";
+import { Clock, Languages, ShieldCheck, TriangleAlert, Users } from "lucide-react";
 import { LANG_LABEL, MENU_LANGS, type MenuLang } from "@/lib/menuData";
 import { statusAt, type OpenState } from "@/lib/openStatus";
 import { PLACE_NAMES, PLACE_NOTES, PLACE_UI, statusText } from "@/lib/placeI18n";
 import { ROUTE_SPOTS, SPOT_SCHEDULES } from "@/lib/routeData";
+import { browserLang, TRAIL_GUIDE_UI } from "@/lib/trailGuide";
 
 const STATE_BG: Record<OpenState, string> = {
   open: "var(--color-secondary)",
@@ -19,8 +20,10 @@ const STATE_BG: Record<OpenState, string> = {
 };
 
 export function PlaceGuide({ id, initialLang }: { id: string; initialLang?: string | null }) {
-  const start = MENU_LANGS.includes(initialLang as MenuLang) ? (initialLang as MenuLang) : "en";
-  const [lang, setLang] = useState<MenuLang>(start);
+  // 주소에 ?lang= 이 없으면 휴대폰 언어로(QR 길 안내와 같은 규칙)
+  const fromUrl = MENU_LANGS.includes(initialLang as MenuLang);
+  const [lang, setLang] = useState<MenuLang>(() => (fromUrl ? (initialLang as MenuLang) : browserLang(navigator.languages ?? [navigator.language])));
+  const [auto, setAuto] = useState(!fromUrl);
   const [now] = useState(() => new Date());
   const spot = ROUTE_SPOTS.find((s) => s.id === id)!;
   const schedule = SPOT_SCHEDULES[id];
@@ -57,13 +60,22 @@ export function PlaceGuide({ id, initialLang }: { id: string; initialLang?: stri
               role="radio"
               aria-checked={lang === l}
               lang={l}
-              onClick={() => setLang(l)}
+              onClick={() => {
+                setLang(l);
+                setAuto(false);
+              }}
               className={`rounded-pill py-1.5 text-xs font-semibold transition-colors ${lang === l ? "bg-primary text-white shadow" : "text-muted hover:text-ink"}`}
             >
               {LANG_LABEL[l]}
             </button>
           ))}
         </div>
+        {auto && (
+          <p className="mt-1 flex items-center justify-center gap-1 text-[11px] text-muted">
+            <Languages size={12} aria-hidden="true" />
+            {TRAIL_GUIDE_UI[lang].auto}
+          </p>
+        )}
       </div>
 
       <div className="space-y-4 p-5">

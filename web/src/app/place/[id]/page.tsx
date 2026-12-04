@@ -1,4 +1,4 @@
-// QR 로 여는 관광지 안내(예시). 관광지 입구 안내판의 QR 이 이 주소(/place/명소?lang=언어)를 담습니다.
+// QR 로 여는 관광지 안내(예시). 관광지 입구 안내판의 QR 이 이 주소(/place/명소?lang=언어)를 담습니다. 언어가 없으면 휴대폰 언어로 열립니다.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
