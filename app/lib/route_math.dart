@@ -361,3 +361,17 @@ List<({double x, double y})> spreadApart(List<({double x, double y})> points, do
   }
   return [for (var i = 0; i < xs.length; i++) (x: xs[i], y: ys[i])];
 }
+
+/// 길의 진행 방향을 보여 줄 화살표 자리: 이웃한 두 점의 한가운데와 그 방향(라디안, 오른쪽 0 · 아래 +). 웹 legArrows 와 같은 계산.
+/// [closed] 면 마지막 점 → 첫 점 구간도 넣습니다(섬 한 바퀴). 같은 자리 두 점은 방향이 없어 뺍니다.
+List<({double x, double y, double angle})> legArrows(List<({double x, double y})> points, {required bool closed}) {
+  final n = points.length;
+  final out = <({double x, double y, double angle})>[];
+  for (var i = 0; i < (closed ? n : n - 1); i++) {
+    final a = points[i];
+    final b = points[(i + 1) % n];
+    if (a.x == b.x && a.y == b.y) continue;
+    out.add((x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, angle: math.atan2(b.y - a.y, b.x - a.x)));
+  }
+  return out;
+}

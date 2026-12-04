@@ -86,6 +86,32 @@ void main() {
     });
   });
 
+  group('legArrows (길 방향 화살표, 웹과 같은 계산)', () {
+    test('두 점 사이 한가운데에 진행 방향으로, 닫힌 길은 마지막 → 처음도', () {
+      final pts = [(x: 0.0, y: 0.0), (x: 10.0, y: 0.0), (x: 10.0, y: 10.0)];
+      final open = legArrows(pts, closed: false);
+      expect(open.map((a) => (a.x, a.y)), [(5.0, 0.0), (10.0, 5.0)]);
+      expect(open[1].angle, closeTo(math.pi / 2, 1e-9));
+      expect(legArrows(pts, closed: true), hasLength(3));
+      expect(legArrows([(x: 1.0, y: 1.0), (x: 1.0, y: 1.0)], closed: false), isEmpty);
+    });
+
+    test('정석 방향: 올레는 시계 방향, 자전거는 시계 반대 방향', () {
+      final r = RouteContent.fromJson(routeJson);
+      double turn(String k) {
+        final p = [for (final m in r.trails[k]!.marks) project(m.at, r.bounds, 800, 560)];
+        var sum = 0.0;
+        for (var i = 0; i < p.length; i++) {
+          final b = p[(i + 1) % p.length];
+          sum += p[i].x * b.y - b.x * p[i].y;
+        }
+        return sum;
+      }
+      expect(turn('olle'), greaterThan(0));
+      expect(turn('bike'), lessThan(0));
+    });
+  });
+
   group('spreadApart (지도 아이콘 겹침 풀기, 웹과 같은 값)', () {
     double gap(({double x, double y}) a, ({double x, double y}) b) => math.sqrt(math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2));
 

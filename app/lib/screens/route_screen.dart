@@ -415,9 +415,30 @@ class _MapPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round;
       canvas.drawPath(line([for (final m in trail.marks) m.at], close: true), stroke);
       if (trail.loop.isNotEmpty) canvas.drawPath(line(trail.loop, close: true), stroke);
+      // 정석 이동 방향: 구간 한가운데 화살표(올레는 1코스부터 시계 방향, 자전거는 용두암부터 시계 반대 방향)
+      final arrowFill = Paint()..color = trailColor(key!);
+      final arrowEdge = Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..strokeJoin = StrokeJoin.round;
+      final head = Path()
+        ..moveTo(-6, -7)
+        ..lineTo(8, 0)
+        ..lineTo(-6, 7)
+        ..lineTo(-2.5, 0)
+        ..close();
+      for (final a in legArrows([for (final m in trail.marks) (x: o(m.at).dx, y: o(m.at).dy)], closed: true)) {
+        canvas.save();
+        canvas.translate(a.x, a.y);
+        canvas.rotate(a.angle);
+        canvas.drawPath(head, arrowFill);
+        canvas.drawPath(head, arrowEdge);
+        canvas.restore();
+      }
       // 찍은 칸은 그 구간 선을 길 색으로 굵게 칠합니다(방금 찍은 칸은 _StampPop 이 그려지듯).
       final ink = Paint()
-        ..color = trailColor(key!).withValues(alpha: 0.85)
+        ..color = trailColor(key).withValues(alpha: 0.85)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 6
         ..strokeCap = StrokeCap.round
