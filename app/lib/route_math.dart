@@ -376,3 +376,11 @@ List<({double x, double y, double angle})> legArrows(List<({double x, double y})
   }
   return out;
 }
+
+/// QR 길 안내가 있는 주제 → 웹 화면 주소(/trail/길). 웹 lib/trailGuide.ts 의 TOPIC_GUIDE 와 같은 짝.
+/// 웹 화면이 휴대폰 언어로 자동으로 열리므로, 앱은 주소만 만들어 브라우저로 엽니다. 다른 주제는 null.
+String? trailGuideUrl(String webUrl, String? topic) {
+  const keys = {'한라산 등반': 'hallasan', '올레길': 'olle', '자전거 섬 일주': 'bike'};
+  final key = keys[topic];
+  return key == null ? null : '$webUrl/trail/$key';
+}

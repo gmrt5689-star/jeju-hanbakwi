@@ -18,6 +18,8 @@ class Brand {
   static const String trailLeftTime = '남은 시간';
   static const String stampComplete = '한 바퀴 완주! 🎉';
   static const String stampReset = '도장 모두 지우기';
+  // 한라산·올레·자전거: 현장 QR 을 찍으면 열리는 웹 길 안내(손님 휴대폰 언어로)
+  static const String trailGuideOpen = 'QR 길 안내 보기 · 5개 언어';
   // 길 난이도: 올레는 제주올레 공식 ★ 1~3개, 자전거는 공식 등급이 없어 대략값
   static const List<String> levelNames = ['쉬움', '보통', '어려움'];
   static const Map<String, String> levelNote = {

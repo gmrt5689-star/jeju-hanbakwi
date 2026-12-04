@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app_scope.dart';
 import '../brand.dart';
+import '../config.dart';
 import '../controllers/content_controllers.dart';
 import '../controllers/stamp_store.dart';
 import '../models/content.dart';
@@ -704,6 +705,17 @@ class _Themes extends StatelessWidget {
           const SizedBox(height: 8),
           Text(content.topicHints[c.topic] ?? (c.focus.isEmpty ? '지도에는 아직 넣지 않았어요.' : ''),
               style: const TextStyle(color: AppColors.muted)),
+          // 한라산·올레·자전거: 현장 QR 을 찍으면 열리는 웹 길 안내(휴대폰 언어로 자동)
+          if (trailGuideUrl(Config.webUrl, c.topic) case final url?)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: AppColors.ink, visualDensity: VisualDensity.compact),
+                onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+                icon: const Icon(Icons.qr_code, size: 16),
+                label: const Text(Brand.trailGuideOpen, style: TextStyle(fontSize: 12)),
+              ),
+            ),
           // 올레길: 혼자 걷는 손님을 위한 안심 콜센터(누르면 전화 앱으로)
           if (trailOf(c.topic) == 'olle') _OlleCall(content: content),
           if (trailOf(c.topic) case final key? when c.stampCellsOf(key).isNotEmpty)

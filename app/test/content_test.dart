@@ -96,6 +96,14 @@ void main() {
     expect([for (final c in bike) c.level], [1, 1, 1, 3, 2, 2, 1, 1, 1, 1]);
   });
 
+  test('QR 길 안내 주소: 한라산·올레·자전거만, 나머지 주제는 없음', () {
+    expect(trailGuideUrl('http://w', '한라산 등반'), 'http://w/trail/hallasan');
+    expect(trailGuideUrl('http://w', '올레길'), 'http://w/trail/olle');
+    expect(trailGuideUrl('http://w', '자전거 섬 일주'), 'http://w/trail/bike');
+    expect(trailGuideUrl('http://w', '카트·ATV'), isNull);
+    expect(trailGuideUrl('http://w', null), isNull);
+  });
+
   group('legArrows (길 방향 화살표, 웹과 같은 계산)', () {
     test('두 점 사이 한가운데에 진행 방향으로, 닫힌 길은 마지막 → 처음도', () {
       final pts = [(x: 0.0, y: 0.0), (x: 10.0, y: 0.0), (x: 10.0, y: 10.0)];
@@ -477,6 +485,7 @@ void main() {
     expect(find.textContaining('0/22 코스 · 0%'), findsOneWidget);
     expect(find.textContaining('안심 콜센터 ☎ 064-762-2190'), findsOneWidget);
     expect(find.textContaining('Safety Call Center ☎ +82-64-762-2190'), findsOneWidget);
+    expect(find.text('QR 길 안내 보기 · 5개 언어'), findsOneWidget);
     // 짧게 누르면 안 찍힘
     await tester.tap(find.text('1-1코스'), warnIfMissed: false);
     await tester.pumpAndSettle();
