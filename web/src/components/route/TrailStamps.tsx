@@ -9,6 +9,8 @@ import type { useHoldPress } from "@/hooks/useHoldPress";
 import { hoursText, type StampCell, type StampProgress, type TrailKey } from "@/lib/trailStamps";
 
 const COPY = ROUTE_PAGE_COPY.stamps;
+// 난이도 점 색(globals.css 의 --level-*): 1 쉬움 · 2 보통 · 3 어려움
+const LEVEL_COLOR = ["", "var(--level-easy)", "var(--level-mid)", "var(--level-hard)"];
 
 type Props = {
   k: TrailKey;
@@ -61,10 +63,11 @@ export function TrailStamps({ k, cells, done, progress: p, onToggle, onClear, ho
                 // 꾹 누르면 찍기·지우기, 찍힌 칸은 짧게 눌러도 지워집니다.
                 {...hold.bind(c.id, on ? () => onToggle(c.id) : undefined)}
                 aria-pressed={on}
-                title={`${c.from} → ${c.to} · ${c.km}km · ${hoursText(c.hours)}`}
+                title={`${c.from} → ${c.to} · ${c.km}km · ${hoursText(c.hours)}${c.level ? ` · 난이도 ${COPY.levels[c.level - 1]}` : ""}`}
                 className={`select-none rounded-pill border-2 px-2 py-0.5 text-xs font-bold tabular-nums transition-colors ${c.id === fresh ? "stamp-pop" : ""}`}
                 style={on ? { background: color, borderColor: "var(--stamp-ink)", color: "white", WebkitTouchCallout: "none" } : { borderColor: color, color, background: fill, WebkitTouchCallout: "none" }}
               >
+                {c.level && <span className="mr-1 inline-block size-2 rounded-full align-middle ring-1 ring-white" style={{ background: LEVEL_COLOR[c.level] }} aria-label={`난이도 ${COPY.levels[c.level - 1]}`} />}
                 {on ? "✓ " : ""}
                 {c.label}
               </button>
@@ -72,6 +75,18 @@ export function TrailStamps({ k, cells, done, progress: p, onToggle, onClear, ho
           );
         })}
       </ul>
+      {/* 난이도 점의 뜻(올레만) */}
+      {cells.some((c) => c.level) && (
+        <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted">
+          {COPY.levels.map((name, i) => (
+            <span key={name} className="inline-flex items-center gap-1">
+              <span className="inline-block size-2 rounded-full" style={{ background: LEVEL_COLOR[i + 1] }} aria-hidden="true" />
+              {name}
+            </span>
+          ))}
+          <span>· {COPY.levelNote}</span>
+        </p>
+      )}
       {p.count > 0 && (
         <button type="button" onClick={onClear} className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-ink">
           <RotateCcw size={12} aria-hidden="true" />

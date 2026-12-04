@@ -206,6 +206,9 @@ export const ROUTE_PAGE_COPY = {
     leftTime: "남은 시간",
     complete: "한 바퀴 완주! 🎉",
     reset: "도장 모두 지우기",
+    // 칩 앞 점 색: 올레 코스 난이도(제주올레 공식 ★ 1~3개)
+    levels: ["쉬움", "보통", "어려움"],
+    levelNote: "점 색은 제주올레 공식 난이도(★ 1~3개)예요.",
   },
 };
 

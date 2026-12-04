@@ -31,6 +31,9 @@
   --chart-domestic: #2f5d8c; /* 내국인 (짙은 파랑) */
   --chart-western: #6d4bc3; /* 서구권 (보라) */
   --map-olle: #2b8fd6; /* 동선 지도의 올레길 (파랑) */
+  --level-easy: #16a34a; /* 길 난이도 쉬움 (초록) */
+  --level-mid: #d97706; /* 길 난이도 보통 (주황) */
+  --level-hard: #dc2626; /* 길 난이도 어려움 (빨강) */
   --map-bike: #d9467a; /* 동선 지도의 환상자전거길 (분홍) */
   --map-hallasan: #3f8f4a; /* 동선 지도의 한라산 권역 (숲 초록) */
   --stamp-ink: #d63a2f; /* 올레·자전거 도장의 인주 (빨강) */

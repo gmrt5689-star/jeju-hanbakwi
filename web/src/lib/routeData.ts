@@ -91,8 +91,9 @@ export const RING_ROAD_NAME = "일주도로";
 export type TrailMark = LatLng & { label: string; name: string };
 const mark = (label: string, name: string, lat: number, lng: number): TrailMark => ({ label, name, lat, lng });
 /** 한 구간(marks[i] → 다음 점)의 길이와 보통 걸리는 시간(시간, [짧게, 길게]). */
-export type TrailLeg = { km: number; hours: [number, number] };
-const leg = (km: number, lo: number, hi = lo): TrailLeg => ({ km, hours: [lo, hi] });
+/** level: 난이도 1 쉬움 · 2 보통 · 3 어려움(올레만, 제주올레 공식 ★ 개수). */
+export type TrailLeg = { km: number; hours: [number, number]; level?: 1 | 2 | 3 };
+const leg = (km: number, lo: number, hi = lo, level?: 1 | 2 | 3): TrailLeg => (level ? { km, hours: [lo, hi], level } : { km, hours: [lo, hi] });
 export const TRAILS: Record<
   "olle" | "bike",
   { name: string; color: string; marks: TrailMark[]; loop?: LatLng[]; loopLabel?: TrailMark; legs: TrailLeg[]; loopLeg?: TrailLeg; legsNote: string }
@@ -131,12 +132,13 @@ export const TRAILS: Record<
     }),
     loopLabel: mark("1-1", "우도(천진항)", 33.4875, 126.9655),
     // 코스별 길이·걷는 시간(n코스 = n번 점에서 다음 점까지). 3·15코스는 A 기준.
+    // 마지막 숫자는 난이도: jejuolle.org 코스 안내의 ★ 개수(2026-12 확인). 3-A·9코스만 ★★★, 6·21코스는 ★.
     legs: [
-      leg(15.1, 4, 5), leg(15.8, 4, 5), leg(20.9, 6, 7), leg(19, 5, 6), leg(13.4, 4, 5), leg(10.1, 4, 5), leg(12.9, 3, 4),
-      leg(20, 5, 6), leg(12, 3, 4), leg(15.6, 5, 6), leg(17.3, 5, 6), leg(17.5, 5, 6), leg(14.8, 4, 5), leg(19.9, 6, 7),
-      leg(15.5, 5, 6), leg(14.8, 5, 6), leg(19.5, 6, 7), leg(18.7, 6, 7), leg(19.4, 6, 7), leg(17.4, 5, 6), leg(11.3, 3, 4),
+      leg(15.1, 4, 5, 2), leg(15.8, 4, 5, 2), leg(20.9, 6, 7, 3), leg(19, 5, 6, 2), leg(13.4, 4, 5, 2), leg(10.1, 4, 5, 1), leg(12.9, 3, 4, 2),
+      leg(20, 5, 6, 2), leg(12, 3, 4, 3), leg(15.6, 5, 6, 2), leg(17.3, 5, 6, 2), leg(17.5, 5, 6, 2), leg(14.8, 4, 5, 2), leg(19.9, 6, 7, 2),
+      leg(15.5, 5, 6, 2), leg(14.8, 5, 6, 2), leg(19.5, 6, 7, 2), leg(18.7, 6, 7, 2), leg(19.4, 6, 7, 2), leg(17.4, 5, 6, 2), leg(11.3, 3, 4, 1),
     ],
-    loopLeg: leg(13.2, 4, 5),
+    loopLeg: leg(13.2, 4, 5, 2),
     legsNote: "코스별 거리·시간은 안내 자료의 보통 값(3·15코스는 A 기준)이에요. 실제는 걸음과 날씨에 따라 달라요.",
   },
   // 제주 환상자전거길: 해안을 따라 약 234km. 번호는 인증센터 10곳(용두암에서 시계 반대 방향).
