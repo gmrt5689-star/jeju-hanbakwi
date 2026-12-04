@@ -3,6 +3,7 @@
 import { Revised } from "@/components/Revised";
 import { HOME_COPY } from "@/lib/brand";
 import { EAST_BUNDLE_IDS, EAST_SPOTS, NORTH_BUNDLE_IDS, NORTH_SPOTS, SEOLMUNDAE_STORY, SOUTH_BUNDLE_IDS, SOUTH_SPOTS, WEST_BUNDLE_IDS, WEST_SPOTS } from "@/lib/homeData";
+import { RegionMapView } from "./RegionMapView";
 import { RegionQr } from "./RegionQr";
 import { SpotCards } from "./SpotCard";
 
@@ -22,6 +23,12 @@ export function LegendSection() {
             {text}
           </p>
         ))}
+      </div>
+
+      {/* 권역별 지도: 서부 소개 바로 위에 두어, 지도로 전체를 본 뒤 권역마다 살펴보게 합니다. */}
+      <div id="legend-map" className="scroll-mt-28 space-y-2 pt-2">
+        <h3 className="font-bold">{HOME_COPY.regionMapTitle}</h3>
+        <RegionMapView />
       </div>
 
       {/* 서쪽에 가까이 모인 네 곳을 한 묶음으로 보여 줘서 하루 코스로 떠올리게 합니다. */}
