@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hoursText, parseStamps, stampCells, stampProgress, toggleStamp } from "./trailStamps";
+import { holdRatio, hoursText, parseStamps, STAMP_HOLD_MS, stampCells, stampPath, stampProgress, toggleStamp } from "./trailStamps";
 
 describe("도장 칸", () => {
   it("올레는 21코스(340.9km) + 우도 1-1(13.2km) = 354.1km", () => {
@@ -63,5 +63,22 @@ describe("찍기 · 지우기 · 저장", () => {
     expect(parseStamps("{oops", cells)).toEqual([]);
     expect(parseStamps('{"a":1}', cells)).toEqual([]);
     expect(parseStamps('["①","①","x",3,"⑤"]', cells)).toEqual(["①", "⑤"]);
+  });
+});
+
+describe("꾹 눌러 찍기", () => {
+  it("누른 시간만큼 0→1 로 차고, 넘치면 1", () => {
+    expect(STAMP_HOLD_MS).toBe(2000);
+    expect(holdRatio(0)).toBe(0);
+    expect(holdRatio(1000)).toBe(0.5);
+    expect(holdRatio(5000)).toBe(1);
+    expect(holdRatio(-10)).toBe(0);
+  });
+
+  it("칠할 선: 그 도장 → 다음 도장, 마지막은 처음으로, 우도는 고리", () => {
+    expect(stampPath("olle", "1").map((p) => p.lat)).toEqual([33.481, 33.4513]);
+    expect(stampPath("bike", "⑩")[1]).toMatchObject({ lat: 33.5163 }); // ⑩ → ① 용두암
+    expect(stampPath("olle", "1-1")).toHaveLength(13);
+    expect(stampPath("olle", "99")).toEqual([]);
   });
 });

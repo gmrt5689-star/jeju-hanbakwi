@@ -5,13 +5,25 @@
 import { RotateCcw, Stamp } from "lucide-react";
 import { ROUTE_PAGE_COPY } from "@/lib/brand";
 import { TRAILS } from "@/lib/routeData";
+import type { useHoldPress } from "@/hooks/useHoldPress";
 import { hoursText, type StampCell, type StampProgress, type TrailKey } from "@/lib/trailStamps";
 
 const COPY = ROUTE_PAGE_COPY.stamps;
 
-type Props = { k: TrailKey; cells: StampCell[]; done: string[]; progress: StampProgress; onToggle: (id: string) => void; onClear: () => void };
+type Props = {
+  k: TrailKey;
+  cells: StampCell[];
+  done: string[];
+  progress: StampProgress;
+  onToggle: (id: string) => void;
+  onClear: () => void;
+  /** 꾹 누르기(지도 번호와 같은 것) */
+  hold: ReturnType<typeof useHoldPress>;
+  /** 방금 찍은 칸(번쩍 효과) */
+  fresh: string | null;
+};
 
-export function TrailStamps({ k, cells, done, progress: p, onToggle, onClear }: Props) {
+export function TrailStamps({ k, cells, done, progress: p, onToggle, onClear, hold, fresh }: Props) {
   const color = TRAILS[k].color;
   return (
     <section className="space-y-2 rounded-xl bg-sand p-3" aria-label={COPY.title[k]}>
@@ -39,15 +51,19 @@ export function TrailStamps({ k, cells, done, progress: p, onToggle, onClear }: 
       <ul className="flex flex-wrap gap-1.5">
         {cells.map((c) => {
           const on = done.includes(c.id);
+          // 누르는 동안 칩 안이 왼쪽부터 길 색으로 차오릅니다.
+          const ratio = hold.holding?.id === c.id ? hold.holding.ratio : 0;
+          const fill = ratio > 0 ? `linear-gradient(to right, color-mix(in srgb, ${color} 35%, transparent) ${ratio * 100}%, var(--color-surface) ${ratio * 100}%)` : "var(--color-surface)";
           return (
             <li key={c.id}>
               <button
                 type="button"
-                onClick={() => onToggle(c.id)}
+                // 꾹 누르면 찍기·지우기, 찍힌 칸은 짧게 눌러도 지워집니다.
+                {...hold.bind(c.id, on ? () => onToggle(c.id) : undefined)}
                 aria-pressed={on}
                 title={`${c.from} → ${c.to} · ${c.km}km · ${hoursText(c.hours)}`}
-                className="rounded-pill border-2 px-2 py-0.5 text-xs font-bold tabular-nums transition-colors"
-                style={on ? { background: color, borderColor: color, color: "white" } : { borderColor: color, color, background: "var(--color-surface)" }}
+                className={`select-none rounded-pill border-2 px-2 py-0.5 text-xs font-bold tabular-nums transition-colors ${c.id === fresh ? "stamp-pop" : ""}`}
+                style={on ? { background: color, borderColor: "var(--stamp-ink)", color: "white", WebkitTouchCallout: "none" } : { borderColor: color, color, background: fill, WebkitTouchCallout: "none" }}
               >
                 {on ? "✓ " : ""}
                 {c.label}

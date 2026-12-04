@@ -5,11 +5,14 @@
 // 지도는 라이브러리 없이 SVG 로 그립니다. 권역 색은 권역 중심에서 둥글게 번지게 칠하고,
 // 일주도로·5·16도로·평화로 같은 큰길을 흔한 도로 지도처럼(테두리 있는 흰·연주황 선) 대강 그립니다.
 import Link from "next/link";
+import { useState } from "react";
 import { Clock, Plane, PlaneLanding, QrCode, RotateCcw, Sparkles } from "lucide-react";
 import { useRoutePlanner } from "@/hooks/useRoutePlanner";
 import { ThemePicker } from "@/components/route/ThemePicker";
 import { TrailStamps } from "@/components/route/TrailStamps";
 import { useTrailStamps } from "@/hooks/useTrailStamps";
+import { useHoldPress } from "@/hooks/useHoldPress";
+import { stampPath } from "@/lib/trailStamps";
 import { focusIds, regionLook, roadsFor, shownSpots, trailsFor } from "@/lib/routeTheme";
 import { PLACE_PAGE_COPY, ROUTE_PAGE_COPY } from "@/lib/brand";
 import { CROWD_LABEL, statusAt, type OpenState } from "@/lib/openStatus";
@@ -76,6 +79,17 @@ export function RouteMap() {
   // 도장 찍기: 지금 보는 길(올레 또는 자전거) 하나만
   const stampBook = useTrailStamps();
   const stampTrail = trailsFor(topic)[0];
+  // 꾹 눌러 찍기(지도 번호·칩 둘 다). 방금 찍은 칸은 도장이 번쩍 나타나고 선이 칠해집니다.
+  const [fresh, setFresh] = useState<string | null>(null);
+  const hold = useHoldPress((id) => {
+    if (!stampTrail) return;
+    const was = stampBook.stamps[stampTrail].includes(id);
+    stampBook.toggle(stampTrail, id);
+    if (!was) {
+      setFresh(id);
+      setTimeout(() => setFresh((f) => (f === id ? null : f)), 1200);
+    }
+  });
   const orderOf = (id: string) => route.findIndex((s) => s.id === id);
   // 주제를 눌렀을 때만 그 장소들을 띄웁니다(평소엔 비어 있음 → 기존 지도 그대로).
   const focus = focusIds(topic);
@@ -229,6 +243,21 @@ export function RouteMap() {
               <g key={k} aria-label={t.name}>
                 <path d={toPath(t.marks, true)} fill="none" stroke={t.color} strokeWidth={3.5} strokeDasharray="7 5" strokeLinejoin="round" />
                 {t.loop && <path d={toPath(t.loop, true)} fill="none" stroke={t.color} strokeWidth={3} strokeDasharray="5 4" />}
+                {/* 찍은 칸은 그 구간 선을 길 색으로 굵게 칠합니다(방금 찍은 칸은 선이 그려지듯) */}
+                {stampBook.stamps[k].map((id) => (
+                  <path
+                    key={id}
+                    d={toPath(stampPath(k, id), id === t.loopLabel?.label)}
+                    pathLength={1}
+                    className={id === fresh ? "stamp-draw" : undefined}
+                    fill="none"
+                    stroke={t.color}
+                    strokeWidth={7}
+                    strokeOpacity={0.85}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                ))}
               </g>
             );
           })}
@@ -328,14 +357,23 @@ export function RouteMap() {
           })}
 
           {/* 올레길 · 자전거길 번호(코스 시작점 / 인증센터 = 도장 자리): 명소보다 위에, 크게 */}
-          <g pointerEvents="none">
+          <g>
             {trailMarks.map(({ k, color, m }, i) => {
               const p = markAt[i];
-              // 찍은 칸(이 번호에서 시작하는 코스·구간)은 도장처럼 길 색으로 채웁니다.
+              // 찍은 칸(이 번호에서 시작하는 코스·구간)은 도장처럼 길 색으로 채우고 빨간 인주 테를 두릅니다.
               const stamped = stampBook.stamps[k].includes(m.label);
+              const r = m.label.length > 2 ? 17 : 14;
+              const ratio = hold.holding?.id === m.label ? hold.holding.ratio : 0;
               return (
-                <g key={`${k}-${m.label}`} transform={`translate(${p.x},${p.y})`}>
-                  <circle r={m.label.length > 2 ? 17 : 14} fill={stamped ? color : "white"} stroke={color} strokeWidth={3} />
+                <g key={`${k}-${m.label}`} transform={`translate(${p.x},${p.y})`} {...hold.bind(m.label)} style={{ cursor: "pointer", touchAction: "none" }} role="button" aria-label={`${m.label} ${m.name} 도장`} aria-pressed={stamped}>
+                  {/* 누르는 동안 둘레가 시계 방향으로 차오릅니다 */}
+                  {ratio > 0 && <circle r={r + 6} fill="none" stroke={color} strokeWidth={4} pathLength={1} strokeDasharray={`${ratio} 1`} transform="rotate(-90)" />}
+                  {stamped && (
+                    <g className={m.label === fresh ? "stamp-pop" : undefined}>
+                      <circle r={r + 5} fill="none" stroke="var(--stamp-ink)" strokeWidth={2.5} strokeDasharray="5 2" opacity={0.9} />
+                    </g>
+                  )}
+                  <circle r={r} fill={stamped ? color : "white"} stroke={color} strokeWidth={3} />
                   <text y={5} textAnchor="middle" fontSize={14} fontWeight={800} fill={stamped ? "white" : color}>
                     {m.label}
                   </text>
@@ -355,6 +393,8 @@ export function RouteMap() {
             done={stampBook.stamps[stampTrail]}
             progress={stampBook.progressOf(stampTrail)}
             onToggle={(id) => stampBook.toggle(stampTrail, id)}
+            hold={hold}
+            fresh={fresh}
             onClear={() => stampBook.clear(stampTrail)}
           />
         )}

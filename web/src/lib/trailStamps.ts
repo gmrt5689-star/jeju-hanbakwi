@@ -1,9 +1,25 @@
 // 올레길 · 자전거 섬 일주 "도장 찍기" 계산.
 // 칸 하나 = 도장과 도장 사이(올레는 코스 하나, 자전거는 인증센터 사이 한 구간).
 // 출발 위치가 사람마다 달라서 "어디까지 왔나" 대신, 다녀온 칸을 아무 순서로 찍고 지우게 합니다.
+import type { LatLng } from "./route";
 import { TRAILS, type TrailLeg } from "./routeData";
 
 export type TrailKey = keyof typeof TRAILS;
+/** 도장을 찍으려면 이만큼(ms) 꾹 눌러야 합니다. 웹·앱 같은 값. */
+export const STAMP_HOLD_MS = 2000;
+
+/** 누른 지 elapsed(ms) 지났을 때 채워진 정도(0~1). */
+export function holdRatio(elapsed: number, ms = STAMP_HOLD_MS): number {
+  return ms <= 0 ? 1 : Math.min(1, Math.max(0, elapsed / ms));
+}
+
+/** 찍은 칸을 지도에 칠할 선: 그 도장에서 다음 도장까지(우도 1-1 은 섬을 도는 고리). 모르는 칸은 빈 목록. */
+export function stampPath(k: TrailKey, id: string): LatLng[] {
+  const t = TRAILS[k];
+  if (t.loopLabel?.label === id) return t.loop ?? [];
+  const i = t.marks.findIndex((m) => m.label === id);
+  return i < 0 ? [] : [t.marks[i], t.marks[(i + 1) % t.marks.length]];
+}
 /** 도장 칸: id 는 시작 도장의 번호(올레 "1"…"21", "1-1" / 자전거 "①"…"⑩"). */
 export type StampCell = { id: string; label: string; from: string; to: string } & TrailLeg;
 

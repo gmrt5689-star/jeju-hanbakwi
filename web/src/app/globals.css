@@ -33,6 +33,7 @@
   --map-olle: #2b8fd6; /* 동선 지도의 올레길 (파랑) */
   --map-bike: #d9467a; /* 동선 지도의 환상자전거길 (분홍) */
   --map-hallasan: #3f8f4a; /* 동선 지도의 한라산 권역 (숲 초록) */
+  --stamp-ink: #d63a2f; /* 올레·자전거 도장의 인주 (빨강) */
   /* 동선 지도의 큰길(섬을 가로지르는 길): 아스팔트 회색 + 노란 가운데 선 */
   --map-road: #8d929b;
   --map-road-edge: #5c616b;
@@ -115,6 +116,23 @@ body {
     main section li, main section article { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
     main figure button img { animation: ken-burns linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
   }
+}
+
+/* 도장 찍기: 도장이 크게 번쩍 나타났다가 제자리에 안착하고, 그 구간 선이 그려지듯 칠해집니다 */
+@keyframes stamp-pop {
+  0% { transform: scale(2.6) rotate(-12deg); opacity: 0; }
+  35% { opacity: 1; }
+  70% { transform: scale(0.9) rotate(3deg); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes stamp-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.stamp-pop { animation: stamp-pop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-box: fill-box; transform-origin: center; }
+.stamp-draw { stroke-dasharray: 1; animation: stamp-draw 0.8s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .stamp-pop, .stamp-draw { animation: none; }
 }
 
 /* 시험: 구역 제목과 짧은 소개 문장만 가운데 정렬. (카드 안의 긴 글은 읽기 편하게 왼쪽 정렬 그대로) */
