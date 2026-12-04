@@ -40,7 +40,7 @@ const STATE_COLOR: Record<OpenState, string> = {
 const pad = (n: number) => String(n).padStart(2, "0");
 const toDateInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-export function RouteMap({ embedded = false }: { embedded?: boolean } = {}) {
+export function RouteMap() {
   const { picked, toggle, clear, fromAirport, setFromAirport, optimize, setOptimize, returnHome, setReturnHome, when, setWhen, group, setGroup, topic, setTopic, region, pickRegion, move, route, legs, returnLeg, km, minutes, saved } = useRoutePlanner();
   const statusOf = (id: string) => statusAt(SPOT_SCHEDULES[id], when);
   // 화면 언어: 주소의 ?lang= 이 먼저, 없으면 휴대폰 언어(한국어가 아니면 영어). 이 화면은 브라우저에서만 그려서 바로 읽을 수 있어요.
@@ -122,7 +122,7 @@ export function RouteMap({ embedded = false }: { embedded?: boolean } = {}) {
     <div className="space-y-3">
     {/* 제목·소개와 언어 단추: 언어에 따라 바뀌어야 해서 page.tsx 가 아니라 여기서 그립니다. */}
     <div className="relative space-y-1 text-center">
-      {embedded ? <p className="text-xl font-extrabold">{C.title}</p> : <h1 className="text-2xl font-extrabold">{C.title}</h1>}
+      <h1 className="text-2xl font-extrabold">{C.title}</h1>
       <p className="text-sm text-muted">{C.intro}</p>
       <button type="button" onClick={() => setLang(lang === "ko" ? "en" : "ko")} lang={lang === "ko" ? "en" : "ko"} className="absolute right-0 top-0 rounded-pill border border-line bg-surface px-3 py-1 text-xs font-semibold hover:bg-sand">
         🌐 {C.langSwitch}
