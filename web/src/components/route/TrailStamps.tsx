@@ -3,16 +3,16 @@
 // 올레길 · 자전거 섬 일주 도장판: 칸(코스·구간)을 아무 순서로 찍고 지우며 전체 진행을 봅니다.
 // 상태는 위(RouteMap)의 useTrailStamps 가 가지고, 이 파일은 그리기만 합니다(지도 번호도 같은 상태를 씁니다).
 import { RotateCcw, Stamp } from "lucide-react";
-import { ROUTE_PAGE_COPY } from "@/lib/brand";
+import { courseLabel, hoursRange, routeCopy, tr, type RouteLang } from "@/lib/routeI18n";
 import { TRAILS } from "@/lib/routeData";
 import type { useHoldPress } from "@/hooks/useHoldPress";
 import { hoursText, type StampCell, type StampProgress, type TrailKey } from "@/lib/trailStamps";
 
-const COPY = ROUTE_PAGE_COPY.stamps;
 // 난이도 점 색(globals.css 의 --level-*): 1 쉬움 · 2 보통 · 3 어려움
 const LEVEL_COLOR = ["", "var(--level-easy)", "var(--level-mid)", "var(--level-hard)"];
 
 type Props = {
+  lang: RouteLang;
   k: TrailKey;
   cells: StampCell[];
   done: string[];
@@ -25,7 +25,10 @@ type Props = {
   fresh: string | null;
 };
 
-export function TrailStamps({ k, cells, done, progress: p, onToggle, onClear, hold, fresh }: Props) {
+export function TrailStamps({ lang, k, cells, done, progress: p, onToggle, onClear, hold, fresh }: Props) {
+  const COPY = routeCopy(lang).stamps;
+  // 한국어는 기존 표기(4~5시간), 영어는 "4–5 h"
+  const hrs = (h: [number, number]) => (lang === "ko" ? hoursText(h) : hoursRange(h, lang));
   const color = TRAILS[k].color;
   return (
     <section className="space-y-2 rounded-xl bg-sand p-3" aria-label={COPY.title[k]}>
@@ -46,8 +49,8 @@ export function TrailStamps({ k, cells, done, progress: p, onToggle, onClear, ho
       <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] tabular-nums">
         <div className="flex justify-between"><dt className="text-muted">{COPY.doneKm}</dt><dd className="font-semibold">{p.doneKm}km</dd></div>
         <div className="flex justify-between"><dt className="text-muted">{COPY.leftKm}</dt><dd className="font-semibold">{p.leftKm}km</dd></div>
-        <div className="flex justify-between"><dt className="text-muted">{COPY.doneTime}</dt><dd className="font-semibold">{hoursText(p.doneHours)}</dd></div>
-        <div className="flex justify-between"><dt className="text-muted">{COPY.leftTime}</dt><dd className="font-semibold">{hoursText(p.leftHours)}</dd></div>
+        <div className="flex justify-between"><dt className="text-muted">{COPY.doneTime}</dt><dd className="font-semibold">{hrs(p.doneHours)}</dd></div>
+        <div className="flex justify-between"><dt className="text-muted">{COPY.leftTime}</dt><dd className="font-semibold">{hrs(p.leftHours)}</dd></div>
       </dl>
       <p className="text-[11px] text-muted">{COPY.hint}</p>
       <ul className="flex flex-wrap gap-1.5">
@@ -63,13 +66,13 @@ export function TrailStamps({ k, cells, done, progress: p, onToggle, onClear, ho
                 // 꾹 누르면 찍기·지우기, 찍힌 칸은 짧게 눌러도 지워집니다.
                 {...hold.bind(c.id, on ? () => onToggle(c.id) : undefined)}
                 aria-pressed={on}
-                title={`${c.from} → ${c.to} · ${c.km}km · ${hoursText(c.hours)}${c.level ? ` · 난이도 ${COPY.levels[c.level - 1]}` : ""}`}
+                title={`${tr(c.from, lang)} → ${tr(c.to, lang)} · ${c.km}km · ${hrs(c.hours)}${c.level ? ` · ${COPY.levelWord} ${COPY.levels[c.level - 1]}` : ""}`}
                 className={`select-none rounded-pill border-2 px-2 py-0.5 text-xs font-bold tabular-nums transition-colors ${c.id === fresh ? "stamp-pop" : ""}`}
                 style={on ? { background: color, borderColor: "var(--stamp-ink)", color: "white", WebkitTouchCallout: "none" } : { borderColor: color, color, background: fill, WebkitTouchCallout: "none" }}
               >
-                {c.level && <span className="mr-1 inline-block size-2 rounded-full align-middle ring-1 ring-white" style={{ background: LEVEL_COLOR[c.level] }} aria-label={`난이도 ${COPY.levels[c.level - 1]}`} />}
+                {c.level && <span className="mr-1 inline-block size-2 rounded-full align-middle ring-1 ring-white" style={{ background: LEVEL_COLOR[c.level] }} aria-label={`${COPY.levelWord} ${COPY.levels[c.level - 1]}`} />}
                 {on ? "✓ " : ""}
-                {c.label}
+                {courseLabel(c.label, lang)}
               </button>
             </li>
           );
@@ -93,7 +96,7 @@ export function TrailStamps({ k, cells, done, progress: p, onToggle, onClear, ho
           {COPY.reset}
         </button>
       )}
-      <p className="text-[11px] leading-relaxed text-muted">{TRAILS[k].legsNote}</p>
+      <p className="text-[11px] leading-relaxed text-muted">{tr(TRAILS[k].legsNote, lang)}</p>
     </section>
   );
 }

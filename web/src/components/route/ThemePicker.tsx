@@ -4,33 +4,35 @@
 // 주제를 눌렀을 때만 그 주제의 장소·길을 지도에 보여 줍니다(권역으로 나누지 않음). 장소를 누르면 동선에 넣고 뺍니다.
 import Link from "next/link";
 import { QrCode } from "lucide-react";
-import { ROUTE_PAGE_COPY, TRAIL_GUIDE_PAGE_COPY } from "@/lib/brand";
+import { routeCopy, tr, type RouteLang } from "@/lib/routeI18n";
 import { TOPIC_GUIDE } from "@/lib/trailGuide";
 import { focusIds, THEME_GROUPS, TOPIC_HINT_DEFAULT, TOPIC_HINTS, trailsFor } from "@/lib/routeTheme";
 import { TRAILS } from "@/lib/routeData";
 import { chip } from "@/components/ui";
 
 type Props = {
+  lang: RouteLang;
   group: string | null;
   setGroup: (g: string | null) => void;
   topic: string | null;
   setTopic: (t: string | null) => void;
 };
 
-export function ThemePicker({ group, setGroup, topic, setTopic }: Props) {
+export function ThemePicker({ lang, group, setGroup, topic, setTopic }: Props) {
   const current = THEME_GROUPS.find((g) => g.title === group);
+  const C = routeCopy(lang);
 
   return (
-    <section aria-label={ROUTE_PAGE_COPY.themeTitle} className="space-y-2 rounded-card bg-surface p-3 ring-1 ring-line">
+    <section aria-label={C.themeTitle} className="space-y-2 rounded-card bg-surface p-3 ring-1 ring-line">
       <div>
         <p className="text-sm font-bold">
-          {ROUTE_PAGE_COPY.themeTitle} <span className="font-semibold text-primary">· {ROUTE_PAGE_COPY.themeTagline}</span>
+          {C.themeTitle} <span className="font-semibold text-primary">· {C.themeTagline}</span>
         </p>
-        <p className="text-xs text-muted">{ROUTE_PAGE_COPY.themeNote}</p>
+        <p className="text-xs text-muted">{C.themeNote}</p>
       </div>
 
       {/* 묶음 */}
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="묶음">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={lang === "ko" ? "묶음" : "Groups"}>
         {THEME_GROUPS.map((g) => (
           <button
             key={g.title}
@@ -42,14 +44,14 @@ export function ThemePicker({ group, setGroup, topic, setTopic }: Props) {
             }}
             className={chip(group === g.title)}
           >
-            <span aria-hidden="true">{g.emoji}</span> {g.title}
+            <span aria-hidden="true">{g.emoji}</span> {tr(g.title, lang)}
           </button>
         ))}
       </div>
 
       {/* 주제: 묶음 아래 칸이라는 게 보이게 들여 쓰고 왼쪽에 선, 글씨는 묶음보다 작게 */}
       {current && (
-        <div className="ml-2 flex flex-wrap items-center gap-1 border-l-2 border-primary/40 pl-2" role="group" aria-label="주제">
+        <div className="ml-2 flex flex-wrap items-center gap-1 border-l-2 border-primary/40 pl-2" role="group" aria-label={lang === "ko" ? "주제" : "Topics"}>
           <span className="text-[11px] text-muted" aria-hidden="true">↳</span>
           {current.items.map((it) => (
             <button
@@ -59,8 +61,8 @@ export function ThemePicker({ group, setGroup, topic, setTopic }: Props) {
               onClick={() => setTopic(topic === it.name ? null : it.name)}
               className={`rounded-pill px-2.5 py-0.5 text-[11px] font-semibold ring-1 transition-colors ${topic === it.name ? "bg-secondary text-white ring-secondary" : "bg-sand ring-line hover:ring-primary"}`}
             >
-              {it.name}
-              {it.badge && <span className="ml-1 text-[10px] opacity-70">· {it.badge}</span>}
+              {tr(it.name, lang)}
+              {it.badge && <span className="ml-1 text-[10px] opacity-70">· {tr(it.badge, lang)}</span>}
             </button>
           ))}
         </div>
@@ -70,7 +72,7 @@ export function ThemePicker({ group, setGroup, topic, setTopic }: Props) {
       {topic && (
         <div className="space-y-2">
           {/* 지도에 장소가 없는 주제만 "아직 넣지 않았어요" 를 보여 줍니다 */}
-          {(TOPIC_HINTS[topic] || focusIds(topic).length === 0) && <p className="text-xs text-muted">※ {TOPIC_HINTS[topic] ?? TOPIC_HINT_DEFAULT}</p>}
+          {(TOPIC_HINTS[topic] || focusIds(topic).length === 0) && <p className="text-xs text-muted">※ {tr(TOPIC_HINTS[topic] ?? TOPIC_HINT_DEFAULT, lang)}</p>}
           {/* 한라산·올레·자전거: 현장 QR 을 찍으면 열리는 길 안내(손님 언어로) */}
           {TOPIC_GUIDE[topic] && (
             <Link
@@ -79,25 +81,25 @@ export function ThemePicker({ group, setGroup, topic, setTopic }: Props) {
               className="inline-flex items-center gap-1.5 rounded-pill bg-ink px-3 py-1 text-xs font-bold text-white hover:bg-ink/85"
             >
               <QrCode size={14} aria-hidden="true" />
-              {TRAIL_GUIDE_PAGE_COPY.open}
+              {tr("QR 길 안내 보기 · 5개 언어", lang)}
             </Link>
           )}
           {/* 올레길: 혼자 걷는 손님을 위한 안심 콜센터(전화 번호는 눌러서 바로 걸 수 있게) */}
           {trailsFor(topic).includes("olle") && (
             <div className="space-y-0.5 rounded-xl bg-secondary/10 px-3 py-2 text-[11px] leading-relaxed text-ink">
               <p className="text-xs font-bold text-secondary">
-                <a href={`tel:${ROUTE_PAGE_COPY.olleCallTel}`} className="underline-offset-2 hover:underline">
-                  {ROUTE_PAGE_COPY.olleCallTitle}
+                <a href={`tel:${C.olleCallTel}`} className="underline-offset-2 hover:underline">
+                  {C.olleCallTitle}
                 </a>
               </p>
-              <p>{ROUTE_PAGE_COPY.olleCall}</p>
-              <p className="text-muted">{ROUTE_PAGE_COPY.olleCallHours}</p>
-              {/* 같은 안내를 영어로: 혼자 걷는 외국인 손님도 알 수 있게 */}
-              <div lang="en" className="mt-1.5 space-y-0.5 border-t border-secondary/20 pt-1.5">
-                <p className="font-bold text-secondary">{ROUTE_PAGE_COPY.olleCallEn.title}</p>
-                <p>{ROUTE_PAGE_COPY.olleCallEn.body}</p>
-                <p className="text-muted">{ROUTE_PAGE_COPY.olleCallEn.hours}</p>
-              </div>
+              <p>{C.olleCall}</p>
+              <p className="text-muted">{C.olleCallHours}</p>
+              {/* 같은 안내를 영어로: 혼자 걷는 외국인 손님도 알 수 있게(영어 화면에서는 위가 이미 영어라 뺍니다) */}
+              {lang === "ko" && <div lang="en" className="mt-1.5 space-y-0.5 border-t border-secondary/20 pt-1.5">
+                <p className="font-bold text-secondary">{C.olleCallEn.title}</p>
+                <p>{C.olleCallEn.body}</p>
+                <p className="text-muted">{C.olleCallEn.hours}</p>
+              </div>}
             </div>
           )}
           {/* 길 번호가 어디인지: 올레 코스 시작점 / 자전거 인증센터 */}
@@ -107,9 +109,9 @@ export function ThemePicker({ group, setGroup, topic, setTopic }: Props) {
             return (
               <p key={k} className="text-[11px] leading-relaxed text-muted">
                 <span className="font-bold" style={{ color: t.color }}>
-                  {t.name}
+                  {tr(t.name, lang)}
                 </span>{" "}
-                {marks.map((m) => `${m.label} ${m.name}`).join(" · ")}
+                {marks.map((m) => `${m.label} ${tr(m.name, lang)}`).join(" · ")}
               </p>
             );
           })}

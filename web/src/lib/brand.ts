@@ -207,6 +207,10 @@ export const ROUTE_PAGE_COPY = {
   reset: "다시 고르기",
   note: "직선 거리에 1.3배를 곱하고 평균 시속 45km 로 계산한 대략값이에요. 우도는 성산항까지 차, 그다음은 배(⛴ 파란 점선)로 계산해요. 실제 길·교통·배 시간에 따라 달라요.",
   open: "지도에서 동선 짜 보기",
+  // 언어 바꾸기 단추(다른 언어 이름을 보여 줍니다)
+  langSwitch: "English",
+  nth: (n: number) => `${n}번째`,
+  hour: (h: string) => `${h}시`,
   // 올레길 · 자전거 섬 일주 도장 찍기
   stamps: {
     title: { olle: "올레 도장 찍기", bike: "인증센터 도장 찍기" },
@@ -220,6 +224,8 @@ export const ROUTE_PAGE_COPY = {
     reset: "도장 모두 지우기",
     // 칩 앞 점 색: 올레 코스 난이도(제주올레 공식 ★ 1~3개)
     levels: ["쉬움", "보통", "어려움"],
+    levelWord: "난이도",
+    stampWord: "도장",
     levelNote: {
       olle: "점 색은 제주올레 공식 난이도(★ 1~3개)예요.",
       bike: "자전거길은 공식 등급이 없어요. 같은 해안을 지나는 올레길 난이도와 비슷하게 맞췄어요.",

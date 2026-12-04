@@ -14,8 +14,9 @@ import { useTrailStamps } from "@/hooks/useTrailStamps";
 import { useHoldPress } from "@/hooks/useHoldPress";
 import { stampPath } from "@/lib/trailStamps";
 import { focusIds, regionLook, roadsFor, shownSpots, trailsFor } from "@/lib/routeTheme";
-import { PLACE_PAGE_COPY, ROUTE_PAGE_COPY } from "@/lib/brand";
-import { CROWD_LABEL, statusAt, type OpenState } from "@/lib/openStatus";
+import { aboutMinutes, crowdLabel, pickRouteLang, routeCopy, spotName, tr, type RouteLang } from "@/lib/routeI18n";
+import { statusText } from "@/lib/placeI18n";
+import { statusAt, type OpenState } from "@/lib/openStatus";
 import { legArrows, project, splitMinutes, spreadApart, type LatLng, type Leg } from "@/lib/route";
 import { AIRPORT, COASTLINE, FERRY, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, REGION_SHAPE, RING_ROAD_NAME, type RegionId, ROADS, ROUTE_REGIONS, SPOT_SCHEDULES, TRAILS } from "@/lib/routeData";
 
@@ -42,6 +43,9 @@ const toDateInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${
 export function RouteMap() {
   const { picked, toggle, clear, fromAirport, setFromAirport, optimize, setOptimize, returnHome, setReturnHome, when, setWhen, group, setGroup, topic, setTopic, region, pickRegion, move, route, legs, returnLeg, km, minutes, saved } = useRoutePlanner();
   const statusOf = (id: string) => statusAt(SPOT_SCHEDULES[id], when);
+  // 화면 언어: 주소의 ?lang= 이 먼저, 없으면 휴대폰 언어(한국어가 아니면 영어). 이 화면은 브라우저에서만 그려서 바로 읽을 수 있어요.
+  const [lang, setLang] = useState<RouteLang>(() => pickRouteLang(window.location.search, navigator.languages));
+  const C = routeCopy(lang);
   const setDay = (v: string) => {
     const [y, m, dd] = v.split("-").map(Number);
     if (y) setWhen(new Date(y, m - 1, dd, when.getHours(), when.getMinutes()));
@@ -116,10 +120,18 @@ export function RouteMap() {
 
   return (
     <div className="space-y-3">
-    <ThemePicker group={group} setGroup={setGroup} topic={topic} setTopic={setTopic} />
+    {/* 제목·소개와 언어 단추: 언어에 따라 바뀌어야 해서 page.tsx 가 아니라 여기서 그립니다. */}
+    <div className="relative space-y-1 text-center">
+      <h1 className="text-2xl font-extrabold">{C.title}</h1>
+      <p className="text-sm text-muted">{C.intro}</p>
+      <button type="button" onClick={() => setLang(lang === "ko" ? "en" : "ko")} lang={lang === "ko" ? "en" : "ko"} className="absolute right-0 top-0 rounded-pill border border-line bg-surface px-3 py-1 text-xs font-semibold hover:bg-sand">
+        🌐 {C.langSwitch}
+      </button>
+    </div>
+    <ThemePicker lang={lang} group={group} setGroup={setGroup} topic={topic} setTopic={setTopic} />
     <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
       <div className="overflow-hidden rounded-card bg-[var(--section-regions)] ring-1 ring-line">
-        <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="block w-full touch-manipulation select-none" role="group" aria-label={ROUTE_PAGE_COPY.mapLabel}>
+        <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="block w-full touch-manipulation select-none" role="group" aria-label={C.mapLabel}>
           <defs>
             <clipPath id="island">
               <path d={coastPath} />
@@ -185,18 +197,18 @@ export function RouteMap() {
           {roads.map((r) => {
             const p = xy(r.points[r.labelAt]);
             // 길 오른쪽에 쓰고, 아이콘에 걸리면 왼쪽에, 양쪽 다 걸리면 숨깁니다.
-            const w = r.name.length * 13;
+            const w = tr(r.name, lang).length * (lang === "en" ? 8 : 13);
             const right = !blocked(p.x + 10, p.y, w);
             if (!right && blocked(p.x - 10 - w, p.y, w)) return null;
             return (
               <text key={r.name} x={right ? p.x + 10 : p.x - 10} y={p.y} textAnchor={right ? "start" : "end"} fontSize={13} fontWeight={800} fill="var(--map-road-line)" paintOrder="stroke" stroke="var(--map-road-edge)" strokeWidth={4} strokeLinejoin="round">
-                {r.name}
+                {tr(r.name, lang)}
               </text>
             );
           })}
           {!blocked(xy(COASTLINE[8]).x + 6, xy(COASTLINE[8]).y + 26, RING_ROAD_NAME.length * 12) && (
           <text x={xy(COASTLINE[8]).x + 6} y={xy(COASTLINE[8]).y + 26} fontSize={12} fontWeight={800} fill="var(--color-ink)" paintOrder="stroke" stroke="white" strokeWidth={4} strokeLinejoin="round">
-              {RING_ROAD_NAME}
+              {tr(RING_ROAD_NAME, lang)}
             </text>
           )}
 
@@ -230,7 +242,7 @@ export function RouteMap() {
                   opacity: look === "raised" ? 0.95 : look === "dim" ? 0.15 : 0.4,
                 }}
               >
-                {r.name}
+                {tr(r.name, lang)}
               </text>
             );
           })}
@@ -240,7 +252,7 @@ export function RouteMap() {
           {trailsFor(topic).map((k) => {
             const t = TRAILS[k];
             return (
-              <g key={k} aria-label={t.name}>
+              <g key={k} aria-label={tr(t.name, lang)}>
                 <path d={toPath(t.marks, true)} fill="none" stroke={t.color} strokeWidth={3.5} strokeDasharray="7 5" strokeLinejoin="round" />
                 {t.loop && <path d={toPath(t.loop, true)} fill="none" stroke={t.color} strokeWidth={3} strokeDasharray="5 4" />}
                 {/* 찍은 칸은 그 구간 선을 길 색으로 굵게 칠합니다(방금 찍은 칸은 선이 그려지듯) */}
@@ -289,7 +301,7 @@ export function RouteMap() {
               <circle r={11} fill="var(--chart-domestic)" />
               <text y={5} textAnchor="middle" fontSize={13}>⛴</text>
               <text x={-10} y={-14} textAnchor="end" fontSize={12} fontWeight={700} fill="var(--chart-domestic)" paintOrder="stroke" stroke="white" strokeWidth={4}>
-                {FERRY.port.name}
+                {tr(FERRY.port.name, lang)}
               </text>
             </g>
           )}
@@ -302,14 +314,14 @@ export function RouteMap() {
               role="button"
               tabIndex={0}
               aria-pressed={returnHome}
-              aria-label={ROUTE_PAGE_COPY.returnHome}
+              aria-label={C.returnHome}
               onClick={() => setReturnHome(!returnHome)}
               onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setReturnHome(!returnHome)}
               className="cursor-pointer outline-none"
             >
               <circle r={returnHome ? 20 : 16} fill="var(--color-ink)" stroke={returnHome ? "var(--color-primary)" : "white"} strokeWidth={3} />
               <text y={6} textAnchor="middle" fontSize={16} fill="white">✈</text>
-              <text x={airportLabel.x} y={airportLabel.y} textAnchor={airportLabel.anchor} fontSize={13} fontWeight={700} fill="var(--color-ink)" paintOrder="stroke" stroke="white" strokeWidth={4}>{AIRPORT.name}</text>
+              <text x={airportLabel.x} y={airportLabel.y} textAnchor={airportLabel.anchor} fontSize={13} fontWeight={700} fill="var(--color-ink)" paintOrder="stroke" stroke="white" strokeWidth={4}>{tr(AIRPORT.name, lang)}</text>
             </g>
           )}
 
@@ -333,7 +345,7 @@ export function RouteMap() {
                 role="button"
                 tabIndex={0}
                 aria-pressed={on}
-                aria-label={`${s.name}${on ? ` (${n + 1}번째)` : ""}`}
+                aria-label={`${spotName(s.id, s.name, lang)}${on ? ` (${C.nth(n + 1)})` : ""}`}
                 onClick={() => toggle(s.id)}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && toggle(s.id)}
                 className="cursor-pointer outline-none [&:focus-visible>circle]:stroke-ink"
@@ -354,7 +366,7 @@ export function RouteMap() {
                   x={s.label === "left" ? -24 : 0}
                   y={s.label === "top" ? -26 : s.label === "left" ? 5 : 34}
                   textAnchor={s.label === "left" ? "end" : "middle"} fontSize={13} fontWeight={on ? 800 : 600} fill="var(--color-ink)" paintOrder="stroke" stroke="white" strokeWidth={4}>
-                  {s.name}
+                  {spotName(s.id, s.name, lang)}
                 </text>}
               </g>
             );
@@ -369,7 +381,7 @@ export function RouteMap() {
               const r = m.label.length > 2 ? 17 : 14;
               const ratio = hold.holding?.id === m.label ? hold.holding.ratio : 0;
               return (
-                <g key={`${k}-${m.label}`} transform={`translate(${p.x},${p.y})`} {...hold.bind(m.label)} style={{ cursor: "pointer", touchAction: "none" }} role="button" aria-label={`${m.label} ${m.name} 도장`} aria-pressed={stamped}>
+                <g key={`${k}-${m.label}`} transform={`translate(${p.x},${p.y})`} {...hold.bind(m.label)} style={{ cursor: "pointer", touchAction: "none" }} role="button" aria-label={`${m.label} ${tr(m.name, lang)} ${C.stamps.stampWord}`} aria-pressed={stamped}>
                   {/* 누르는 동안 둘레가 시계 방향으로 차오릅니다 */}
                   {ratio > 0 && <circle r={r + 6} fill="none" stroke={color} strokeWidth={4} pathLength={1} strokeDasharray={`${ratio} 1`} transform="rotate(-90)" />}
                   {stamped && (
@@ -392,6 +404,7 @@ export function RouteMap() {
       <aside className="space-y-3 rounded-card bg-surface p-4 ring-1 ring-line">
         {stampTrail && (
           <TrailStamps
+            lang={lang}
             k={stampTrail}
             cells={stampBook.cellsOf(stampTrail)}
             done={stampBook.stamps[stampTrail]}
@@ -406,26 +419,26 @@ export function RouteMap() {
         {!onTrail && <div className="space-y-2 rounded-xl bg-sand p-3">
           <p className="flex items-center gap-1.5 text-xs font-bold">
             <Clock size={14} className="text-primary" aria-hidden="true" />
-            {ROUTE_PAGE_COPY.whenTitle}
+            {C.whenTitle}
           </p>
           <div className="flex gap-1.5">
             <input type="date" value={toDateInput(when)} onChange={(e) => setDay(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 py-1 text-xs" />
             <select value={when.getHours()} onChange={(e) => setHour(Number(e.target.value))} className="rounded-lg border border-line bg-surface px-2 py-1 text-xs">
               {Array.from({ length: 24 }, (_, h) => (
                 <option key={h} value={h}>
-                  {pad(h)}시
+                  {C.hour(pad(h))}
                 </option>
               ))}
             </select>
             <button type="button" onClick={() => setWhen(new Date())} className="rounded-lg border border-line bg-surface px-2 py-1 text-xs font-semibold hover:bg-white">
-              {ROUTE_PAGE_COPY.whenNow}
+              {C.whenNow}
             </button>
           </div>
           <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted">
             {([["open", "open"], ["closing", "closing"], ["after", "closed"], ["dayoff", "dayoff"]] as const).map(([st, key]) => (
               <li key={st} className="flex items-center gap-1">
                 <span className="size-2.5 rounded-full" style={{ background: STATE_COLOR[st] }} />
-                {ROUTE_PAGE_COPY.legend[key]}
+                {C.legend[key]}
               </li>
             ))}
           </ul>
@@ -433,25 +446,25 @@ export function RouteMap() {
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" checked={fromAirport} onChange={(e) => setFromAirport(e.target.checked)} className="size-4 accent-primary" />
           <Plane size={15} className="text-primary" aria-hidden="true" />
-          {ROUTE_PAGE_COPY.fromAirport}
+          {C.fromAirport}
         </label>
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" checked={returnHome} onChange={(e) => setReturnHome(e.target.checked)} className="size-4 accent-primary" />
           <PlaneLanding size={15} className="text-primary" aria-hidden="true" />
-          {ROUTE_PAGE_COPY.returnHome}
+          {C.returnHome}
         </label>
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" checked={optimize} onChange={(e) => setOptimize(e.target.checked)} className="size-4 accent-primary" />
           <Sparkles size={15} className="text-primary" aria-hidden="true" />
-          {ROUTE_PAGE_COPY.optimize}
+          {C.optimize}
         </label>
         {/* 누른 순서보다 짧은 순서가 있으면 얼마나 줄어드는지 알려 줍니다 */}
         {!optimize && saved > 0 && route.length > 1 && (
-          <p className="rounded-xl bg-secondary/10 px-3 py-2 text-xs font-semibold text-secondary">{ROUTE_PAGE_COPY.canSave(saved)}</p>
+          <p className="rounded-xl bg-secondary/10 px-3 py-2 text-xs font-semibold text-secondary">{C.canSave(saved)}</p>
         )}
 
         {route.length === 0 ? (
-          <p className="rounded-xl bg-sand p-4 text-center text-sm text-muted">{ROUTE_PAGE_COPY.empty}</p>
+          <p className="rounded-xl bg-sand p-4 text-center text-sm text-muted">{C.empty}</p>
         ) : (
           <>
             <ol className="space-y-1.5">
@@ -462,15 +475,15 @@ export function RouteMap() {
                     <div className="flex items-center gap-2">
                       <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-white">{i + 1}</span>
                       <span className="flex-1 font-semibold">
-                        {s.emoji} {s.name}
+                        {s.emoji} {spotName(s.id, s.name, lang)}
                       </span>
                       {/* 현장 QR 을 찍으면 열리는 안내 화면(손님 언어로 입장 가능 여부) */}
-                      <Link href={`/place/${s.id}`} target="_blank" className="rounded-md p-1 text-muted hover:bg-sand hover:text-primary" aria-label={`${s.name} ${PLACE_PAGE_COPY.open}`} title={PLACE_PAGE_COPY.open}>
+                      <Link href={`/place/${s.id}`} target="_blank" className="rounded-md p-1 text-muted hover:bg-sand hover:text-primary" aria-label={`${spotName(s.id, s.name, lang)} ${tr("QR 안내 보기", lang)}`} title={tr("QR 안내 보기", lang)}>
                         <QrCode size={15} aria-hidden="true" />
                       </Link>
                       {leg && (
                         <span className="text-xs text-muted tabular-nums">
-                          {leg.hike ? "🥾 " : leg.ferry ? "⛴ " : leg.move === "walk" ? "🚶 " : leg.move === "bike" ? "🚲 " : ""}약 {leg.minutes}분
+                          {leg.hike ? "🥾 " : leg.ferry ? "⛴ " : leg.move === "walk" ? "🚶 " : leg.move === "bike" ? "🚲 " : ""}{aboutMinutes(leg.minutes, lang)}
                         </span>
                       )}
                     </div>
@@ -481,17 +494,17 @@ export function RouteMap() {
                       return (
                         <p className="ml-8 flex flex-wrap items-center gap-1 text-[11px]">
                           <span className="rounded-pill px-1.5 py-0.5 font-bold text-white" style={{ background: STATE_COLOR[st.state] }}>
-                            {st.message}
+                            {lang === "ko" ? st.message : statusText(st, SPOT_SCHEDULES[s.id], lang)}
                           </span>
-                          {st.crowd !== null && <span className="text-muted">· {CROWD_LABEL[st.crowd]}</span>}
-                          {note && <span className="w-full text-muted">※ {note}</span>}
+                          {st.crowd !== null && <span className="text-muted">· {crowdLabel(st.crowd, lang)}</span>}
+                          {note && <span className="w-full text-muted">※ {tr(note, lang)}</span>}
                         </p>
                       );
                     })()}
                     {/* 배로만 가는 섬: 차로 못 간다는 것과 배 시간을 알려 줍니다 */}
                     {/* 걸어서만 가는 정상: 들머리와 걷는 시간을 알려 줍니다 */}
-                    {s.hike && <p className="ml-8 rounded-lg bg-secondary/10 px-2 py-1 text-[11px] text-secondary">{ROUTE_PAGE_COPY.hikeNote}</p>}
-                    {s.ferry && <p className="ml-8 rounded-lg px-2 py-1 text-[11px]" style={{ background: "color-mix(in srgb, var(--chart-domestic) 10%, transparent)", color: "var(--chart-domestic)" }}>{ROUTE_PAGE_COPY.ferryNote}</p>}
+                    {s.hike && <p className="ml-8 rounded-lg bg-secondary/10 px-2 py-1 text-[11px] text-secondary">{C.hikeNote}</p>}
+                    {s.ferry && <p className="ml-8 rounded-lg px-2 py-1 text-[11px]" style={{ background: "color-mix(in srgb, var(--chart-domestic) 10%, transparent)", color: "var(--chart-domestic)" }}>{C.ferryNote}</p>}
                   </li>
                 );
               })}
@@ -500,18 +513,17 @@ export function RouteMap() {
                   <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink text-white">
                     <PlaneLanding size={13} aria-hidden="true" />
                   </span>
-                  <span className="flex-1 font-semibold">{ROUTE_PAGE_COPY.returnRow}</span>
+                  <span className="flex-1 font-semibold">{C.returnRow}</span>
                   <span className="text-xs text-muted tabular-nums">
-                    {returnLeg.hike ? "🥾 " : returnLeg.ferry ? "⛴ " : returnLeg.move === "walk" ? "🚶 " : returnLeg.move === "bike" ? "🚲 " : ""}약 {returnLeg.minutes}분
+                    {returnLeg.hike ? "🥾 " : returnLeg.ferry ? "⛴ " : returnLeg.move === "walk" ? "🚶 " : returnLeg.move === "bike" ? "🚲 " : ""}{aboutMinutes(returnLeg.minutes, lang)}
                   </span>
                 </li>
               )}
             </ol>
             <div className="rounded-xl bg-primary/10 p-3 text-center">
-              <p className="text-xs text-muted">{ROUTE_PAGE_COPY.totalBy[move]}</p>
+              <p className="text-xs text-muted">{C.totalBy[move]}</p>
               <p className="text-lg font-extrabold text-primary tabular-nums">
-                약 {Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)}시간 ` : ""}
-                {minutes % 60}분 · {km}km
+                {aboutMinutes(minutes, lang)} · {km}km
               </p>
               {/* 차·걷기·자전거·하이킹·배 시간을 따로 */}
               <p className="mt-1 flex flex-wrap justify-center gap-x-2 text-[11px] font-semibold text-muted tabular-nums">
@@ -519,21 +531,20 @@ export function RouteMap() {
                   .filter(([, m]) => m > 0)
                   .map(([k, m]) => (
                     <span key={k}>
-                      {ROUTE_PAGE_COPY.moveLabel[k as keyof typeof ROUTE_PAGE_COPY.moveLabel]} {Math.floor(m / 60) ? `${Math.floor(m / 60)}시간 ` : ""}
-                      {m % 60}분
+                      {C.moveLabel[k as keyof typeof C.moveLabel]} {aboutMinutes(m, lang).replace(/^(약 |about )/, "")}
                     </span>
                   ))}
               </p>
             </div>
             <button type="button" onClick={clear} className="inline-flex w-full items-center justify-center gap-1.5 rounded-pill border border-line py-2 text-sm font-semibold hover:bg-sand">
               <RotateCcw size={14} aria-hidden="true" />
-              {ROUTE_PAGE_COPY.reset}
+              {C.reset}
             </button>
           </>
         )}
-        <p className="text-[11px] leading-relaxed text-muted">{move === "car" ? ROUTE_PAGE_COPY.note : ROUTE_PAGE_COPY.moveNote}</p>
+        <p className="text-[11px] leading-relaxed text-muted">{move === "car" ? C.note : C.moveNote}</p>
         {/* 입장 시간 안내 문구: 입장 시간 칸을 숨기는 올레길·자전거에서는 같이 숨깁니다 */}
-        {!onTrail && <p className="text-[11px] leading-relaxed text-alert">{ROUTE_PAGE_COPY.statusNote}</p>}
+        {!onTrail && <p className="text-[11px] leading-relaxed text-alert">{C.statusNote}</p>}
         <p className="sr-only">{picked.length}</p>
       </aside>
     </div>
