@@ -868,6 +868,13 @@ class _OlleCall extends StatelessWidget {
         const SizedBox(height: 2),
         Text(content.text('olleCall'), style: const TextStyle(fontSize: 12, height: 1.4)),
         Text(content.text('olleCallHours'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+        // 같은 안내를 영어로: 혼자 걷는 외국인 손님도 알 수 있게
+        if (content.text('olleCallEn.title').isNotEmpty) ...[
+          const Divider(height: 14),
+          Text(content.text('olleCallEn.title'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.secondary)),
+          Text(content.text('olleCallEn.body'), style: const TextStyle(fontSize: 12, height: 1.4)),
+          Text(content.text('olleCallEn.hours'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+        ],
       ]),
     );
   }
