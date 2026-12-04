@@ -40,7 +40,8 @@ const STATE_COLOR: Record<OpenState, string> = {
 const pad = (n: number) => String(n).padStart(2, "0");
 const toDateInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-export function RouteMap() {
+// mapOnly: 첫 화면 "권역별 지도" 용. 같은 지도에서 권역을 누르면 솟아오르는 것만 남기고, 제목·언어·취향 단추·오른쪽 패널·명소 고르기는 뺍니다.
+export function RouteMap({ mapOnly = false }: { mapOnly?: boolean } = {}) {
   const { picked, toggle, clear, fromAirport, setFromAirport, optimize, setOptimize, returnHome, setReturnHome, when, setWhen, group, setGroup, topic, setTopic, region, pickRegion, move, route, legs, returnLeg, km, minutes, saved } = useRoutePlanner();
   const statusOf = (id: string) => statusAt(SPOT_SCHEDULES[id], when);
   // 화면 언어: 주소의 ?lang= 이 먼저, 없으면 휴대폰 언어(한국어가 아니면 영어). 이 화면은 브라우저에서만 그려서 바로 읽을 수 있어요.
@@ -121,15 +122,15 @@ export function RouteMap() {
   return (
     <div className="space-y-3">
     {/* 제목·소개와 언어 단추: 언어에 따라 바뀌어야 해서 page.tsx 가 아니라 여기서 그립니다. */}
-    <div className="relative space-y-1 text-center">
+    {!mapOnly && <div className="relative space-y-1 text-center">
       <h1 className="text-2xl font-extrabold">{C.title}</h1>
       <p className="text-sm text-muted">{C.intro}</p>
       <button type="button" onClick={() => setLang(lang === "ko" ? "en" : "ko")} lang={lang === "ko" ? "en" : "ko"} className="absolute right-0 top-0 rounded-pill border border-line bg-surface px-3 py-1 text-xs font-semibold hover:bg-sand">
         🌐 {C.langSwitch}
       </button>
-    </div>
-    <ThemePicker lang={lang} group={group} setGroup={setGroup} topic={topic} setTopic={setTopic} />
-    <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
+    </div>}
+    {!mapOnly && <ThemePicker lang={lang} group={group} setGroup={setGroup} topic={topic} setTopic={setTopic} />}
+    <div className={mapOnly ? "grid gap-4" : "grid gap-4 lg:grid-cols-[1fr_300px]"}>
       <div className="overflow-hidden rounded-card bg-[var(--section-regions)] ring-1 ring-line">
         <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="block w-full touch-manipulation select-none" role="group" aria-label={C.mapLabel}>
           <defs>
@@ -315,9 +316,9 @@ export function RouteMap() {
               tabIndex={0}
               aria-pressed={returnHome}
               aria-label={C.returnHome}
-              onClick={() => setReturnHome(!returnHome)}
-              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setReturnHome(!returnHome)}
-              className="cursor-pointer outline-none"
+              onClick={mapOnly ? undefined : () => setReturnHome(!returnHome)}
+              onKeyDown={mapOnly ? undefined : (e) => (e.key === "Enter" || e.key === " ") && setReturnHome(!returnHome)}
+              className={mapOnly ? "pointer-events-none" : "cursor-pointer outline-none"}
             >
               <circle r={returnHome ? 20 : 16} fill="var(--color-ink)" stroke={returnHome ? "var(--color-primary)" : "white"} strokeWidth={3} />
               <text y={6} textAnchor="middle" fontSize={16} fill="white">✈</text>
@@ -342,18 +343,20 @@ export function RouteMap() {
                 transform={`translate(${p.x},${p.y})${small ? " scale(0.6)" : ""}`}
                 opacity={dim ? 0.3 : small ? 0.4 : 1}
                 style={{ transition: "opacity 300ms ease" }}
-                role="button"
-                tabIndex={0}
-                aria-pressed={on}
-                aria-label={`${spotName(s.id, s.name, lang)}${on ? ` (${C.nth(n + 1)})` : ""}`}
-                onClick={() => toggle(s.id)}
-                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && toggle(s.id)}
-                className="cursor-pointer outline-none [&:focus-visible>circle]:stroke-ink"
+                {...(mapOnly ? { pointerEvents: "none" as const } : {
+                  role: "button",
+                  tabIndex: 0,
+                  "aria-pressed": on,
+                  "aria-label": `${spotName(s.id, s.name, lang)}${on ? ` (${C.nth(n + 1)})` : ""}`,
+                  onClick: () => toggle(s.id),
+                  onKeyDown: (e: React.KeyboardEvent) => (e.key === "Enter" || e.key === " ") && toggle(s.id),
+                })}
+                className={mapOnly ? undefined : "cursor-pointer outline-none [&:focus-visible>circle]:stroke-ink"}
               >
                 {inTopic && <circle r={27} fill="color-mix(in srgb, var(--color-primary) 22%, white)" stroke="var(--color-primary)" strokeOpacity={0.6} strokeWidth={1.5} />}
                 <circle r={on ? 19 : 16} fill={on ? "var(--color-primary)" : "white"} stroke={on ? "white" : s.ferry ? "var(--chart-domestic)" : "var(--color-line)"} strokeWidth={3} />
                 {/* 입장 상태 점(올레길·자전거는 길을 따라 자유롭게 다니니 뺍니다) */}
-                {!onTrail && <circle cx={-13} cy={-13} r={6} fill={STATE_COLOR[statusOf(s.id).state]} stroke="white" strokeWidth={2} />}
+                {!onTrail && !mapOnly && <circle cx={-13} cy={-13} r={6} fill={STATE_COLOR[statusOf(s.id).state]} stroke="white" strokeWidth={2} />}
                 {s.ferry && (
                   <text x={16} y={-12} fontSize={14} aria-hidden="true">
                     ⛴
@@ -401,7 +404,7 @@ export function RouteMap() {
       </div>
 
       {/* 오른쪽(좁은 화면은 아래): 고른 순서와 거리 */}
-      <aside className="space-y-3 rounded-card bg-surface p-4 ring-1 ring-line">
+      {!mapOnly && <aside className="space-y-3 rounded-card bg-surface p-4 ring-1 ring-line">
         {stampTrail && (
           <TrailStamps
             lang={lang}
@@ -546,7 +549,7 @@ export function RouteMap() {
         {/* 입장 시간 안내 문구: 입장 시간 칸을 숨기는 올레길·자전거에서는 같이 숨깁니다 */}
         {!onTrail && <p className="text-[11px] leading-relaxed text-alert">{C.statusNote}</p>}
         <p className="sr-only">{picked.length}</p>
-      </aside>
+      </aside>}
     </div>
     </div>
   );
