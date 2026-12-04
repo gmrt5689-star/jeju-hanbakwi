@@ -16,7 +16,7 @@ import { stampPath } from "@/lib/trailStamps";
 import { focusIds, regionLook, roadsFor, shownSpots, trailsFor } from "@/lib/routeTheme";
 import { PLACE_PAGE_COPY, ROUTE_PAGE_COPY } from "@/lib/brand";
 import { CROWD_LABEL, statusAt, type OpenState } from "@/lib/openStatus";
-import { project, splitMinutes, spreadApart, type LatLng, type Leg } from "@/lib/route";
+import { legArrows, project, splitMinutes, spreadApart, type LatLng, type Leg } from "@/lib/route";
 import { AIRPORT, COASTLINE, FERRY, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, REGION_SHAPE, RING_ROAD_NAME, type RegionId, ROADS, ROUTE_REGIONS, SPOT_SCHEDULES, TRAILS } from "@/lib/routeData";
 
 const xy = (p: LatLng) => project(p, MAP_BOUNDS, MAP_W, MAP_H);
@@ -257,6 +257,10 @@ export function RouteMap() {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
+                ))}
+                {/* 정석 이동 방향: 구간 한가운데 화살표(올레는 1코스부터 시계 방향, 자전거는 용두암부터 시계 반대 방향) */}
+                {legArrows(t.marks.map(xy), true).map((a, i) => (
+                  <path key={i} d="M-7,-8 L9,0 L-7,8 L-3,0 Z" transform={`translate(${a.x},${a.y}) rotate(${a.deg})`} fill={t.color} stroke="white" strokeWidth={1.5} strokeLinejoin="round" aria-hidden="true" />
                 ))}
               </g>
             );

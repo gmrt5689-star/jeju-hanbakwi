@@ -97,7 +97,7 @@ export const TRAILS: Record<
   "olle" | "bike",
   { name: string; color: string; marks: TrailMark[]; loop?: LatLng[]; loopLabel?: TrailMark; legs: TrailLeg[]; loopLeg?: TrailLeg; legsNote: string }
 > = {
-  // 제주올레: 본섬 21코스(시작점, 1코스부터 시계 반대 방향으로 섬을 한 바퀴) + 우도 1-1코스. 가파도·추자도 코스는 뺐습니다.
+  // 제주올레: 본섬 21코스(시작점, 1코스부터 시계 방향으로 섬을 한 바퀴) + 우도 1-1코스. 가파도·추자도 코스는 뺐습니다.
   olle: {
     name: "제주올레",
     color: "var(--map-olle, #2b8fd6)",

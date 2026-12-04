@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAP_BOUNDS, REGION_GLOW, ROADS, ROUTE_REGIONS, ROUTE_SPOTS, SPOT_SCHEDULES } from "./routeData";
-import { bestOrder, distanceKm, spreadApart, driveMinutes, legBetween, moveMinutes, project, splitMinutes, stopLeg, tourLength, type LatLng } from "./route";
-import { FERRY } from "./routeData";
+import { bestOrder, distanceKm, legArrows, spreadApart, driveMinutes, legBetween, moveMinutes, project, splitMinutes, stopLeg, tourLength, type LatLng } from "./route";
+import { FERRY, TRAILS } from "./routeData";
 
 const airport: LatLng = { lat: 33.5113, lng: 126.493 };
 const seongsan: LatLng = { lat: 33.4581, lng: 126.9425 };
@@ -206,5 +206,26 @@ describe("spreadApart (지도 아이콘 겹침 풀기)", () => {
     const out = spreadApart([{ x: 0, y: 0 }, { x: 4, y: 2 }, { x: 2, y: 5 }, { x: 6, y: 6 }], 20);
     for (let i = 0; i < out.length; i++)
       for (let j = i + 1; j < out.length; j++) expect(Math.hypot(out[j].x - out[i].x, out[j].y - out[i].y)).toBeGreaterThan(19);
+  });
+});
+
+describe("길 방향 화살표", () => {
+  it("두 점 사이 한가운데에 진행 방향으로, 닫힌 길은 마지막 → 처음도", () => {
+    const pts = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }];
+    expect(legArrows(pts, false)).toEqual([{ x: 5, y: 0, deg: 0 }, { x: 10, y: 5, deg: 90 }]);
+    const closed = legArrows(pts, true);
+    expect(closed).toHaveLength(3);
+    expect(closed[2].deg).toBeCloseTo(-135);
+    expect(legArrows([{ x: 1, y: 1 }, { x: 1, y: 1 }], false)).toEqual([]);
+  });
+
+  it("정석 방향: 올레는 1코스부터 시계 방향, 자전거는 용두암부터 시계 반대 방향", () => {
+    // 화면 좌표(아래로 y 증가)에서 신발끈 넓이가 양수면 시계 방향
+    const turn = (k: "olle" | "bike") => {
+      const p = TRAILS[k].marks.map((m) => project(m, MAP_BOUNDS, 800, 560));
+      return p.reduce((sum, a, i) => { const b = p[(i + 1) % p.length]; return sum + a.x * b.y - b.x * a.y; }, 0);
+    };
+    expect(turn("olle")).toBeGreaterThan(0);
+    expect(turn("bike")).toBeLessThan(0);
   });
 });

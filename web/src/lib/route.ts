@@ -193,3 +193,17 @@ export function spreadApart(points: { x: number; y: number }[], minDist: number,
   }
   return out;
 }
+
+/** 길의 진행 방향을 보여 줄 화살표 자리: 이웃한 두 점의 한가운데와 그 방향(도, 오른쪽 0 · 아래 90).
+ *  closed 면 마지막 점 → 첫 점 구간도 넣습니다(섬 한 바퀴). 같은 자리 두 점은 방향이 없어 뺍니다. */
+export function legArrows(points: { x: number; y: number }[], closed: boolean): { x: number; y: number; deg: number }[] {
+  const n = points.length;
+  const out: { x: number; y: number; deg: number }[] = [];
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const a = points[i];
+    const b = points[(i + 1) % n];
+    if (a.x === b.x && a.y === b.y) continue;
+    out.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, deg: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI });
+  }
+  return out;
+}
