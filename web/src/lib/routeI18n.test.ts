@@ -4,12 +4,12 @@ import { aboutMinutes, courseLabel, hoursRange, pickRouteLang, routeDisplayStrin
 import { ROUTE_EN } from "./routeI18nEn";
 
 describe("동선 짜기 언어", () => {
-  it("주소의 ?lang 이 먼저, 없으면 휴대폰 언어(한국어 아니면 영어)", () => {
+  it("기본은 한국어, 주소의 ?lang 이 먼저, 휴대폰 언어가 한국어가 아니면 영어", () => {
     expect(pickRouteLang("?lang=en", ["ko-KR"])).toBe("en");
     expect(pickRouteLang("?lang=ko", ["en-US"])).toBe("ko");
     expect(pickRouteLang("", ["ko-KR", "en"])).toBe("ko");
     expect(pickRouteLang("", ["ja-JP"])).toBe("en");
-    expect(pickRouteLang("", [])).toBe("en");
+    expect(pickRouteLang("", [])).toBe("ko"); // 언어 정보가 없으면 기본은 한국어
   });
   it("시간·코스 표기", () => {
     expect(aboutMinutes(65, "ko")).toBe("약 1시간 5분");

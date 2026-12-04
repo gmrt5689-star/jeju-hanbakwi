@@ -12,11 +12,12 @@ import { ROUTE_COPY_EN, ROUTE_EN } from "./routeI18nEn";
 
 export type RouteLang = "ko" | "en";
 
-/** 주소의 ?lang=en|ko 가 먼저, 없으면 휴대폰 언어(한국어면 ko, 그 밖은 en). */
+/** 기본은 한국어. 주소의 ?lang=en|ko 가 먼저이고, 없으면 휴대폰 언어가 한국어가 아닐 때만 영어로 바꿉니다. */
 export function pickRouteLang(search: string, langs: readonly string[]): RouteLang {
   const q = new URLSearchParams(search).get("lang");
   if (q === "ko" || q === "en") return q;
-  return langs[0]?.toLowerCase().startsWith("ko") ? "ko" : "en";
+  const first = langs[0]?.toLowerCase();
+  return !first || first.startsWith("ko") ? "ko" : "en";
 }
 
 export const routeCopy = (lang: RouteLang): typeof ROUTE_PAGE_COPY => (lang === "en" ? ROUTE_COPY_EN : ROUTE_PAGE_COPY);
