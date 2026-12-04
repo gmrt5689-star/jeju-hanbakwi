@@ -293,7 +293,8 @@ class _MapPainter extends CustomPainter {
     ], close: true);
     canvas.drawPath(ring, stroke(AppColors.muted.withValues(alpha: 0.45), 7));
     canvas.drawPath(ring, stroke(Colors.white, 4));
-    for (final r in content.roads) {
+    // 주제에 따라 숨길 큰길은 빼고 그립니다(일주도로는 위에서 따로 그려 늘 남음).
+    for (final r in roadsFor(c.topic, content.roads)) {
       final p = line(r.points);
       canvas.drawPath(p, stroke(AppColors.roadEdge, 9));
       canvas.drawPath(p, stroke(AppColors.road, 6.5));

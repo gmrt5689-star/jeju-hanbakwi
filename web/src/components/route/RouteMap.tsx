@@ -10,7 +10,7 @@ import { useRoutePlanner } from "@/hooks/useRoutePlanner";
 import { ThemePicker } from "@/components/route/ThemePicker";
 import { TrailStamps } from "@/components/route/TrailStamps";
 import { useTrailStamps } from "@/hooks/useTrailStamps";
-import { focusIds, regionLook, shownSpots, trailsFor } from "@/lib/routeTheme";
+import { focusIds, regionLook, roadsFor, shownSpots, trailsFor } from "@/lib/routeTheme";
 import { PLACE_PAGE_COPY, ROUTE_PAGE_COPY } from "@/lib/brand";
 import { CROWD_LABEL, statusAt, type OpenState } from "@/lib/openStatus";
 import { project, splitMinutes, spreadApart, type LatLng, type Leg } from "@/lib/route";
@@ -71,6 +71,8 @@ export function RouteMap() {
   }
   const usesFerry = segments.some((g) => g.ferry);
   const onTrail = trailsFor(topic).length > 0;
+  // 주제에 따라 숨길 큰길은 빼고 그립니다(길과 이름 모두).
+  const roads = roadsFor(topic, ROADS);
   // 도장 찍기: 지금 보는 길(올레 또는 자전거) 하나만
   const stampBook = useTrailStamps();
   const stampTrail = trailsFor(topic)[0];
@@ -133,7 +135,7 @@ export function RouteMap() {
             {/* 일주도로: 회색 테두리 위에 흰색(큰길과 다르게) */}
             <path d={ringPath} stroke="var(--color-muted)" strokeOpacity={0.45} strokeWidth={7} />
             <path d={ringPath} stroke="white" strokeWidth={4} />
-            {ROADS.map((r) => (
+            {roads.map((r) => (
               <g key={r.name}>
                 <path d={toPath(r.points)} stroke="var(--map-road-edge)" strokeWidth={9} />
                 <path d={toPath(r.points)} stroke="var(--map-road)" strokeWidth={6.5} />
@@ -166,7 +168,7 @@ export function RouteMap() {
               );
             })}
           {/* 큰길 이름: 길의 노란 가운데 선과 같은 색, 짙은 테두리로 또렷하게 */}
-          {ROADS.map((r) => {
+          {roads.map((r) => {
             const p = xy(r.points[r.labelAt]);
             // 길 오른쪽에 쓰고, 아이콘에 걸리면 왼쪽에, 양쪽 다 걸리면 숨깁니다.
             const w = r.name.length * 13;

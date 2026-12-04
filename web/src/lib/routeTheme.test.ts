@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MAP_BOUNDS, ROUTE_SPOTS, TRAILS } from "./routeData";
-import { focusIds, moveOf, regionLook, shownSpots, THEME_GROUPS, TOPIC_SPOTS, trailsFor } from "./routeTheme";
+import { MAP_BOUNDS, ROADS, ROUTE_SPOTS, TRAILS } from "./routeData";
+import { focusIds, moveOf, regionLook, roadsFor, shownSpots, THEME_GROUPS, TOPIC_SPOTS, trailsFor } from "./routeTheme";
 
 const has = (list: { id: string }[], id: string) => list.some((s) => s.id === id);
 
@@ -74,5 +74,20 @@ describe("권역 띄우기", () => {
     expect(regionLook("west", "west")).toBe("raised");
     expect(regionLook("west", "east")).toBe("dim");
     expect(regionLook(null, "east")).toBe("normal");
+  });
+});
+
+describe("주제별 큰길", () => {
+  const names = (topic: string | null) => roadsFor(topic, ROADS).map((r) => r.name);
+  it("평소와 다른 주제는 큰길 4개 그대로", () => {
+    expect(names(null)).toHaveLength(4);
+    expect(names("승마")).toHaveLength(4);
+  });
+  it("한라산 등반은 평화로·번영로를 숨기고 1100도로·5·16도로만", () => {
+    expect(names("한라산 등반").sort()).toEqual(["1100도로", "5·16도로"].sort());
+  });
+  it("올레길·자전거 섬 일주는 큰길을 모두 숨김(일주도로만 남음)", () => {
+    expect(names("올레길")).toEqual([]);
+    expect(names("자전거 섬 일주")).toEqual([]);
   });
 });

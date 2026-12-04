@@ -157,6 +157,17 @@ String? trailOf(String? topic) => switch (topic) {
       _ => null,
     };
 
+// 주제마다 숨길 큰길(일주도로는 roads 에 없고 따로 그려서 늘 남습니다). 웹 routeTheme.ts 의 HIDE_ROADS 와 같게.
+// 한라산 등반은 산을 가로지르는 1100도로·5·16도로만, 올레길·자전거는 해안을 도니까 큰길을 모두 숨깁니다.
+const _hideRoads = <String, List<String>?>{'한라산 등반': ['평화로', '번영로'], '올레길': null, '자전거 섬 일주': null};
+
+/// 지도에 그릴 큰길: 주제에 따라 몇 개를 숨깁니다(null 이면 모두 숨김).
+List<T> roadsFor<T extends ({String name, List<LatLng> points})>(String? topic, List<T> roads) {
+  if (topic == null || !_hideRoads.containsKey(topic)) return roads;
+  final hide = _hideRoads[topic];
+  return hide == null ? [] : roads.where((r) => !hide.contains(r.name)).toList();
+}
+
 /// 지도에 그릴 명소. 주제를 골랐으면 그 주제의 장소만(이미 고른 곳은 남김), 평소엔 숨김(extra) 빼고.
 List<RouteSpot> shownSpots(List<RouteSpot> all, List<String> focus, List<String> picked) {
   if (focus.isNotEmpty) return all.where((s) => focus.contains(s.id) || picked.contains(s.id)).toList();
