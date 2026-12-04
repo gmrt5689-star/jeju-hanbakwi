@@ -68,9 +68,9 @@ describe("찍기 · 지우기 · 저장", () => {
 
 describe("꾹 눌러 찍기", () => {
   it("누른 시간만큼 0→1 로 차고, 넘치면 1", () => {
-    expect(STAMP_HOLD_MS).toBe(2000);
+    expect(STAMP_HOLD_MS).toBe(1200);
     expect(holdRatio(0)).toBe(0);
-    expect(holdRatio(1000)).toBe(0.5);
+    expect(holdRatio(600)).toBe(0.5);
     expect(holdRatio(5000)).toBe(1);
     expect(holdRatio(-10)).toBe(0);
   });

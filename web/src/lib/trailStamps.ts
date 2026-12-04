@@ -6,7 +6,7 @@ import { TRAILS, type TrailLeg } from "./routeData";
 
 export type TrailKey = keyof typeof TRAILS;
 /** 도장을 찍으려면 이만큼(ms) 꾹 눌러야 합니다. 웹·앱 같은 값. */
-export const STAMP_HOLD_MS = 2000;
+export const STAMP_HOLD_MS = 1200; // 2초는 길게 느껴지고, 1초는 스크롤하다 실수로 찍히기 쉬워 그 사이로
 
 /** 누른 지 elapsed(ms) 지났을 때 채워진 정도(0~1). */
 export function holdRatio(elapsed: number, ms = STAMP_HOLD_MS): number {
