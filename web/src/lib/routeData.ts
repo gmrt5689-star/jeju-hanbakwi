@@ -30,7 +30,7 @@ export const ROUTE_REGIONS: { id: RegionId; name: string; color: string; box: { 
   { id: "south", name: "남부", color: "color-mix(in srgb, var(--chart-domestic) 25%, white)", box: { minLat: 33.18, maxLat: 33.36, minLng: 126.38, maxLng: 126.79 } },
   { id: "east", name: "동부", color: "color-mix(in srgb, var(--color-secondary) 28%, white)", box: { minLat: 33.18, maxLat: 33.58, minLng: 126.79, maxLng: 126.98 } },
   // 한라산: 가운데 산(성판악·관음사·정상)만 따로 묶어 숲 색으로. 다른 권역 위에 덧칠하므로 맨 뒤에 둡니다.
-  { id: "hallasan", name: "한라산", color: "color-mix(in srgb, var(--map-hallasan) 45%, white)", box: { minLat: 33.33, maxLat: 33.44, minLng: 126.45, maxLng: 126.65 } },
+  { id: "hallasan", name: "한라산", color: "color-mix(in srgb, var(--map-hallasan) 45%, white)", box: { minLat: 33.3, maxLat: 33.45, minLng: 126.4, maxLng: 126.72 } },
 ];
 
 // 권역 색을 칠할 중심(말한 권역의 대표 명소 쪽)과 퍼지는 크기(지도 픽셀). 중심에서 둥글게 옅어집니다.
@@ -40,7 +40,7 @@ export const REGION_GLOW: Record<RegionId, { center: LatLng; rx: number; ry: num
   south: { center: { lat: 33.25, lng: 126.5 }, rx: 190, ry: 95, label: { lat: 33.285, lng: 126.5 } }, // 중문·서귀포
   east: { center: { lat: 33.41, lng: 126.86 }, rx: 170, ry: 170, label: { lat: 33.4, lng: 126.8 } }, // 성산·표선
   city: { center: { lat: 33.49, lng: 126.6 }, rx: 260, ry: 100, label: { lat: 33.47, lng: 126.56 } }, // 제주시(조천·구좌까지)
-  hallasan: { center: { lat: 33.375, lng: 126.56 }, rx: 150, ry: 85, label: { lat: 33.4, lng: 126.5 } }, // 성판악·관음사·정상
+  hallasan: { center: { lat: 33.375, lng: 126.56 }, rx: 210, ry: 110, label: { lat: 33.4, lng: 126.5 } }, // 성판악·관음사·정상. 섬 가운데는 대부분 한라산이라 넓게
 };
 
 // 큰길(대강의 선). 실제 도로를 점 몇 개로만 줄였습니다. ring 은 해안선을 조금 안쪽으로 당겨 그리는 일주도로.
