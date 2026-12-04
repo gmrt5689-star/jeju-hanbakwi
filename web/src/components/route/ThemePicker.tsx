@@ -44,16 +44,17 @@ export function ThemePicker({ group, setGroup, topic, setTopic }: Props) {
         ))}
       </div>
 
-      {/* 주제 */}
+      {/* 주제: 묶음 아래 칸이라는 게 보이게 들여 쓰고 왼쪽에 선, 글씨는 묶음보다 작게 */}
       {current && (
-        <div className="flex flex-wrap gap-1.5 border-t border-line pt-2" role="group" aria-label="주제">
+        <div className="ml-2 flex flex-wrap items-center gap-1 border-l-2 border-primary/40 pl-2" role="group" aria-label="주제">
+          <span className="text-[11px] text-muted" aria-hidden="true">↳</span>
           {current.items.map((it) => (
             <button
               key={it.name}
               type="button"
               aria-pressed={topic === it.name}
               onClick={() => setTopic(topic === it.name ? null : it.name)}
-              className={`rounded-pill px-3 py-1 text-xs font-semibold ring-1 transition-colors ${topic === it.name ? "bg-secondary text-white ring-secondary" : "bg-sand ring-line hover:ring-primary"}`}
+              className={`rounded-pill px-2.5 py-0.5 text-[11px] font-semibold ring-1 transition-colors ${topic === it.name ? "bg-secondary text-white ring-secondary" : "bg-sand ring-line hover:ring-primary"}`}
             >
               {it.name}
               {it.badge && <span className="ml-1 text-[10px] opacity-70">· {it.badge}</span>}
