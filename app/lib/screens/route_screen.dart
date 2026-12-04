@@ -119,9 +119,35 @@ class RouteMap extends StatelessWidget {
             ], 26, box: size);
             final spotAt = at.sublist(0, spots.length);
             final markAt = at.sublist(spots.length);
+            // 누른 자리에 가장 가까운 코스 번호(도장 자리). 없으면 null.
+            int? markHit(Offset at) {
+              int? hit;
+              var best = _tapRadius;
+              for (var i = 0; i < marks.length; i++) {
+                final dist = (Offset(markAt[i].x, markAt[i].y) - at).distance;
+                if (dist < best) {
+                  best = dist;
+                  hit = i;
+                }
+              }
+              return hit;
+            }
+
             return GestureDetector(
+              // 코스 번호를 꾹 누르면 도장(2초). 짧게 누르면 아무 일도 없고, 다른 곳은 예전처럼 명소·권역 고르기.
+              onTapDown: onTap != null || key == null
+                  ? null
+                  : (d) {
+                      final i = markHit(d.localPosition);
+                      if (i != null) controller.startHold(key, marks[i].label);
+                    },
+              onTapCancel: controller.endHold,
               onTapUp: (d) {
                 if (onTap != null) return onTap!();
+                if (controller.holdId != null || markHit(d.localPosition) != null) {
+                  controller.endHold();
+                  return;
+                }
                 RouteSpot? hit;
                 var best = _tapRadius;
                 for (var i = 0; i < spots.length; i++) {
@@ -157,6 +183,18 @@ class RouteMap extends StatelessWidget {
                       for (var i = 0; i < spots.length; i++) _label(spots[i], spotAt[i], t),
                       // 올레·자전거 코스 번호(도장 자리)는 명소보다 위에, 크게
                       Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _TrailMarks(controller, marks, markAt)))),
+                      // 방금 찍은 칸: 도장이 크게 번쩍했다가 안착하고, 그 구간 선이 그려지듯 칠해집니다.
+                      if (controller.freshStamp != null)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: TweenAnimationBuilder<double>(
+                              key: ValueKey(controller.freshStamp),
+                              tween: Tween(begin: 0, end: 1),
+                              duration: const Duration(milliseconds: 700),
+                              builder: (context, v, _) => CustomPaint(painter: _StampPop(controller, marks, markAt, v)),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -223,6 +261,21 @@ class _TrailMarks extends CustomPainter {
       final r = m.label.length > 2 ? 14.0 : 12.0;
       // 찍은 칸(이 번호에서 시작하는 코스·구간)은 도장처럼 길 색으로 채웁니다.
       final stamped = done.contains(m.label);
+      if (c.holdId == m.label && c.holdRatio > 0) {
+        // 누르는 동안 둘레가 시계 방향으로 차오릅니다
+        canvas.drawArc(
+          Rect.fromCircle(center: at, radius: r + 5),
+          -math.pi / 2,
+          2 * math.pi * c.holdRatio,
+          false,
+          Paint()
+            ..color = color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 4,
+        );
+      }
+      // 빨간 인주 테(방금 찍은 곳은 _StampPop 이 번쩍 그립니다)
+      if (stamped && c.freshStamp != m.label) canvas.drawCircle(at, r + 4, _ink(1));
       canvas.drawCircle(at, r, Paint()..color = stamped ? color : Colors.white);
       canvas.drawCircle(
         at,
@@ -242,6 +295,53 @@ class _TrailMarks extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TrailMarks old) => true;
+}
+
+Paint _ink(double alpha) => Paint()
+  ..color = AppColors.stampInk.withValues(alpha: 0.9 * alpha)
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = 2.5;
+
+/// 방금 찍은 칸의 번쩍 효과(t: 0→1). 인주 테는 2.6배에서 제 크기로, 구간 선은 앞에서부터 칠해집니다.
+class _StampPop extends CustomPainter {
+  _StampPop(this.c, this.marks, this.at, this.t);
+  final RouteController c;
+  final List<TrailMark> marks;
+  final List<({double x, double y})> at;
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final key = trailOf(c.topic);
+    final id = c.freshStamp;
+    final trail = key == null ? null : c.content?.trails[key];
+    if (key == null || id == null || trail == null) return;
+    final b = c.content!.bounds;
+    final pts = stampPath(trail, id);
+    final path = Path();
+    for (var i = 0; i < pts.length; i++) {
+      final p = project(pts[i], b, size.width, size.height);
+      i == 0 ? path.moveTo(p.x, p.y) : path.lineTo(p.x, p.y);
+    }
+    if (id == trail.loopLabel?.label) path.close();
+    final line = Paint()
+      ..color = trailColor(key).withValues(alpha: 0.85)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    for (final m in path.computeMetrics()) {
+      canvas.drawPath(m.extractPath(0, m.length * t), line);
+    }
+    final i = marks.indexWhere((m) => m.label == id);
+    if (i < 0) return;
+    final r = (id.length > 2 ? 14.0 : 12.0) + 4;
+    final scale = 1 + 1.6 * (1 - Curves.easeOutBack.transform(t));
+    canvas.drawCircle(Offset(at[i].x, at[i].y), r * scale, _ink((t * 3).clamp(0.0, 1.0)));
+  }
+
+  @override
+  bool shouldRepaint(covariant _StampPop old) => old.t != t;
 }
 
 class _MapPainter extends CustomPainter {
@@ -315,6 +415,17 @@ class _MapPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round;
       canvas.drawPath(line([for (final m in trail.marks) m.at], close: true), stroke);
       if (trail.loop.isNotEmpty) canvas.drawPath(line(trail.loop, close: true), stroke);
+      // 찍은 칸은 그 구간 선을 길 색으로 굵게 칠합니다(방금 찍은 칸은 _StampPop 이 그려지듯).
+      final ink = Paint()
+        ..color = trailColor(key!).withValues(alpha: 0.85)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      for (final id in c.stamps[key] ?? const <String>[]) {
+        if (id == c.freshStamp) continue;
+        canvas.drawPath(line(stampPath(trail, id), close: id == trail.loopLabel?.label), ink);
+      }
     }
     // 고른 길: 공항 → 명소들 → (공항). 배·들머리를 거치는 구간은 그 점을 지나게.
     final route = c.route;
@@ -626,6 +737,62 @@ class _Regions extends StatelessWidget {
   }
 }
 
+/// 도장 칩 하나: 꾹 누르면(2초) 찍기·지우기, 누르는 동안 왼쪽부터 차오름. 찍힌 칩은 짧게 눌러도 지움.
+/// (길게 누르면 뜨는 툴팁과 겹치지 않게 툴팁은 쓰지 않고, 구간 설명은 읽어 주기 이름에 넣습니다)
+class _StampChip extends StatelessWidget {
+  const _StampChip({required this.controller, required this.trailKey, required this.cell, required this.done});
+  final RouteController controller;
+  final String trailKey;
+  final StampCell cell;
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final color = trailColor(trailKey);
+    final ratio = c.holdId == cell.id ? c.holdRatio : 0.0;
+    final fill = color.withValues(alpha: 0.35);
+    final chip = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: done ? color : null,
+        gradient: done || ratio == 0
+            ? null
+            : LinearGradient(colors: [fill, fill, AppColors.surface, AppColors.surface], stops: [0, ratio, ratio, 1]),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: done ? AppColors.stampInk : color, width: done ? 2 : 1.5),
+      ),
+      child: Text(
+        done ? '✓ ${cell.label}' : cell.label,
+        style: TextStyle(fontWeight: FontWeight.w700, color: done ? Colors.white : color),
+      ),
+    );
+    return Semantics(
+      button: true,
+      selected: done,
+      label: '${cell.label} ${cell.from} → ${cell.to}',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => c.startHold(trailKey, cell.id),
+        onTapUp: (_) {
+          if (!c.endHold() && done) c.toggleStampOf(trailKey, cell.id);
+        },
+        onTapCancel: c.endHold,
+        // 방금 찍은 칩은 크게 나타났다가 제자리로
+        child: c.freshStamp == cell.id
+            ? TweenAnimationBuilder<double>(
+                tween: Tween(begin: 1.6, end: 1),
+                duration: const Duration(milliseconds: 500),
+                curve: Curves.easeOutBack,
+                builder: (context, s, child) => Transform.scale(scale: s, child: child),
+                child: chip,
+              )
+            : chip,
+      ),
+    );
+  }
+}
+
 /// 올레길·자전거길 도장판: 칸(코스·구간)을 아무 순서로 찍고 지우며 전체 진행을 봅니다.
 class _TrailStamps extends StatelessWidget {
   const _TrailStamps({required this.controller, required this.trailKey});
@@ -679,20 +846,7 @@ class _TrailStamps extends StatelessWidget {
             const Text(Brand.stampHint, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(height: 6),
             Wrap(spacing: 6, runSpacing: 4, children: [
-              for (final cell in cells)
-                FilterChip(
-                  label: Text(cell.label),
-                  tooltip: '${cell.from} → ${cell.to} · ${_km(cell.km)} · ${_hours(cell.lo, cell.hi)}',
-                  selected: done.contains(cell.id),
-                  selectedColor: color,
-                  checkmarkColor: Colors.white,
-                  labelStyle: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: done.contains(cell.id) ? Colors.white : color,
-                  ),
-                  side: BorderSide(color: color, width: 1.5),
-                  onSelected: (_) => c.toggleStampOf(k, cell.id),
-                ),
+              for (final cell in cells) _StampChip(controller: c, trailKey: k, cell: cell, done: done.contains(cell.id)),
             ]),
             if (p.count > 0)
               TextButton.icon(

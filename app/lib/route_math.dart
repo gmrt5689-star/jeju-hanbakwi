@@ -187,6 +187,19 @@ LegendGroup? regionIntro(List<LegendGroup> legend, String region) {
   return null;
 }
 
+/// 도장을 찍으려면 이만큼(ms) 꾹 눌러야 합니다. 웹 STAMP_HOLD_MS 와 같은 값.
+const stampHoldMs = 2000;
+
+/// 누른 지 [elapsedMs] 지났을 때 채워진 정도(0~1).
+double holdRatio(int elapsedMs, [int ms = stampHoldMs]) => ms <= 0 ? 1 : (elapsedMs / ms).clamp(0.0, 1.0);
+
+/// 찍은 칸을 지도에 칠할 선: 그 도장에서 다음 도장까지(우도 1-1 은 섬을 도는 고리). 모르는 칸은 빈 목록.
+List<LatLng> stampPath(RouteTrail t, String id) {
+  if (t.loopLabel?.label == id) return t.loop;
+  final i = t.marks.indexWhere((m) => m.label == id);
+  return i < 0 ? const [] : [t.marks[i].at, t.marks[(i + 1) % t.marks.length].at];
+}
+
 /// 도장 칸: 도장과 도장 사이(올레는 코스 하나, 자전거는 인증센터 사이 한 구간).
 /// id 는 시작 도장의 번호(올레 "1"…"21", "1-1" / 자전거 "①"…"⑩"). 마지막 칸은 첫 도장으로 돌아옵니다.
 typedef StampCell = ({String id, String label, String from, String to, double km, double lo, double hi});

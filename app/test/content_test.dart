@@ -369,6 +369,39 @@ void main() {
     expect(names('자전거 섬 일주'), isEmpty);
   });
 
+  test('꾹 누르기: 시간만큼 차오르고, 칠할 선은 그 도장 → 다음 도장(우도는 고리)', () {
+    expect(stampHoldMs, 2000);
+    expect(holdRatio(0), 0);
+    expect(holdRatio(1000), 0.5);
+    expect(holdRatio(5000), 1);
+    final r = RouteContent.fromJson(routeJson);
+    final olle = r.trails['olle']!;
+    expect(stampPath(olle, '1'), [olle.marks[0].at, olle.marks[1].at]);
+    expect(stampPath(olle, '21').last, olle.marks.first.at);
+    expect(stampPath(olle, '1-1'), olle.loop);
+    expect(stampPath(olle, '99'), isEmpty);
+  });
+
+  testWidgets('RouteController: 2초 전에 떼면 취소, 2초 꾹 누르면 찍히고 잠깐 번쩍(freshStamp)', (tester) async {
+    final c = RouteController(api: ContentApi());
+    await tester.runAsync(c.load);
+    c.startHold('olle', '5');
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(c.holdId, '5');
+    expect(c.holdRatio, closeTo(0.5, 0.02));
+    expect(c.endHold(), isFalse); // 중간에 뗌 → 취소
+    expect(c.stamps['olle'], isEmpty);
+
+    c.startHold('olle', '5');
+    await tester.pump(const Duration(milliseconds: 2100));
+    expect(c.stamps['olle'], ['5']);
+    expect(c.freshStamp, '5');
+    expect(c.endHold(), isTrue); // 꾹 누르기로 이미 찍음 → 짧게 누르기 동작은 건너뜀
+    await tester.pump(const Duration(milliseconds: 1300));
+    expect(c.freshStamp, isNull);
+    c.dispose();
+  });
+
   test('RouteController: 도장을 찍고 지우면 저장소에 남고, 다시 켜면 읽어 온다', () async {
     final store = MemoryStampStore();
     final c = RouteController(api: ContentApi(), stampStore: store);
@@ -390,7 +423,7 @@ void main() {
     again.dispose();
   });
 
-  testWidgets('동선 짜기: 올레길을 고르면 도장 칩, 누르면 진행 숫자가 바뀐다', (tester) async {
+  testWidgets('동선 짜기: 올레길을 고르면 도장 칩, 2초 꾹 누르면 찍히고 짧게 누르면 지워진다', (tester) async {
     await pumpApp(tester, ContentApi());
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     nav.push(MaterialPageRoute<void>(builder: (_) => const RouteScreen()));
@@ -406,11 +439,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('1-1코스'), 200, scrollable: scroll);
     expect(find.textContaining('0/22 코스 · 0%'), findsOneWidget);
-    tester.widget<FilterChip>(find.widgetWithText(FilterChip, '1-1코스')).onSelected!(true);
+    // 짧게 누르면 안 찍힘
+    await tester.tap(find.text('1-1코스'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('0/22 코스 · 0%'), findsOneWidget);
+    // 2초 넘게 꾹 누르면 찍힘
+    final g = await tester.startGesture(tester.getCenter(find.text('1-1코스')));
+    await tester.pump(const Duration(milliseconds: 2100));
+    await g.up();
     await tester.pumpAndSettle();
     expect(find.textContaining('1/22 코스 · 4%'), findsOneWidget);
     expect(find.textContaining('간 거리 13.2km'), findsOneWidget);
-    tester.widget<FilterChip>(find.widgetWithText(FilterChip, '1-1코스')).onSelected!(true);
+    // 찍힌 칩은 짧게 눌러도 지워짐
+    await tester.tap(find.text('✓ 1-1코스'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(find.textContaining('0/22 코스 · 0%'), findsOneWidget);
   });

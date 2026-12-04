@@ -1,3 +1,4 @@
+import 'dart:async' show Timer;
 import 'dart:convert' show jsonEncode;
 
 import 'package:flutter/foundation.dart';
@@ -8,6 +9,7 @@ import '../models/content.dart';
 import '../models/dishes.dart';
 import '../models/route_content.dart';
 import '../route_math.dart';
+import '../route_math.dart' as math show holdRatio;
 import 'safe_notifier.dart';
 import 'stamp_store.dart';
 
@@ -107,6 +109,67 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   }
 
   StampProgress stampProgressOf(String k) => stampProgress(stampCellsOf(k), stamps[k] ?? const []);
+
+  // 꾹 눌러 찍기: 지금 누르고 있는 칸(holdId)과 채워진 정도(holdRatio). 지도 번호와 칩이 함께 씁니다.
+  String? holdId;
+  double holdRatio = 0;
+  Timer? _holdTimer;
+  bool _holdFired = false;
+  // 방금 찍은 칸: 도장이 번쩍 나타나고 선이 칠해지는 동안만(1.2초).
+  String? freshStamp;
+  Timer? _freshTimer;
+  static const _tick = 16;
+
+  /// 누르기 시작. [stampHoldMs] 동안 떼지 않으면 찍거나 지웁니다.
+  void startHold(String k, String id) {
+    _holdTimer?.cancel();
+    holdId = id;
+    holdRatio = 0;
+    _holdFired = false;
+    _holdTimer = Timer.periodic(const Duration(milliseconds: _tick), (t) {
+      holdRatio = math.holdRatio(t.tick * _tick);
+      if (holdRatio >= 1) {
+        t.cancel();
+        holdId = null;
+        holdRatio = 0;
+        _holdFired = true;
+        final was = stamps[k]?.contains(id) ?? false;
+        toggleStampOf(k, id);
+        if (!was) _flash(id);
+      }
+      notifyListeners();
+    });
+    notifyListeners();
+  }
+
+  /// 손을 뗌(또는 스크롤로 취소). 꾹 누르기로 이미 찍었으면 true — 짧게 누르기 동작을 하지 않게.
+  bool endHold() {
+    final fired = _holdFired;
+    _holdFired = false;
+    _holdTimer?.cancel();
+    if (holdId != null) {
+      holdId = null;
+      holdRatio = 0;
+      notifyListeners();
+    }
+    return fired;
+  }
+
+  void _flash(String id) {
+    freshStamp = id;
+    _freshTimer?.cancel();
+    _freshTimer = Timer(const Duration(milliseconds: 1200), () {
+      freshStamp = null;
+      notifyListeners();
+    });
+  }
+
+  @override
+  void dispose() {
+    _holdTimer?.cancel();
+    _freshTimer?.cancel();
+    super.dispose();
+  }
 
   void toggleStampOf(String k, String id) => _setStamps(k, toggleStamp(stamps[k] ?? const [], id));
 
