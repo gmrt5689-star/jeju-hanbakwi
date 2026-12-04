@@ -26,7 +26,7 @@ export type RegionId = "east" | "west" | "south" | "city" | "hallasan";
 // 권역 경계: 1시간 섬 구역과 같은 네 권역을 경도·위도 선으로 단순하게 나눕니다.
 export const ROUTE_REGIONS: { id: RegionId; name: string; color: string; box: { minLat: number; maxLat: number; minLng: number; maxLng: number } }[] = [
   { id: "west", name: "서부", color: "color-mix(in srgb, var(--color-primary) 30%, white)", box: { minLat: 33.18, maxLat: 33.58, minLng: 126.13, maxLng: 126.38 } },
-  { id: "city", name: "제주시", color: "color-mix(in srgb, var(--chart-western) 22%, white)", box: { minLat: 33.36, maxLat: 33.58, minLng: 126.38, maxLng: 126.79 } },
+  { id: "city", name: "북부", color: "color-mix(in srgb, var(--chart-western) 22%, white)", box: { minLat: 33.36, maxLat: 33.58, minLng: 126.38, maxLng: 126.79 } },
   { id: "south", name: "남부", color: "color-mix(in srgb, var(--chart-domestic) 25%, white)", box: { minLat: 33.18, maxLat: 33.36, minLng: 126.38, maxLng: 126.79 } },
   { id: "east", name: "동부", color: "color-mix(in srgb, var(--color-secondary) 28%, white)", box: { minLat: 33.18, maxLat: 33.58, minLng: 126.79, maxLng: 126.98 } },
   // 한라산: 가운데 산(성판악·관음사·정상)만 따로 묶어 숲 색으로. 다른 권역 위에 덧칠하므로 맨 뒤에 둡니다.

@@ -50,7 +50,7 @@ export const REGIONS: Region[] = [
   },
   {
     id: "north",
-    name: "제주시",
+    name: "북부",
     area: "애월·조천·구좌",
     mountain: "새별오름·금오름·산굼부리",
     sea: "함덕·이호테우",
@@ -59,15 +59,15 @@ export const REGIONS: Region[] = [
   },
 ];
 
-// 이웃한 권역끼리 옮겨 가는 대략적인 시간(분). 섬을 둘러 가며 이웃한 순서(동부 → 남부 → 서부 → 제주시 → 동부)입니다.
+// 이웃한 권역끼리 옮겨 가는 대략적인 시간(분). 섬을 둘러 가며 이웃한 순서(동부 → 남부 → 서부 → 북부 → 동부)입니다.
 // 공항에서 1시간이면 어디든 가고, 이웃 권역끼리는 그보다 가깝다는 것을 보여 주려고 둡니다.
 export type NeighborHop = { from: string; to: string; minutes: Record<TravelMode, number> };
 
 export const NEIGHBOR_HOPS: NeighborHop[] = [
   { from: "동부", to: "남부", minutes: { car: 50, bus: 80 } },
   { from: "남부", to: "서부", minutes: { car: 30, bus: 50 } },
-  { from: "서부", to: "제주시", minutes: { car: 40, bus: 60 } },
-  { from: "제주시", to: "동부", minutes: { car: 40, bus: 60 } },
+  { from: "서부", to: "북부", minutes: { car: 40, bus: 60 } },
+  { from: "북부", to: "동부", minutes: { car: 40, bus: 60 } },
 ];
 
 export const TRAVEL_MODES: { id: TravelMode; label: string }[] = [
