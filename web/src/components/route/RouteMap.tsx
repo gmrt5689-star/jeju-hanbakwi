@@ -12,7 +12,7 @@ import { focusIds, regionLook, shownSpots, trailsFor } from "@/lib/routeTheme";
 import { PLACE_PAGE_COPY, ROUTE_PAGE_COPY } from "@/lib/brand";
 import { CROWD_LABEL, statusAt, type OpenState } from "@/lib/openStatus";
 import { project, splitMinutes, type LatLng, type Leg } from "@/lib/route";
-import { AIRPORT, COASTLINE, FERRY, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, RING_ROAD_NAME, ROADS, ROUTE_REGIONS, SPOT_SCHEDULES, TRAILS } from "@/lib/routeData";
+import { AIRPORT, COASTLINE, FERRY, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, REGION_SHAPE, RING_ROAD_NAME, type RegionId, ROADS, ROUTE_REGIONS, SPOT_SCHEDULES, TRAILS } from "@/lib/routeData";
 
 const xy = (p: LatLng) => project(p, MAP_BOUNDS, MAP_W, MAP_H);
 const toPath = (pts: LatLng[], close = false) => pts.map((p, i) => `${i ? "L" : "M"}${xy(p).x},${xy(p).y}`).join(" ") + (close ? " Z" : "");
@@ -20,13 +20,9 @@ const coastPath = toPath(COASTLINE, true);
 // 일주도로: 해안선을 섬 가운데 쪽으로 조금(4.5%) 당겨서 그립니다.
 const MID = { lat: 33.38, lng: 126.55 };
 const ringPath = toPath(COASTLINE.map((p) => ({ lat: MID.lat + (p.lat - MID.lat) * 0.955, lng: MID.lng + (p.lng - MID.lng) * 0.955 })), true);
-// 권역 경계 바깥 끝(이 끝에 닿은 권역은 바탕을 지도 밖까지 늘립니다)
-const EDGE = {
-  minLat: Math.min(...ROUTE_REGIONS.map((r) => r.box.minLat)),
-  maxLat: Math.max(...ROUTE_REGIONS.map((r) => r.box.maxLat)),
-  minLng: Math.min(...ROUTE_REGIONS.map((r) => r.box.minLng)),
-  maxLng: Math.max(...ROUTE_REGIONS.map((r) => r.box.maxLng)),
-};
+// 권역 모양 → 그림 경로. 절벽이 솟는 높이(지도 픽셀)
+const shapePath = (id: RegionId) => toPath(REGION_SHAPE[id], true);
+const CLIFF = 24;
 const ROAD_FILL = "color-mix(in srgb, var(--color-primary) 30%, white)";
 // 입장 상태 색: 가능(청록) · 곧 마감(주황) · 마감/열기 전(회색) · 휴무(경고)
 const STATE_COLOR: Record<OpenState, string> = {
@@ -49,16 +45,6 @@ export function RouteMap() {
   const setHour = (h: number) => setWhen(new Date(when.getFullYear(), when.getMonth(), when.getDate(), h, 0));
   const start = fromAirport ? AIRPORT : null;
   // route[i] 로 들어오는 구간(출발점이 없으면 첫 명소는 구간이 없음)
-  // 권역 경계(box)를 지도 위 네모로. 바깥 끝 권역은 지도 밖까지 늘려 흐리게 번질 때 가장자리가 비지 않게.
-  const boxRect = (box: (typeof ROUTE_REGIONS)[number]["box"]) => {
-    const tl = xy({ lat: box.maxLat, lng: box.minLng });
-    const br = xy({ lat: box.minLat, lng: box.maxLng });
-    const x = box.minLng <= EDGE.minLng ? -MAP_W : tl.x;
-    const y = box.maxLat >= EDGE.maxLat ? -MAP_H : tl.y;
-    const x2 = box.maxLng >= EDGE.maxLng ? MAP_W * 2 : br.x;
-    const y2 = box.minLat <= EDGE.minLat ? MAP_H * 2 : br.y;
-    return { x, y, width: x2 - x, height: y2 - y };
-  };
   const legTo = (i: number): Leg | undefined => (start ? legs[i] : i > 0 ? legs[i - 1] : undefined);
   // 지도에 그을 선 조각: 차(주황)와 배(파랑). 섬으로 가는 구간은 항구에서 차 → 배로 나뉩니다.
   // 한라산 정상은 들머리(성판악)에서 차 → 걷기(초록 점선)로 나뉩니다.
@@ -97,93 +83,23 @@ export function RouteMap() {
             <clipPath id="island">
               <path d={coastPath} />
             </clipPath>
-            {/* 권역 바탕을 흐리게 번지게: 둥근 색 사이 빈 곳을 이웃 권역 색으로 채웁니다 */}
-            <filter id="region-soft" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation={25} />
-            </filter>
-            {/* 권역 중심에서 바깥으로 옅어지는 색 */}
-            {ROUTE_REGIONS.map((r) => (
-              <radialGradient key={r.id} id={`glow-${r.id}`}>
-                <stop offset="0%" style={{ stopColor: r.color, stopOpacity: 1 }} />
-                <stop offset="65%" style={{ stopColor: r.color, stopOpacity: 0.85 }} />
-                <stop offset="100%" style={{ stopColor: r.color, stopOpacity: 0 }} />
-              </radialGradient>
-            ))}
           </defs>
 
-          {/* 섬 바탕 + 권역 색(중심에서 둥글게) — 섬 모양으로 잘라 냅니다 */}
+          {/* 섬 바탕 + 권역 색(그려 둔 경계선대로) — 섬 모양으로 잘라 냅니다 */}
           <g clipPath="url(#island)">
             <rect x={0} y={0} width={MAP_W} height={MAP_H} fill="var(--color-sand)" />
             {/* 취향으로 찾기(주제)를 고르면 권역 색을 빼고, 그 활동이 어디 있는지만 보여 줍니다 */}
-            {/* 권역 바탕: 권역 경계(box)대로 칠하고 흐리게. 바깥 끝 권역은 지도 밖까지 늘려 가장자리가 비지 않게 */}
-            {!topic && (
-              <g filter="url(#region-soft)">
-                {ROUTE_REGIONS.map((r) => {
-                  const look = regionLook(region, r.id);
-                  return (
-                    <rect
-                      key={r.id}
-                      {...boxRect(r.box)}
-                      fill={r.color}
-                      style={{ opacity: look === "dim" ? 0.25 * 0.75 : 0.75, transition: "opacity 300ms ease" }}
-                    />
-                  );
-                })}
-              </g>
-            )}
-            {/* 권역을 누르면 그 권역은 밝아지며 솟아오르고(크게·그림자), 나머지는 반투명. 고른 권역은 맨 위에 그립니다. */}
             {!topic &&
-              [...ROUTE_REGIONS]
-                .sort((a, b) => Number(a.id === region) - Number(b.id === region))
-                .map((r) => {
-                  const g = REGION_GLOW[r.id];
-                  const p = xy(g.center);
-                  const look = regionLook(region, r.id);
-                  return (
-                    <ellipse
-                      key={r.id}
-                      cx={p.x}
-                      cy={p.y}
-                      rx={g.rx}
-                      ry={g.ry}
-                      fill={`url(#glow-${r.id})`}
-                      onClick={() => pickRegion(r.id)}
-                      className="cursor-pointer"
-                      style={{
-                        transformBox: "fill-box",
-                        transformOrigin: "center",
-                        transition: "transform 300ms ease, opacity 300ms ease, filter 300ms ease",
-                        transform: look === "raised" ? "scale(1.08)" : "scale(1)",
-                        opacity: look === "dim" ? 0.25 : 1,
-                        filter: look === "raised" ? "brightness(1.12) saturate(1.5) drop-shadow(0 8px 10px rgba(0,0,0,0.35))" : "none",
-                      }}
-                    />
-                  );
-                })}
-            {/* 고른 권역은 칠해진 바탕 전체가 진해지며 위로 떠오릅니다(가운데 타원만이 아니라). 누르기는 아래 타원이 받습니다. */}
-            {!topic &&
-              ROUTE_REGIONS.map((r) => {
-                const g = REGION_GLOW[r.id];
-                const p = xy(g.center);
-                const up = regionLook(region, r.id) === "raised";
-                return (
-                  <g
-                    key={r.id}
-                    pointerEvents="none"
-                    style={{
-                      opacity: up ? 1 : 0,
-                      transform: up ? "translateY(-6px)" : "none",
-                      transition: "opacity 300ms ease, transform 300ms ease",
-                      filter: "saturate(1.6) brightness(1.04) drop-shadow(0 6px 6px rgba(0,0,0,0.22))",
-                    }}
-                  >
-                    <g filter="url(#region-soft)">
-                      <rect {...boxRect(r.box)} fill={r.color} />
-                    </g>
-                    <ellipse cx={p.x} cy={p.y} rx={g.rx} ry={g.ry} fill={`url(#glow-${r.id})`} />
-                  </g>
-                );
-              })}
+              ROUTE_REGIONS.map((r) => (
+                <path
+                  key={r.id}
+                  d={shapePath(r.id)}
+                  fill={r.color}
+                  onClick={() => pickRegion(r.id)}
+                  className="cursor-pointer"
+                  style={{ opacity: regionLook(region, r.id) === "dim" ? 0.3 : 0.85, transition: "opacity 300ms ease" }}
+                />
+              ))}
           </g>
           <path d={coastPath} fill="none" stroke="var(--color-ink)" strokeOpacity={0.35} strokeWidth={2} />
 
@@ -198,6 +114,30 @@ export function RouteMap() {
               </g>
             ))}
           </g>
+          {/* 고른 권역은 절벽처럼 솟아오릅니다: 같은 모양을 조금씩 위로 겹쳐 쌓아 옆면(벽)을 만들고, 맨 위에 밝은 윗면.
+              섬 밖(바다 쪽)으로도 솟아 보이게 섬 자르기 바깥에 그립니다. 길보다 위에 그려 솟은 땅이 길을 덮습니다. 누르기는 아래 권역 색이 받습니다. */}
+          {!topic &&
+            ROUTE_REGIONS.map((r) => {
+              const up = regionLook(region, r.id) === "raised";
+              const steps = Array.from({ length: CLIFF / 2 + 1 }, (_, i) => i * 2);
+              return (
+                <g key={r.id} pointerEvents="none" style={{ opacity: up ? 1 : 0, transition: "opacity 300ms ease" }}>
+                  {steps.map((h) => (
+                    <g key={h} style={{ transform: `translateY(${up ? -h : 0}px)`, transition: "transform 300ms ease" }}>
+                      <path
+                        d={shapePath(r.id)}
+                        clipPath="url(#island)"
+                        fill={h === CLIFF ? r.color : `color-mix(in srgb, ${r.color} 72%, #000)`}
+                        stroke={h === CLIFF ? "white" : "none"}
+                        strokeOpacity={0.7}
+                        strokeWidth={2}
+                        style={{ filter: h === 0 ? "drop-shadow(0 6px 6px rgba(0,0,0,0.3))" : h === CLIFF ? "saturate(1.6)" : "none" }}
+                      />
+                    </g>
+                  ))}
+                </g>
+              );
+            })}
           {ROADS.map((r) => {
             const p = xy(r.points[r.labelAt]);
             return (
@@ -236,7 +176,7 @@ export function RouteMap() {
                 className="cursor-pointer outline-none"
                 style={{
                   transition: "transform 300ms ease, opacity 300ms ease",
-                  transform: look === "raised" ? "translateY(-8px)" : "none",
+                  transform: look === "raised" ? `translateY(-${CLIFF}px)` : "none",
                   opacity: look === "raised" ? 0.95 : look === "dim" ? 0.15 : 0.4,
                 }}
               >
