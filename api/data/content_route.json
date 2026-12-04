@@ -1361,7 +1361,8 @@
    "region": "south",
    "emoji": "💧",
    "lat": 33.2447,
-   "lng": 126.5594
+   "lng": 126.5594,
+   "label": "left"
   },
   {
    "id": "jusangjeolli",
@@ -1377,8 +1378,7 @@
    "region": "south",
    "emoji": "🌉",
    "lat": 33.2387,
-   "lng": 126.5604,
-   "label": "top"
+   "lng": 126.5604
   },
   {
    "id": "soesokkak",
@@ -1767,6 +1767,7 @@
    "emoji": "🏛️",
    "lat": 33.3036,
    "lng": 126.3946,
+   "label": "top",
    "extra": true
   },
   {

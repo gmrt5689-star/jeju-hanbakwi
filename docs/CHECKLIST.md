@@ -181,6 +181,9 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 앱 동선 지도: 올레길·자전거 주제에서 명소는 작고 옅게, 코스 번호(도장 자리)는 크게 명소 위에 | ✅ flutter analyze, flutter test 204 | ✅ 에뮬레이터 올레길 주제 | ✅ |
 | 일주도로 색은 원래대로(회색 테두리 + 흰색). 웹·앱 같게, 흙갈색 토큰 지움 | ✅ tsc, lint, flutter analyze, flutter test 204 | ✅ 웹 /route · 앱 홈 지도 | ✅ |
 | 웹 동선 지도: 큰길 이름 글씨를 노란 가운데 선 색 + 짙은 테두리로 굵게, 일주도로 이름은 진한 글자 | ✅ tsc, lint, vitest 140 | ✅ 웹 /route | ✅ |
+| 지도 겹침 정리: 천지연폭포 이름은 왼쪽, 새연교 이름은 아래, 본태박물관 이름은 위 | ✅ vitest 144(동기화) | ✅ 웹 /route 겹침 검사 0 | ✅ |
+| 웹 동선 지도: 아이콘 겹침 풀기(spreadApart, 지도 안쪽으로), 길·공항 이름은 아이콘을 피해 자리 고르기, 권역 이름은 제자리 | ✅ tsc, lint, vitest 144(spreadApart 4개) | ✅ 기본·권역 5개·주제 전부에서 글자·아이콘 겹침 0 | ✅ |
+| 앱 동선 지도: 아이콘·코스 번호 겹침 풀기(spreadApart, 누르기도 같은 자리), 권역 이름은 제자리 | ✅ flutter analyze, flutter test 207(spreadApart 3개) | ✅ 에뮬레이터 기본·올레길 | ✅ |
 
 검사: 웹 lint 0 · 타입 0 · 테스트 134건 · 빌드 통과 / 서버 pytest 221건 통과.
 미확인: 휴대폰 폭. 기본 모델 `gemini-3.8-flash` 는 실측 때 구글 쪽이 붐벼(503) `api/.env` 의 `GEMINI_MODEL` 로 가벼운 모델을 씀. 외국어 답의 관광지 이름은 서버의 이름표(`services/spot_names.py`, 21곳)로 "Hyeopjae Beach (협재해수욕장)" 처럼 바꿔 보여 줌(영어·일본어·중국어 실측 확인). DB 에 관광지를 더하면 이름표에도 한 줄 더해야 함. 운영 시간·코스 위치 일부는 예시(대강의 위치).
