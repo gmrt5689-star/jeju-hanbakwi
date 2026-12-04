@@ -1,6 +1,7 @@
 // 웹의 첫 화면·동선 지도 자료를 앱이 서버(api)에서 받을 수 있도록 JSON 으로 만듭니다.
 // 서버는 api/data/content_home.json · content_route.json 을 그대로 내줍니다(GET /content/home · /content/route).
 // 자료를 고친 뒤에는 `npm run content:export` 로 JSON 을 다시 만들고, contentExport.test.ts 가 둘이 같은지 검사합니다.
+import { DIALECT_PHRASES, DIALECT_UI } from "./jejuDialect";
 import { DISHES_PAGE_COPY, HOME_COPY, ROUTE_PAGE_COPY } from "./brand";
 import { DISH_CATEGORIES } from "./dishCategories";
 import { DISH_EXAMPLES, DISH_FAMILIES, DISH_GROUPS, DISH_UI, DISHES } from "./dishData";
@@ -109,6 +110,8 @@ export function dishesContent(): Json {
     groups: DISH_GROUPS,
     families: DISH_FAMILIES,
     dishes: DISHES,
+    // 음식 찾기 첫 화면의 제주 사투리 예시(고른 나라 말로 뜻)
+    dialect: { ui: DIALECT_UI, phrases: DIALECT_PHRASES },
     categories: DISH_CATEGORIES.map(({ match, ...c }) => ({ ...c, dishIds: DISHES.filter(match).map((d) => d.id) })),
   });
 }

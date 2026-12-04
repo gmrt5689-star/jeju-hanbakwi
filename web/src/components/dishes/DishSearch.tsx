@@ -8,7 +8,7 @@
 import Image from "next/image";
 import { ChevronRight, Languages, Search, X } from "lucide-react";
 import { SaucePairing } from "@/components/SaucePairing";
-import { SiwonNote, SiwonTag } from "@/components/SiwonTag";
+import { DialectNote, SiwonNote, SiwonTag } from "@/components/SiwonTag";
 import { SpiceMeter } from "@/components/SpiceMeter";
 import { useDishSearch } from "@/hooks/useDishSearch";
 import { DISHES_PAGE_COPY } from "@/lib/brand";
@@ -89,7 +89,9 @@ export function DishSearch() {
         </p>
       )}
 
-      {(typed ? groups.some((g) => g.dishes.some((d) => d.siwon)) : true) && <SiwonNote lang={lang} />}
+      {/* 첫 화면은 제주 사투리로 "고른 나라 말로 뜻이 나온다" 를 보여 주고, 찾은 요리에 시원한 맛이 있으면 그 뜻 풀이를 */}
+      {!typed && <DialectNote lang={lang} />}
+      {typed && groups.some((g) => g.dishes.some((d) => d.siwon)) && <SiwonNote lang={lang} />}
 
       {typed ? <Results lang={lang} groups={groups} noResult={ui.noResult} /> : <Browse {...s} />}
     </div>

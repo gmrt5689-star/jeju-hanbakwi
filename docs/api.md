@@ -265,7 +265,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - `home` 의 큰 키: `copy`(문구) · `regions` · `neighborHops` · `visitorTrend` · `trendPhases` · `foreignShare2025` · `jejuReach2025` · `thaadDrop` · `seolmundae` · `legend`(권역 서·남·동·북, 카드 `spots`) · `foodGroups` · `foodPhotos` · `tripGroups`
 - `route` 의 큰 키: `copy` · `bounds` · `coastline` · `regions`(`box`) · `regionGlow`(권역 색의 중심·`rx`·`ry`·이름 자리 `label`, 크기는 `mapSize` 기준 픽셀) · `mapSize` · `roads` · `trails`(`olle` · `bike`) · `airport` · `ferry` · `hikeTrail` · `spots` · `moveKmh` · `themeGroups` · `topicSpots` · `topicHints`
 - `trails.olle` · `trails.bike` 에는 `legs`(점마다 한 구간: `km` · `hours`[짧게, 길게]) · `legsNote` 가 있고, 올레는 우도 1-1코스의 `loopLeg` 도 있습니다. `copy.hallasanRegion` 은 앱 권역 칸의 한라산 소개입니다.
-- `dishes` 의 큰 키: `copy` · `ui`(언어별 안내) · `examples` · `groups`(육·해·공) · `families`(재료) · `dishes`(이름·풀이는 `ko` · `en` · `ja` · `zh` · `zh-Hant`, `spice` 0~4, `photo`) · `categories`(검색어 `terms`, 그 묶음에 드는 `dishIds` — 웹의 고르는 규칙을 미리 계산한 것). 검색은 화면이 합니다(웹 `dishSearch.ts`, 앱 `dish_search.dart`).
+- `dishes` 의 큰 키: `copy` · `ui`(언어별 안내) · `examples` · `groups`(육·해·공) · `families`(재료) · `dishes`(이름·풀이는 `ko` · `en` · `ja` · `zh` · `zh-Hant`, `spice` 0~4, `photo`) · `dialect`(첫 화면 제주 사투리 예시: 언어별 `ui`, 말마다 `ko`·`roman`·언어별 `meaning`) · `categories`(검색어 `terms`, 그 묶음에 드는 `dishIds` — 웹의 고르는 규칙을 미리 계산한 것). 검색은 화면이 합니다(웹 `dishSearch.ts`, 앱 `dish_search.dart`).
 
 ### POST /chat (2026-12-03 추가)
 
