@@ -140,15 +140,16 @@ export function RouteMap() {
                 </g>
               );
             })}
+          {/* 큰길 이름: 길의 노란 가운데 선과 같은 색, 짙은 테두리로 또렷하게 */}
           {ROADS.map((r) => {
             const p = xy(r.points[r.labelAt]);
             return (
-              <text key={r.name} x={p.x + 10} y={p.y} fontSize={12} fontWeight={700} fill="var(--color-muted)" paintOrder="stroke" stroke="white" strokeWidth={4}>
+              <text key={r.name} x={p.x + 10} y={p.y} fontSize={13} fontWeight={800} fill="var(--map-road-line)" paintOrder="stroke" stroke="var(--map-road-edge)" strokeWidth={4} strokeLinejoin="round">
                 {r.name}
               </text>
             );
           })}
-          <text x={xy(COASTLINE[8]).x + 6} y={xy(COASTLINE[8]).y + 26} fontSize={11} fontWeight={700} fill="var(--color-muted)" paintOrder="stroke" stroke="white" strokeWidth={4}>
+          <text x={xy(COASTLINE[8]).x + 6} y={xy(COASTLINE[8]).y + 26} fontSize={12} fontWeight={800} fill="var(--color-ink)" paintOrder="stroke" stroke="white" strokeWidth={4} strokeLinejoin="round">
             {RING_ROAD_NAME}
           </text>
 
