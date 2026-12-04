@@ -142,3 +142,30 @@ body {
 main section > div.space-y-1:first-child {
   text-align: center;
 }
+
+/*
+  제주의 네 가지 매력 카드 바탕 (첫 화면). 사진 없이 색과 무늬만으로 분위기를 냅니다.
+  글자는 모두 짙은 색이라 바탕은 밝게 두었습니다.
+*/
+.charm-seasons { /* 봄: 벚꽃 분홍 + 유채꽃 노랑 */
+  background: radial-gradient(circle at 12% 18%, #ffd6e4 0 22%, transparent 55%),
+    radial-gradient(circle at 92% 85%, #ffe680 0 24%, transparent 58%),
+    linear-gradient(135deg, #fff1f6, #fff7cc);
+}
+.charm-volcano { /* 화산섬: 회색 현무암(구멍 숭숭한 검은 돌) */
+  background: radial-gradient(circle at 18% 30%, #8d9199 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 62% 20%, #7f848c 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 80% 68%, #8d9199 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 35% 80%, #7f848c 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 50% 52%, #999da5 0 1.5px, transparent 2.5px),
+    linear-gradient(135deg, #d3d6db, #b7bbc2);
+  background-size: 46px 46px, 61px 61px, 38px 38px, 53px 53px, 29px 29px, 100% 100%;
+}
+.charm-ocean { /* 해양 레저: 에메랄드 + 바다색 */
+  background: linear-gradient(135deg, #c8f5e4 0%, #7fe3cf 38%, #8fd0f2 72%, #6fb4e8 100%);
+}
+.charm-culture { /* 한국 문화: 한지 바탕에 단청의 붉은색·청록 (돌담·해녀·오일장) */
+  background: radial-gradient(circle at 90% 12%, #f7c6bd 0 18%, transparent 52%),
+    radial-gradient(circle at 8% 90%, #bfe3da 0 20%, transparent 55%),
+    linear-gradient(135deg, #fbf1dd, #f6e3c0);
+}
