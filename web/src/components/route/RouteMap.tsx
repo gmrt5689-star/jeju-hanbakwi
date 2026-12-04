@@ -49,6 +49,16 @@ export function RouteMap() {
   const setHour = (h: number) => setWhen(new Date(when.getFullYear(), when.getMonth(), when.getDate(), h, 0));
   const start = fromAirport ? AIRPORT : null;
   // route[i] 로 들어오는 구간(출발점이 없으면 첫 명소는 구간이 없음)
+  // 권역 경계(box)를 지도 위 네모로. 바깥 끝 권역은 지도 밖까지 늘려 흐리게 번질 때 가장자리가 비지 않게.
+  const boxRect = (box: (typeof ROUTE_REGIONS)[number]["box"]) => {
+    const tl = xy({ lat: box.maxLat, lng: box.minLng });
+    const br = xy({ lat: box.minLat, lng: box.maxLng });
+    const x = box.minLng <= EDGE.minLng ? -MAP_W : tl.x;
+    const y = box.maxLat >= EDGE.maxLat ? -MAP_H : tl.y;
+    const x2 = box.maxLng >= EDGE.maxLng ? MAP_W * 2 : br.x;
+    const y2 = box.minLat <= EDGE.minLat ? MAP_H * 2 : br.y;
+    return { x, y, width: x2 - x, height: y2 - y };
+  };
   const legTo = (i: number): Leg | undefined => (start ? legs[i] : i > 0 ? legs[i - 1] : undefined);
   // 지도에 그을 선 조각: 차(주황)와 배(파랑). 섬으로 가는 구간은 항구에서 차 → 배로 나뉩니다.
   // 한라산 정상은 들머리(성판악)에서 차 → 걷기(초록 점선)로 나뉩니다.
@@ -109,20 +119,11 @@ export function RouteMap() {
             {!topic && (
               <g filter="url(#region-soft)">
                 {ROUTE_REGIONS.map((r) => {
-                  const tl = xy({ lat: r.box.maxLat, lng: r.box.minLng });
-                  const br = xy({ lat: r.box.minLat, lng: r.box.maxLng });
-                  const x1 = r.box.minLng <= EDGE.minLng ? -MAP_W : tl.x;
-                  const y1 = r.box.maxLat >= EDGE.maxLat ? -MAP_H : tl.y;
-                  const x2 = r.box.maxLng >= EDGE.maxLng ? MAP_W * 2 : br.x;
-                  const y2 = r.box.minLat <= EDGE.minLat ? MAP_H * 2 : br.y;
                   const look = regionLook(region, r.id);
                   return (
                     <rect
                       key={r.id}
-                      x={x1}
-                      y={y1}
-                      width={x2 - x1}
-                      height={y2 - y1}
+                      {...boxRect(r.box)}
                       fill={r.color}
                       style={{ opacity: look === "dim" ? 0.25 * 0.75 : 0.75, transition: "opacity 300ms ease" }}
                     />
@@ -159,6 +160,30 @@ export function RouteMap() {
                     />
                   );
                 })}
+            {/* 고른 권역은 칠해진 바탕 전체가 진해지며 위로 떠오릅니다(가운데 타원만이 아니라). 누르기는 아래 타원이 받습니다. */}
+            {!topic &&
+              ROUTE_REGIONS.map((r) => {
+                const g = REGION_GLOW[r.id];
+                const p = xy(g.center);
+                const up = regionLook(region, r.id) === "raised";
+                return (
+                  <g
+                    key={r.id}
+                    pointerEvents="none"
+                    style={{
+                      opacity: up ? 1 : 0,
+                      transform: up ? "translateY(-6px)" : "none",
+                      transition: "opacity 300ms ease, transform 300ms ease",
+                      filter: "saturate(1.6) brightness(1.04) drop-shadow(0 6px 6px rgba(0,0,0,0.22))",
+                    }}
+                  >
+                    <g filter="url(#region-soft)">
+                      <rect {...boxRect(r.box)} fill={r.color} />
+                    </g>
+                    <ellipse cx={p.x} cy={p.y} rx={g.rx} ry={g.ry} fill={`url(#glow-${r.id})`} />
+                  </g>
+                );
+              })}
           </g>
           <path d={coastPath} fill="none" stroke="var(--color-ink)" strokeOpacity={0.35} strokeWidth={2} />
 
