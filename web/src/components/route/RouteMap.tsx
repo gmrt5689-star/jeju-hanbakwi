@@ -20,6 +20,13 @@ const coastPath = toPath(COASTLINE, true);
 // 일주도로: 해안선을 섬 가운데 쪽으로 조금(4.5%) 당겨서 그립니다.
 const MID = { lat: 33.38, lng: 126.55 };
 const ringPath = toPath(COASTLINE.map((p) => ({ lat: MID.lat + (p.lat - MID.lat) * 0.955, lng: MID.lng + (p.lng - MID.lng) * 0.955 })), true);
+// 권역 경계 바깥 끝(이 끝에 닿은 권역은 바탕을 지도 밖까지 늘립니다)
+const EDGE = {
+  minLat: Math.min(...ROUTE_REGIONS.map((r) => r.box.minLat)),
+  maxLat: Math.max(...ROUTE_REGIONS.map((r) => r.box.maxLat)),
+  minLng: Math.min(...ROUTE_REGIONS.map((r) => r.box.minLng)),
+  maxLng: Math.max(...ROUTE_REGIONS.map((r) => r.box.maxLng)),
+};
 const ROAD_FILL = "color-mix(in srgb, var(--color-primary) 30%, white)";
 // 입장 상태 색: 가능(청록) · 곧 마감(주황) · 마감/열기 전(회색) · 휴무(경고)
 const STATE_COLOR: Record<OpenState, string> = {
@@ -80,6 +87,10 @@ export function RouteMap() {
             <clipPath id="island">
               <path d={coastPath} />
             </clipPath>
+            {/* 권역 바탕을 흐리게 번지게: 둥근 색 사이 빈 곳을 이웃 권역 색으로 채웁니다 */}
+            <filter id="region-soft" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation={25} />
+            </filter>
             {/* 권역 중심에서 바깥으로 옅어지는 색 */}
             {ROUTE_REGIONS.map((r) => (
               <radialGradient key={r.id} id={`glow-${r.id}`}>
@@ -94,6 +105,31 @@ export function RouteMap() {
           <g clipPath="url(#island)">
             <rect x={0} y={0} width={MAP_W} height={MAP_H} fill="var(--color-sand)" />
             {/* 취향으로 찾기(주제)를 고르면 권역 색을 빼고, 그 활동이 어디 있는지만 보여 줍니다 */}
+            {/* 권역 바탕: 권역 경계(box)대로 칠하고 흐리게. 바깥 끝 권역은 지도 밖까지 늘려 가장자리가 비지 않게 */}
+            {!topic && (
+              <g filter="url(#region-soft)">
+                {ROUTE_REGIONS.map((r) => {
+                  const tl = xy({ lat: r.box.maxLat, lng: r.box.minLng });
+                  const br = xy({ lat: r.box.minLat, lng: r.box.maxLng });
+                  const x1 = r.box.minLng <= EDGE.minLng ? -MAP_W : tl.x;
+                  const y1 = r.box.maxLat >= EDGE.maxLat ? -MAP_H : tl.y;
+                  const x2 = r.box.maxLng >= EDGE.maxLng ? MAP_W * 2 : br.x;
+                  const y2 = r.box.minLat <= EDGE.minLat ? MAP_H * 2 : br.y;
+                  const look = regionLook(region, r.id);
+                  return (
+                    <rect
+                      key={r.id}
+                      x={x1}
+                      y={y1}
+                      width={x2 - x1}
+                      height={y2 - y1}
+                      fill={r.color}
+                      style={{ opacity: look === "dim" ? 0.25 * 0.75 : 0.75, transition: "opacity 300ms ease" }}
+                    />
+                  );
+                })}
+              </g>
+            )}
             {/* 권역을 누르면 그 권역은 밝아지며 솟아오르고(크게·그림자), 나머지는 반투명. 고른 권역은 맨 위에 그립니다. */}
             {!topic &&
               [...ROUTE_REGIONS]
