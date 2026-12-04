@@ -18,7 +18,7 @@ const LABELS: Record<MenuLang, string[]> = {
 export const SPICE_UI: Record<MenuLang, { title: string; note: string; mildOnly: string }> = {
   ko: {
     title: "맵기",
-    note: "고추 개수가 맵기예요. 🌶️ 4개 = 불닭볶음면만큼 매워요. 매운 음식이 처음이면 1개 이하를 추천해요.",
+    note: "고추 개수가 맵기예요. 불닭볶음면을 기준으로, 🌶️ 4개가 불닭볶음면 수준이에요. 매운 음식이 처음이면 1개 이하를 추천해요.",
     mildOnly: "순한 것만 보기",
   },
   en: {
