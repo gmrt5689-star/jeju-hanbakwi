@@ -198,9 +198,19 @@ enum RegionLook { normal, raised, dim }
 RegionLook regionLook(String? selected, String id) =>
     selected == null ? RegionLook.normal : (selected == id ? RegionLook.raised : RegionLook.dim);
 
-/// 지도를 누른 자리(화면 픽셀)가 어느 권역 색 안인지. 여러 권역이 겹치면 타원 중심에 더 가까운 권역.
+/// 지도를 누른 자리(화면 픽셀)가 어느 권역 안인지. 권역 모양(regionShape)이 있으면 그 다각형 안인지로 봅니다.
+/// 모양이 없으면 권역 색 타원으로: 여러 권역이 겹치면 타원 중심에 더 가까운 권역.
 /// 권역 색의 크기는 자료 지도(mapW 픽셀) 기준이라, 화면 지도 너비 / mapW 만큼 늘려 맞춥니다.
 String? regionAtPoint(RouteContent c, Size size, Offset at) {
+  if (c.regionShape.isNotEmpty) {
+    List<({double x, double y})> px(List<LatLng> pts) => [for (final p in pts) project(p, c.bounds, size.width, size.height)];
+    // 바다를 누르면 권역이 아닙니다(권역 모양은 바다 쪽으로 넉넉히 늘려 두었기 때문).
+    if (!_inside(px(c.coastline), at)) return null;
+    for (final e in c.regionShape.entries) {
+      if (_inside(px(e.value), at)) return e.key;
+    }
+    return null;
+  }
   final scale = size.width / c.mapW;
   String? best;
   var bestD = 1.0;
@@ -215,4 +225,14 @@ String? regionAtPoint(RouteContent c, Size size, Offset at) {
     }
   }
   return best;
+}
+
+/// 점이 다각형 안인지: 점에서 오른쪽으로 그은 선이 변을 홀수 번 지나면 안쪽.
+bool _inside(List<({double x, double y})> pts, Offset at) {
+  var inside = false;
+  for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    final a = pts[i], b = pts[j];
+    if ((a.y > at.dy) != (b.y > at.dy) && at.dx < (b.x - a.x) * (at.dy - a.y) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
 }

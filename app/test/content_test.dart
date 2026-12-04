@@ -370,6 +370,23 @@ void main() {
     expect(AppColors.regions.keys, containsAll(r.regionGlow.keys)); // 권역마다 색이 있다
   });
 
+  test('권역 모양: 그려 둔 경계선 다각형으로 누른 자리의 권역을 찾고, 바다는 권역이 아니다', () {
+    final r = RouteContent.fromJson(routeJson);
+    expect(r.regionShape.keys, containsAll(['west', 'city', 'south', 'east', 'hallasan']));
+    const size = Size(1000, 560);
+    Offset at(double lat, double lng) {
+      final p = project((lat: lat, lng: lng), r.bounds, size.width, size.height);
+      return Offset(p.x, p.y);
+    }
+
+    expect(regionAtPoint(r, size, at(33.5113, 126.493)), 'city'); // 제주공항
+    expect(regionAtPoint(r, size, at(33.2522, 126.6228)), 'south'); // 쇠소깍
+    expect(regionAtPoint(r, size, at(33.2389, 126.311)), 'west'); // 산방산
+    expect(regionAtPoint(r, size, at(33.3617, 126.5292)), 'hallasan'); // 백록담 근처
+    expect(regionAtPoint(r, size, at(33.4580, 126.9425)), 'east'); // 성산일출봉
+    expect(regionAtPoint(r, size, at(33.57, 126.5)), isNull); // 북쪽 바다
+  });
+
   testWidgets('동선 짜기: 지도에서 권역 색을 누르면 그 권역이 골라지고, 다시 누르면 풀린다', (tester) async {
     await pumpApp(tester, ContentApi());
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);

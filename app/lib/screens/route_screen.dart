@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -213,9 +212,8 @@ class _MapPainter extends CustomPainter {
     // 섬(해안선 안을 땅색으로)
     canvas.drawPath(line(content.coastline, close: true), Paint()..color = const Color(0xFFF1EEE4));
     // 권역 색(취향 주제를 골랐을 땐 빼고 그 활동 자리만). 섬 모양으로 잘라 칠합니다.
-    if (c.topic == null && content.regionGlow.isNotEmpty) {
-      _regions(canvas, size, line(content.coastline, close: true), o);
-    }
+    final island = line(content.coastline, close: true);
+    if (c.topic == null) _regions(canvas, island, line);
     canvas.drawPath(
       line(content.coastline, close: true),
       Paint()
@@ -230,6 +228,10 @@ class _MapPainter extends CustomPainter {
       ..strokeWidth = 2;
     for (final r in content.roads) {
       canvas.drawPath(line(r.points), road);
+    }
+    if (c.topic == null) {
+      _cliff(canvas, size, island, line);
+      _regionNames(canvas, size, o);
     }
     // 주제의 길(올레길·자전거길)
     final key = trailOf(c.topic);
@@ -284,95 +286,60 @@ class _MapPainter extends CustomPainter {
     canvas.drawCircle(o(content.airport.at), 7, Paint()..color = AppColors.ink);
   }
 
-  /// 권역 바탕: 권역 경계(box)대로 칠하고 흐리게 번지게 해서, 둥근 색 사이 빈 곳을 이웃 권역 색으로 채웁니다.
-  /// 권역 경계(box)를 화면 위 네모로. 바깥쪽 끝 권역은 지도 밖까지 늘려, 흐리게 번질 때 가장자리가 비지 않게.
-  Rect _boxRect(RouteContent content, Bounds box, Size size) {
-    final b = content.bounds;
-    final rs = content.regions;
-    final tl = project((lat: box.maxLat, lng: box.minLng), b, size.width, size.height);
-    final br = project((lat: box.minLat, lng: box.maxLng), b, size.width, size.height);
-    return Rect.fromLTRB(
-      box.minLng <= rs.map((r) => r.box.minLng).reduce(math.min) ? -size.width : tl.x,
-      box.maxLat >= rs.map((r) => r.box.maxLat).reduce(math.max) ? -size.height : tl.y,
-      box.maxLng >= rs.map((r) => r.box.maxLng).reduce(math.max) ? size.width * 2 : br.x,
-      box.minLat <= rs.map((r) => r.box.minLat).reduce(math.min) ? size.height * 2 : br.y,
+  /// 절벽 높이(지도 픽셀 기준). 화면이 작아도 벽이 보이게 최소 10.
+  double _cliffHeight(Size size) => math.max(10, 24 * size.width / c.content!.mapW);
+
+  /// 권역 색: 그려 둔 경계선 모양대로 칠합니다. 하나를 고르면 나머지는 흐려집니다.
+  void _regions(Canvas canvas, Path island, Path Function(List<LatLng>, {bool close}) line) {
+    final content = c.content!;
+    canvas.save();
+    canvas.clipPath(island);
+    for (final r in content.regions) {
+      final dim = regionLook(c.region, r.id) == RegionLook.dim;
+      final color = (AppColors.regions[r.id] ?? AppColors.line).withValues(alpha: dim ? 0.85 - 0.55 * t : 0.85);
+      canvas.drawPath(line(content.regionShape[r.id] ?? const [], close: true), Paint()..color = color);
+    }
+    canvas.restore();
+  }
+
+  /// 고른 권역은 절벽처럼 솟아오릅니다: 같은 모양을 1px 씩 위로 겹쳐 옆면(벽)을 만들고, 맨 위에 진한 윗면.
+  /// 길보다 위에 그려 솟은 땅이 길을 덮습니다.
+  void _cliff(Canvas canvas, Size size, Path island, Path Function(List<LatLng>, {bool close}) line) {
+    final content = c.content!;
+    final id = c.region;
+    final points = id == null ? null : content.regionShape[id];
+    if (points == null || points.isEmpty) return;
+    final shape = Path.combine(PathOperation.intersect, line(points, close: true), island);
+    final h = _cliffHeight(size) * t;
+    final base = AppColors.regions[id] ?? AppColors.line;
+    final hsl = HSLColor.fromColor(base);
+    final strong = hsl.withSaturation(math.min(1, hsl.saturation * 1.8)).withLightness(hsl.lightness * 0.9).toColor();
+    // 바닥 그림자
+    canvas.drawPath(
+      shape.shift(Offset(0, 3 * t)),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.3 * t)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+    final wall = Paint()..color = Color.lerp(strong, Colors.black, 0.3)!;
+    for (var y = 0.0; y < h; y += 1) {
+      canvas.drawPath(shape.shift(Offset(0, -y)), wall);
+    }
+    final top = shape.shift(Offset(0, -h));
+    canvas.drawPath(top, Paint()..color = Color.lerp(base, strong, t)!);
+    canvas.drawPath(
+      top,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.7 * t)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
     );
   }
 
-  void _regionBase(Canvas canvas, Size size, double scale) {
-    final content = c.content!;
-    final blur = 25 * scale;
-    canvas.saveLayer(Offset.zero & size, Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur));
-    for (final r in content.regions) {
-      final look = regionLook(c.region, r.id);
-      final base = AppColors.regions[r.id] ?? AppColors.line;
-      final alpha = (look == RegionLook.dim ? 1 - 0.75 * t : 1.0) * 0.75;
-      canvas.drawRect(_boxRect(content, r.box, size), Paint()..color = base.withValues(alpha: alpha));
-    }
-    canvas.restore();
-  }
-
-  /// 고른 권역은 칠해진 바탕 전체가 진해지며 위로 떠오릅니다(가운데 타원만이 아니라). 아래에 옅은 그림자.
-  void _raisedBase(Canvas canvas, Size size, double scale, String id, Color strong) {
-    final content = c.content!;
-    final region = content.regions.where((r) => r.id == id).firstOrNull;
-    if (region == null) return;
-    final rect = _boxRect(content, region.box, size);
-    final blur = 25 * scale;
-    canvas.saveLayer(Offset.zero & size, Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur));
-    canvas.drawRect(rect.shift(Offset(0, 4 * t)), Paint()..color = Colors.black.withValues(alpha: 0.12 * t));
-    canvas.drawRect(rect.shift(Offset(0, -6 * t)), Paint()..color = strong.withValues(alpha: 0.85 * t));
-    canvas.restore();
-  }
-
-  /// 권역 색: 중심에서 둥글게 옅어지는 타원. 고른 권역은 진해지며 커지고 그림자가 생기고, 나머지는 흐려집니다.
-  void _regions(Canvas canvas, Size size, Path island, Offset Function(LatLng) o) {
+  /// 권역 이름: 고른 권역은 진하게 절벽 위로, 나머지는 옅게.
+  void _regionNames(Canvas canvas, Size size, Offset Function(LatLng) o) {
     final content = c.content!;
     final scale = size.width / content.mapW;
-    // 고른 권역을 맨 위에 그립니다.
-    final ids = [...content.regionGlow.keys]..sort((a, b) => (a == c.region ? 1 : 0) - (b == c.region ? 1 : 0));
-    canvas.save();
-    canvas.clipPath(island);
-    _regionBase(canvas, size, scale);
-    for (final id in ids) {
-      final g = content.regionGlow[id]!;
-      final look = regionLook(c.region, id);
-      final raised = look == RegionLook.raised;
-      final base = AppColors.regions[id] ?? AppColors.line;
-      final hsl = HSLColor.fromColor(base);
-      final strong = hsl.withSaturation(math.min(1, hsl.saturation * 1.8)).withLightness(hsl.lightness * 0.9).toColor();
-      final color = raised ? Color.lerp(base, strong, t)! : base;
-      final alpha = look == RegionLook.dim ? 1 - 0.75 * t : 1.0;
-      if (raised) _raisedBase(canvas, size, scale, id, color);
-      final grow = raised ? 1 + 0.08 * t : 1.0;
-      final rx = g.rx * scale * grow;
-      final ry = g.ry * scale * grow;
-      final center = o(g.center);
-      // 타원 모양의 둥근 번짐: 반지름 1 인 원을 그리고 가로·세로로 늘립니다.
-      canvas.save();
-      canvas.translate(center.dx, center.dy - (raised ? 6 * t : 0));
-      if (raised) {
-        canvas.save();
-        canvas.translate(0, 6 * t);
-        canvas.scale(rx, ry);
-        // 그림자도 가운데서 옅어지게: 색이 있는 곳 아래에만 깔려 이웃 권역을 덮지 않게.
-        final shadow = RadialGradient(
-          colors: [Colors.black.withValues(alpha: 0.28 * t), Colors.black.withValues(alpha: 0.12 * t), Colors.transparent],
-          stops: const [0, 0.5, 0.8],
-        );
-        canvas.drawCircle(Offset.zero, 1, Paint()..shader = shadow.createShader(Rect.fromCircle(center: Offset.zero, radius: 1)));
-        canvas.restore();
-      }
-      canvas.scale(rx, ry);
-      final glow = RadialGradient(
-        colors: [color.withValues(alpha: alpha), color.withValues(alpha: 0.85 * alpha), color.withValues(alpha: 0)],
-        stops: const [0, 0.65, 1],
-      );
-      canvas.drawCircle(Offset.zero, 1, Paint()..shader = glow.createShader(Rect.fromCircle(center: Offset.zero, radius: 1)));
-      canvas.restore();
-    }
-    canvas.restore();
-    // 권역 이름: 고른 권역은 진하게 위로, 나머지는 옅게.
     for (final r in content.regions) {
       final g = content.regionGlow[r.id];
       if (g == null) continue;
@@ -388,7 +355,7 @@ class _MapPainter extends CustomPainter {
         color: AppColors.ink.withValues(alpha: opacity),
       );
       final tp = TextPainter(text: TextSpan(text: r.name, style: style), textDirection: TextDirection.ltr)..layout();
-      final lift = look == RegionLook.raised ? 8 * t : 0;
+      final lift = look == RegionLook.raised ? _cliffHeight(size) * t : 0;
       tp.paint(canvas, o(g.label) - Offset(tp.width / 2, tp.height / 2 + lift));
     }
   }

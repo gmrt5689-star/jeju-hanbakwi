@@ -112,6 +112,8 @@ class RouteContent {
   final List<({String id, String name, Bounds box})> regions;
   /// 권역 색을 칠할 자리: 중심·가로/세로 반지름(mapW·mapH 기준 픽셀)·이름 자리.
   final Map<String, RegionGlow> regionGlow;
+  /// 권역 모양: 경계선을 따라 그린 다각형(섬 해안선으로 잘라 칠합니다).
+  final Map<String, List<LatLng>> regionShape;
   final double mapW;
   final double mapH;
   final List<({String name, List<LatLng> points})> roads;
@@ -131,6 +133,7 @@ class RouteContent {
     required this.coastline,
     required this.regions,
     this.regionGlow = const {},
+    this.regionShape = const {},
     this.mapW = 1000,
     this.mapH = 560,
     required this.roads,
@@ -174,6 +177,10 @@ class RouteContent {
             ry: (e.value['ry'] as num).toDouble(),
             label: _pt(e.value['label']),
           ),
+      },
+      regionShape: {
+        for (final e in ((j['regionShape'] ?? const {}) as Map<String, dynamic>).entries)
+          e.key: (e.value as List).map(_pt).toList(),
       },
       mapW: ((j['mapSize'] as Map<String, dynamic>?)?['w'] as num? ?? 1000).toDouble(),
       mapH: ((j['mapSize'] as Map<String, dynamic>?)?['h'] as num? ?? 560).toDouble(),
