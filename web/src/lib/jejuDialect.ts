@@ -3,7 +3,7 @@
 import type { MenuLang } from "./menuData";
 
 export const DIALECT_UI: Record<MenuLang, { title: string; note: string }> = {
-  ko: { title: "제주 사투리", note: "가게나 간판에서 이런 말을 보면, 뜻을 이렇게 풀어 드려요." },
+  ko: { title: "제주 사투리", note: "가게나 간판에서 이런 말을 보면, 뜻을 이렇게 풀어 드려요. (번역예시)" },
   en: { title: "Jeju dialect", note: "See these words on a shop sign? Here's what they mean." },
   ja: { title: "済州の方言", note: "お店や看板でこんな言葉を見かけたら、意味はこちらです。" },
   zh: { title: "济州方言", note: "在店铺或招牌上看到这些话时，意思是这样的。" },

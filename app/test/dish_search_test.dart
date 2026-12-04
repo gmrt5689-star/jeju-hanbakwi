@@ -133,4 +133,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(dict.ui['en']!['noResult']!), findsOneWidget);
   });
+
+  testWidgets('화면: 첫 화면의 제주 사투리 예시가 고른 언어로 뜻을 보여 준다', (tester) async {
+    await pumpApp(tester, DishApi());
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(MaterialPageRoute<void>(builder: (_) => const DishSearchScreen()));
+    await tester.pumpAndSettle();
+    expect(dict.dialect, hasLength(2));
+    final first = dict.dialect.first;
+    expect(find.textContaining(first.meaning['en']!, findRichText: true), findsOneWidget); // 처음은 English
+    await tester.tap(find.text('日本語'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(first.meaning['ja']!, findRichText: true), findsOneWidget);
+    expect(find.textContaining(first.roman, findRichText: true), findsOneWidget);
+  });
 }

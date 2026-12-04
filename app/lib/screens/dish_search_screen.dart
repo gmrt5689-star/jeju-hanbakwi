@@ -119,8 +119,9 @@ class _DishSearchScreenState extends State<DishSearchScreen> {
     );
   }
 
-  /// 비어 있을 때: 예시 검색어 · 맛으로 찾기 · 육해공 둘러보기.
+  /// 비어 있을 때: 제주 사투리 예시 · 예시 검색어 · 맛으로 찾기 · 육해공 둘러보기.
   List<Widget> _browse(DishesContent content, String lang) => [
+        if (content.dialect.isNotEmpty) ...[_dialect(content, lang), const SizedBox(height: 16)],
         Text(content.text('examples'), style: const TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 4, children: [
@@ -145,6 +146,34 @@ class _DishSearchScreenState extends State<DishSearchScreen> {
           ]),
         ],
       ];
+
+  /// 제주 사투리 예시: 고른 언어로 뜻이 바뀌는 것을 보여 줍니다(웹과 같은 자료).
+  Widget _dialect(DishesContent content, String lang) {
+    final ui = content.dialectUi[lang] ?? content.dialectUi['ko'] ?? const {};
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.secondary.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text.rich(TextSpan(children: [
+            TextSpan(text: '🍊 ${ui['title'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.secondary)),
+            TextSpan(text: ' — ${ui['note'] ?? ''}'),
+          ])),
+          const SizedBox(height: 4),
+          for (final p in content.dialect)
+            Text.rich(TextSpan(children: [
+              TextSpan(text: p.ko, style: const TextStyle(fontWeight: FontWeight.w800)),
+              if (lang != 'ko') TextSpan(text: ' (${p.roman})', style: const TextStyle(color: AppColors.muted)),
+              TextSpan(text: ' → ${p.meaning[lang] ?? ''}'),
+            ])),
+        ],
+      ),
+    );
+  }
 
   List<Widget> _results(DishesContent content, DishResult result, String lang) {
     final ui = content.ui[lang] ?? content.ui['ko']!;

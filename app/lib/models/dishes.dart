@@ -105,6 +105,9 @@ class DishesContent {
   final List<DishFamily> families;
   final List<Dish> dishes;
   final List<DishCategory> categories;
+  /// 첫 화면의 제주 사투리 예시: 언어별 제목·안내(ui), 말마다 사투리·읽는 법·언어별 뜻.
+  final Map<String, Map<String, String>> dialectUi;
+  final List<({String ko, String roman, Map<String, String> meaning})> dialect;
 
   const DishesContent({
     required this.copy,
@@ -114,6 +117,8 @@ class DishesContent {
     required this.families,
     required this.dishes,
     required this.categories,
+    this.dialectUi = const {},
+    this.dialect = const [],
   });
 
   String text(String key) => (copy[key] ?? '').toString();
@@ -129,5 +134,17 @@ class DishesContent {
         families: (j['families'] as List).map((e) => DishFamily.fromJson(e as Map<String, dynamic>)).toList(),
         dishes: (j['dishes'] as List).map((e) => Dish.fromJson(e as Map<String, dynamic>)).toList(),
         categories: (j['categories'] as List).map((e) => DishCategory.fromJson(e as Map<String, dynamic>)).toList(),
+        dialectUi: {
+          for (final e in (((j['dialect'] as Map<String, dynamic>?)?['ui'] ?? const {}) as Map<String, dynamic>).entries)
+            e.key: _text(e.value),
+        },
+        dialect: [
+          for (final p in ((j['dialect'] as Map<String, dynamic>?)?['phrases'] ?? const []) as List)
+            (
+              ko: (p as Map<String, dynamic>)['ko'] as String,
+              roman: (p['roman'] ?? '') as String,
+              meaning: _text(p['meaning']),
+            ),
+        ],
       );
 }
