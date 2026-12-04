@@ -241,6 +241,17 @@ export const TRAIL_GUIDE_PAGE_COPY = {
   intro: "들머리·안내판의 QR을 찍으면 열리는 화면이에요. 손님 휴대폰의 언어로 길 안내를 보여 줘요.",
   back: "동선 짜기로",
   open: "QR 길 안내 보기 · 5개 언어",
+  sheet: "QR 인쇄 모음",
+};
+
+// QR 인쇄 모음(/qr)
+export const QR_SHEET_COPY = {
+  title: "QR 인쇄 모음",
+  intro: "안내판·들머리에 붙일 QR이에요. 찍는 사람의 휴대폰 언어로 안내가 열려요.",
+  print: "인쇄하기",
+  trails: "길 안내",
+  places: "관광지 안내",
+  hostNote: "QR에는 지금 열린 사이트 주소가 담겨요. 배포 주소에서 열고 인쇄하세요.",
 };
 
 // 제주 여행 도우미 챗봇(오른쪽 아래 💬 단추)

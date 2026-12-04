@@ -29,6 +29,7 @@ export default async function TrailGuidePage({ params, searchParams }: Props) {
           {TRAIL_GUIDE_PAGE_COPY.back}
         </Link>
         <p className="text-sm text-muted">{TRAIL_GUIDE_PAGE_COPY.intro}</p>
+        <Link href="/qr" className="text-xs text-muted underline hover:text-ink">{TRAIL_GUIDE_PAGE_COPY.sheet}</Link>
       </div>
       <TrailGuideClient k={key} initialLang={lang} />
     </div>

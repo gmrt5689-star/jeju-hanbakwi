@@ -33,7 +33,7 @@ export function ChatBot() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={CHAT_COPY.open}
-        className="fixed bottom-20 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-ink/20 hover:bg-primary-dark md:bottom-6"
+        className="print:hidden fixed bottom-20 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-ink/20 hover:bg-primary-dark md:bottom-6"
       >
         <MessageCircle size={26} aria-hidden="true" />
       </button>
