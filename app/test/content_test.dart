@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,6 +82,35 @@ void main() {
       expect(seen.url.path, '/content/home');
       expect(api.photoUrl('/photos/content/a.jpg'), 'http://fake/photos/content/a.jpg');
       expect(api.photoUrl('https://x/a.jpg'), 'https://x/a.jpg');
+    });
+  });
+
+  group('spreadApart (지도 아이콘 겹침 풀기, 웹과 같은 값)', () {
+    double gap(({double x, double y}) a, ({double x, double y}) b) => math.sqrt(math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2));
+
+    test('가까운 두 점은 minDist 만큼 벌어지고, 먼 점은 그대로', () {
+      final out = spreadApart([(x: 0, y: 0), (x: 10, y: 0), (x: 200, y: 200)], 30);
+      expect(gap(out[0], out[1]), closeTo(30, 0.1));
+      expect((out[0].x + out[1].x) / 2, closeTo(5, 1e-6)); // 가운데는 그대로
+      expect(out[2], (x: 200.0, y: 200.0));
+    });
+
+    test('box 를 주면 가장자리 밖으로 밀려 나가지 않는다', () {
+      final out = spreadApart([(x: 98, y: 50), (x: 99, y: 50)], 20, box: const Size(100, 100));
+      for (final p in out) {
+        expect(p.x, lessThanOrEqualTo(90));
+      }
+      expect(gap(out[0], out[1]), greaterThan(19));
+    });
+
+    test('같은 자리의 점도 벌리고, 여럿이 몰려 있어도 모두 벌어진다', () {
+      expect(gap(spreadApart([(x: 5, y: 5), (x: 5, y: 5)], 20)[0], spreadApart([(x: 5, y: 5), (x: 5, y: 5)], 20)[1]), greaterThanOrEqualTo(19.9));
+      final out = spreadApart([(x: 0, y: 0), (x: 4, y: 2), (x: 2, y: 5), (x: 6, y: 6)], 20);
+      for (var i = 0; i < out.length; i++) {
+        for (var j = i + 1; j < out.length; j++) {
+          expect(gap(out[i], out[j]), greaterThan(19));
+        }
+      }
     });
   });
 

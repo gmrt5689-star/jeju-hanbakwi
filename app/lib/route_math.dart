@@ -236,3 +236,43 @@ bool _inside(List<({double x, double y})> pts, Offset at) {
   }
   return inside;
 }
+
+/// 지도 위 아이콘이 서로 겹치지 않게 살짝 밀어 냅니다(화면에 그릴 자리만 바꾸고, 거리 계산은 실제 위치 그대로).
+/// 두 점이 minDist 보다 가까우면 모자란 만큼 서로 반씩 반대쪽으로 밀기를 몇 번 되풀이합니다. 웹 spreadApart 와 같은 방법.
+/// box 를 주면 밀린 아이콘이 그 네모(가장자리에서 minDist/2 안쪽) 밖으로 나가지 않게 합니다.
+List<({double x, double y})> spreadApart(List<({double x, double y})> points, double minDist, {Size? box, int rounds = 40}) {
+  final xs = [for (final p in points) p.x];
+  final ys = [for (final p in points) p.y];
+  for (var r = 0; r < rounds; r++) {
+    var moved = false;
+    for (var i = 0; i < xs.length; i++) {
+      for (var j = i + 1; j < xs.length; j++) {
+        var dx = xs[j] - xs[i];
+        var dy = ys[j] - ys[i];
+        var d = math.sqrt(dx * dx + dy * dy);
+        if (d >= minDist) continue;
+        // 같은 자리면 방향이 없으니 가로로 벌립니다.
+        if (d < 0.01) {
+          dx = 1;
+          dy = 0;
+          d = 1;
+        }
+        final push = (minDist - d) / 2;
+        xs[i] -= dx / d * push;
+        ys[i] -= dy / d * push;
+        xs[j] += dx / d * push;
+        ys[j] += dy / d * push;
+        moved = true;
+      }
+    }
+    if (box != null) {
+      final pad = minDist / 2;
+      for (var i = 0; i < xs.length; i++) {
+        xs[i] = xs[i].clamp(pad, box.width - pad);
+        ys[i] = ys[i].clamp(pad, box.height - pad);
+      }
+    }
+    if (!moved) break;
+  }
+  return [for (var i = 0; i < xs.length; i++) (x: xs[i], y: ys[i])];
+}

@@ -109,13 +109,23 @@ class RouteMap extends StatelessWidget {
           builder: (context, box) {
             final size = box.biggest;
             final spots = controller.shown;
+            // 아이콘이 겹치지 않게 그릴 자리만 벌립니다(올레·자전거를 볼 때는 코스 번호도 함께). 누르기도 이 자리로.
+            final key = trailOf(controller.topic);
+            final marks = key == null ? const <TrailMark>[] : content.trails[key]?.labels ?? const <TrailMark>[];
+            final at = spreadApart([
+              for (final s in spots) project(s.at, b, size.width, size.height),
+              for (final m in marks) project(m.at, b, size.width, size.height),
+            ], 26, box: size);
+            final spotAt = at.sublist(0, spots.length);
+            final markAt = at.sublist(spots.length);
             return GestureDetector(
               onTapUp: (d) {
                 if (onTap != null) return onTap!();
                 RouteSpot? hit;
                 var best = _tapRadius;
-                for (final s in spots) {
-                  final p = project(s.at, b, size.width, size.height);
+                for (var i = 0; i < spots.length; i++) {
+                  final s = spots[i];
+                  final p = spotAt[i];
                   final dist = (Offset(p.x, p.y) - d.localPosition).distance;
                   if (dist < best) {
                     best = dist;
@@ -143,9 +153,9 @@ class RouteMap extends StatelessWidget {
                   builder: (context, t, _) => Stack(
                     children: [
                       Positioned.fill(child: CustomPaint(painter: _MapPainter(controller, t))),
-                      for (final s in spots) _label(s, size, content, t),
+                      for (var i = 0; i < spots.length; i++) _label(spots[i], spotAt[i], t),
                       // 올레·자전거 코스 번호(도장 자리)는 명소보다 위에, 크게
-                      Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _TrailMarks(controller)))),
+                      Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _TrailMarks(controller, marks, markAt)))),
                     ],
                   ),
                 ),
@@ -157,8 +167,7 @@ class RouteMap extends StatelessWidget {
     );
   }
 
-  Widget _label(RouteSpot s, Size size, RouteContent content, double t) {
-    final p = project(s.at, content.bounds, size.width, size.height);
+  Widget _label(RouteSpot s, ({double x, double y}) p, double t) {
     final order = controller.route.indexWhere((r) => r.id == s.id);
     // 다른 권역을 띄웠으면 이 명소는 흐리게(고른 곳은 그대로)
     final dim = controller.topic == null && order < 0 && regionLook(controller.region, s.region) == RegionLook.dim;
@@ -193,19 +202,19 @@ class RouteMap extends StatelessWidget {
 
 /// 올레·자전거 코스 번호(코스 시작점 / 인증센터 = 도장 자리). 명소 위에 크게 그립니다.
 class _TrailMarks extends CustomPainter {
-  _TrailMarks(this.c);
+  _TrailMarks(this.c, this.marks, this.at);
   final RouteController c;
+  final List<TrailMark> marks;
+  final List<({double x, double y})> at; // 겹치지 않게 벌린 자리
 
   @override
   void paint(Canvas canvas, Size size) {
-    final content = c.content;
     final key = trailOf(c.topic);
-    final trail = key == null || content == null ? null : content.trails[key];
-    if (trail == null) return;
+    if (key == null) return;
     final color = key == 'bike' ? const Color(0xFFD9467A) : AppColors.secondary;
-    for (final m in trail.labels) {
-      final p = project(m.at, content!.bounds, size.width, size.height);
-      final at = Offset(p.x, p.y);
+    for (var i = 0; i < marks.length; i++) {
+      final m = marks[i];
+      final at = Offset(this.at[i].x, this.at[i].y);
       final r = m.label.length > 2 ? 14.0 : 12.0;
       canvas.drawCircle(at, r, Paint()..color = Colors.white);
       canvas.drawCircle(
@@ -391,7 +400,7 @@ class _MapPainter extends CustomPainter {
     );
   }
 
-  /// 권역 이름: 고른 권역은 진하게 절벽 위로, 나머지는 옅게.
+  /// 권역 이름: 고른 권역은 진하게, 나머지는 옅게.
   void _regionNames(Canvas canvas, Size size, Offset Function(LatLng) o) {
     final content = c.content!;
     final scale = size.width / content.mapW;
@@ -410,8 +419,8 @@ class _MapPainter extends CustomPainter {
         color: AppColors.ink.withValues(alpha: opacity),
       );
       final tp = TextPainter(text: TextSpan(text: r.name, style: style), textDirection: TextDirection.ltr)..layout();
-      final lift = look == RegionLook.raised ? _cliffHeight(size) * t : 0;
-      tp.paint(canvas, o(g.label) - Offset(tp.width / 2, tp.height / 2 + lift));
+      // 이름은 제자리에(솟은 땅과 같이 올리면 바로 위 명소 아이콘에 걸려서)
+      tp.paint(canvas, o(g.label) - Offset(tp.width / 2, tp.height / 2));
     }
   }
 
