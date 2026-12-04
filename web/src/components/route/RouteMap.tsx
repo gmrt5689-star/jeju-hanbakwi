@@ -11,7 +11,7 @@ import { ThemePicker } from "@/components/route/ThemePicker";
 import { focusIds, regionLook, shownSpots, trailsFor } from "@/lib/routeTheme";
 import { PLACE_PAGE_COPY, ROUTE_PAGE_COPY } from "@/lib/brand";
 import { CROWD_LABEL, statusAt, type OpenState } from "@/lib/openStatus";
-import { project, splitMinutes, type LatLng, type Leg } from "@/lib/route";
+import { project, splitMinutes, spreadApart, type LatLng, type Leg } from "@/lib/route";
 import { AIRPORT, COASTLINE, FERRY, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, REGION_SHAPE, RING_ROAD_NAME, type RegionId, ROADS, ROUTE_REGIONS, SPOT_SCHEDULES, TRAILS } from "@/lib/routeData";
 
 const xy = (p: LatLng) => project(p, MAP_BOUNDS, MAP_W, MAP_H);
@@ -72,6 +72,26 @@ export function RouteMap() {
   const orderOf = (id: string) => route.findIndex((s) => s.id === id);
   // 주제를 눌렀을 때만 그 장소들을 띄웁니다(평소엔 비어 있음 → 기존 지도 그대로).
   const focus = focusIds(topic);
+  // 아이콘이 겹치지 않게 그릴 자리만 살짝 벌립니다(공항이 0번, 명소가 그 뒤). 거리 계산은 실제 위치 그대로.
+  // 올레·자전거를 볼 때는 코스 번호도 함께 벌려, 작아진 명소가 번호 밑에 숨지 않게 합니다.
+  const shown = shownSpots(focus, picked);
+  const trailMarks = trailsFor(topic).flatMap((k) => {
+    const t = TRAILS[k];
+    return (t.loopLabel ? [...t.marks, t.loopLabel] : t.marks).map((m) => ({ k, color: t.color, m }));
+  });
+  const [airportAt, ...rest] = spreadApart([xy(AIRPORT), ...shown.map(xy), ...trailMarks.map((t) => xy(t.m))], onTrail ? 36 : 40, { w: MAP_W, h: MAP_H });
+  const spotAt = rest.slice(0, shown.length);
+  const markAt = rest.slice(shown.length);
+  // 글자 자리(x, y 는 글자 왼쪽 아래, w 는 너비)에 아이콘이 걸리는지. 걸리면 길 이름은 숨기고 공항 이름은 아래로 내립니다.
+  const icons = [...spotAt, ...markAt];
+  const blocked = (x: number, y: number, w: number) => icons.some((q) => q.x > x - 18 && q.x < x + w + 18 && q.y > y - 30 && q.y < y + 26);
+  // 공항 이름은 위 → 왼쪽 → 아래 중 아이콘에 안 걸리는 첫 자리에(다 막히면 위)
+  const AIRPORT_LABEL = [
+    { x: 0, y: -22, anchor: "middle", box: [-30, -22] },
+    { x: -22, y: 5, anchor: "end", box: [-84, 5] },
+    { x: 0, y: 34, anchor: "middle", box: [-30, 34] },
+  ] as const;
+  const airportLabel = AIRPORT_LABEL.find((o) => !blocked(airportAt.x + o.box[0], airportAt.y + o.box[1], 60)) ?? AIRPORT_LABEL[0];
 
   return (
     <div className="space-y-3">
@@ -143,15 +163,21 @@ export function RouteMap() {
           {/* 큰길 이름: 길의 노란 가운데 선과 같은 색, 짙은 테두리로 또렷하게 */}
           {ROADS.map((r) => {
             const p = xy(r.points[r.labelAt]);
+            // 길 오른쪽에 쓰고, 아이콘에 걸리면 왼쪽에, 양쪽 다 걸리면 숨깁니다.
+            const w = r.name.length * 13;
+            const right = !blocked(p.x + 10, p.y, w);
+            if (!right && blocked(p.x - 10 - w, p.y, w)) return null;
             return (
-              <text key={r.name} x={p.x + 10} y={p.y} fontSize={13} fontWeight={800} fill="var(--map-road-line)" paintOrder="stroke" stroke="var(--map-road-edge)" strokeWidth={4} strokeLinejoin="round">
+              <text key={r.name} x={right ? p.x + 10 : p.x - 10} y={p.y} textAnchor={right ? "start" : "end"} fontSize={13} fontWeight={800} fill="var(--map-road-line)" paintOrder="stroke" stroke="var(--map-road-edge)" strokeWidth={4} strokeLinejoin="round">
                 {r.name}
               </text>
             );
           })}
+          {!blocked(xy(COASTLINE[8]).x + 6, xy(COASTLINE[8]).y + 26, RING_ROAD_NAME.length * 12) && (
           <text x={xy(COASTLINE[8]).x + 6} y={xy(COASTLINE[8]).y + 26} fontSize={12} fontWeight={800} fill="var(--color-ink)" paintOrder="stroke" stroke="white" strokeWidth={4} strokeLinejoin="round">
-            {RING_ROAD_NAME}
-          </text>
+              {RING_ROAD_NAME}
+            </text>
+          )}
 
           {/* 권역 이름: 권역 중심에 */}
           {/* 권역 이름도 단추: 누르면 그 권역을 띄우고, 다시 누르면 원래대로 */}
@@ -177,9 +203,9 @@ export function RouteMap() {
                 onClick={() => pickRegion(r.id)}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && pickRegion(r.id)}
                 className="cursor-pointer outline-none"
+                // 이름은 제자리에 둡니다(솟은 땅과 같이 올리면 바로 위 명소 아이콘에 걸려서)
                 style={{
-                  transition: "transform 300ms ease, opacity 300ms ease",
-                  transform: look === "raised" ? `translateY(-${CLIFF}px)` : "none",
+                  transition: "opacity 300ms ease",
                   opacity: look === "raised" ? 0.95 : look === "dim" ? 0.15 : 0.4,
                 }}
               >
@@ -232,7 +258,7 @@ export function RouteMap() {
           {/* 공항: 누르면 "마지막에 공항으로 돌아오기" 를 켜고 끕니다 */}
           {(
             <g
-              transform={`translate(${xy(AIRPORT).x},${xy(AIRPORT).y})`}
+              transform={`translate(${airportAt.x},${airportAt.y})`}
               role="button"
               tabIndex={0}
               aria-pressed={returnHome}
@@ -243,13 +269,13 @@ export function RouteMap() {
             >
               <circle r={returnHome ? 20 : 16} fill="var(--color-ink)" stroke={returnHome ? "var(--color-primary)" : "white"} strokeWidth={3} />
               <text y={6} textAnchor="middle" fontSize={16} fill="white">✈</text>
-              <text y={-22} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--color-ink)">{AIRPORT.name}</text>
+              <text x={airportLabel.x} y={airportLabel.y} textAnchor={airportLabel.anchor} fontSize={13} fontWeight={700} fill="var(--color-ink)" paintOrder="stroke" stroke="white" strokeWidth={4}>{AIRPORT.name}</text>
             </g>
           )}
 
           {/* 명소: 누르면 고르고, 다시 누르면 뺍니다 */}
-          {shownSpots(focus, picked).map((s) => {
-            const p = xy(s);
+          {shown.map((s, i) => {
+            const p = spotAt[i];
             const n = orderOf(s.id);
             const on = n >= 0;
             // 주제를 골랐으면 그 장소를 주황 테두리로 띄웁니다.
@@ -284,36 +310,30 @@ export function RouteMap() {
                 <text y={6} textAnchor="middle" fontSize={on ? 16 : 15} fontWeight={800} fill={on ? "white" : "var(--color-ink)"}>
                   {on ? n + 1 : s.emoji}
                 </text>
-                <text
+                {!small && <text
                   x={s.label === "left" ? -24 : 0}
                   y={s.label === "top" ? -26 : s.label === "left" ? 5 : 34}
                   textAnchor={s.label === "left" ? "end" : "middle"} fontSize={13} fontWeight={on ? 800 : 600} fill="var(--color-ink)" paintOrder="stroke" stroke="white" strokeWidth={4}>
                   {s.name}
-                </text>
+                </text>}
               </g>
             );
           })}
 
           {/* 올레길 · 자전거길 번호(코스 시작점 / 인증센터 = 도장 자리): 명소보다 위에, 크게 */}
-          {trailsFor(topic).map((k) => {
-            const t = TRAILS[k];
-            const marks = t.loopLabel ? [...t.marks, t.loopLabel] : t.marks;
-            return (
-              <g key={k} pointerEvents="none">
-                {marks.map((m) => {
-                  const p = xy(m);
-                  return (
-                    <g key={m.label} transform={`translate(${p.x},${p.y})`}>
-                      <circle r={m.label.length > 2 ? 17 : 14} fill="white" stroke={t.color} strokeWidth={3} />
-                      <text y={5} textAnchor="middle" fontSize={14} fontWeight={800} fill={t.color}>
-                        {m.label}
-                      </text>
-                    </g>
-                  );
-                })}
-              </g>
-            );
-          })}
+          <g pointerEvents="none">
+            {trailMarks.map(({ k, color, m }, i) => {
+              const p = markAt[i];
+              return (
+                <g key={`${k}-${m.label}`} transform={`translate(${p.x},${p.y})`}>
+                  <circle r={m.label.length > 2 ? 17 : 14} fill="white" stroke={color} strokeWidth={3} />
+                  <text y={5} textAnchor="middle" fontSize={14} fontWeight={800} fill={color}>
+                    {m.label}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
         </svg>
       </div>
 

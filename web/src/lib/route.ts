@@ -156,3 +156,40 @@ export function splitMinutes(legs: Leg[]): Record<Move | "hike" | "ferry", numbe
   }
   return out;
 }
+
+/**
+ * 지도 위 아이콘이 서로 겹치지 않게 살짝 밀어 냅니다(화면에 그릴 자리만 바꾸고, 거리 계산은 실제 위치 그대로).
+ * 두 점이 minDist 보다 가까우면 모자란 만큼 서로 반씩 반대쪽으로 밀기를 몇 번 되풀이합니다.
+ * box 를 주면 밀린 아이콘이 그 네모(가장자리에서 minDist/2 안쪽) 밖으로 나가지 않게 합니다.
+ */
+export function spreadApart(points: { x: number; y: number }[], minDist: number, box?: { w: number; h: number }, rounds = 40): { x: number; y: number }[] {
+  const out = points.map((p) => ({ ...p }));
+  for (let r = 0; r < rounds; r++) {
+    let moved = false;
+    for (let i = 0; i < out.length; i++) {
+      for (let j = i + 1; j < out.length; j++) {
+        let dx = out[j].x - out[i].x;
+        let dy = out[j].y - out[i].y;
+        let d = Math.hypot(dx, dy);
+        if (d >= minDist) continue;
+        // 같은 자리면 방향이 없으니 가로로 벌립니다.
+        if (d < 0.01) [dx, dy, d] = [1, 0, 1];
+        const push = (minDist - d) / 2;
+        out[i].x -= (dx / d) * push;
+        out[i].y -= (dy / d) * push;
+        out[j].x += (dx / d) * push;
+        out[j].y += (dy / d) * push;
+        moved = true;
+      }
+    }
+    if (box) {
+      const pad = minDist / 2;
+      for (const p of out) {
+        p.x = Math.min(Math.max(p.x, pad), box.w - pad);
+        p.y = Math.min(Math.max(p.y, pad), box.h - pad);
+      }
+    }
+    if (!moved) break;
+  }
+  return out;
+}

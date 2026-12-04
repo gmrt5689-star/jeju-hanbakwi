@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAP_BOUNDS, REGION_GLOW, ROADS, ROUTE_REGIONS, ROUTE_SPOTS, SPOT_SCHEDULES } from "./routeData";
-import { bestOrder, distanceKm, driveMinutes, legBetween, moveMinutes, project, splitMinutes, stopLeg, tourLength, type LatLng } from "./route";
+import { bestOrder, distanceKm, spreadApart, driveMinutes, legBetween, moveMinutes, project, splitMinutes, stopLeg, tourLength, type LatLng } from "./route";
 import { FERRY } from "./routeData";
 
 const airport: LatLng = { lat: 33.5113, lng: 126.493 };
@@ -178,5 +178,33 @@ describe("이동 수단별 시간", () => {
       { minutes: 55, km: 5, ferry: true, move: "car", ferryMin: 45 },
     ]);
     expect(parts).toEqual({ car: 80, walk: 100, bike: 0, hike: 270, ferry: 45 });
+  });
+});
+
+describe("spreadApart (지도 아이콘 겹침 풀기)", () => {
+  it("가까운 두 점은 minDist 만큼 벌어지고, 먼 점은 그대로", () => {
+    const [a, b, c] = spreadApart([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 200, y: 200 }], 30);
+    expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeCloseTo(30, 1);
+    expect((a.x + b.x) / 2).toBeCloseTo(5, 5); // 가운데는 그대로
+    expect(c).toEqual({ x: 200, y: 200 });
+  });
+
+  it("같은 자리의 점도 벌리고, 원래 배열은 바꾸지 않는다", () => {
+    const pts = [{ x: 5, y: 5 }, { x: 5, y: 5 }];
+    const [a, b] = spreadApart(pts, 20);
+    expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeGreaterThanOrEqual(19.9);
+    expect(pts[0]).toEqual({ x: 5, y: 5 });
+  });
+
+  it("box 를 주면 가장자리 밖으로 밀려 나가지 않는다", () => {
+    const out = spreadApart([{ x: 98, y: 50 }, { x: 99, y: 50 }], 20, { w: 100, h: 100 });
+    for (const p of out) expect(p.x).toBeLessThanOrEqual(90);
+    expect(Math.hypot(out[1].x - out[0].x, out[1].y - out[0].y)).toBeGreaterThan(19);
+  });
+
+  it("여럿이 몰려 있어도 모두 minDist 가까이 벌어진다", () => {
+    const out = spreadApart([{ x: 0, y: 0 }, { x: 4, y: 2 }, { x: 2, y: 5 }, { x: 6, y: 6 }], 20);
+    for (let i = 0; i < out.length; i++)
+      for (let j = i + 1; j < out.length; j++) expect(Math.hypot(out[j].x - out[i].x, out[j].y - out[i].y)).toBeGreaterThan(19);
   });
 });
