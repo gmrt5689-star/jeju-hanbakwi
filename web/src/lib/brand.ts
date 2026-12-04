@@ -19,6 +19,12 @@ export const HOME_COPY = {
   heroDecline: "그런데 요즘, 제주를 찾는 내국인은 3년 연속 줄고 외국인은 늘고 있어요.",
   heroSecondary: "무슨 일이 있는 걸까요?",
 
+  charmsTitle: "제주의 네 가지 매력",
+  charmsDescription: "세계적으로도 손꼽히는 관광 자원이 한 섬에 모여 있어요. 몰라서 못 오기엔 아까운 곳이에요.",
+  budgetTitle: "생각보다 알뜰한 제주",
+  budgetDescription: "교통이 잘 되어 있어서, 항공·배편처럼 꼭 드는 비용을 빼면 싸게 즐길 거리가 많아요.",
+  budgetNote: "요금·예약 규칙은 바뀔 수 있어요. 떠나기 전에 공식 안내를 확인하세요.",
+
   regionsTitle: "1시간 섬",
   regionsDescription: "제주공항에서 출발하면 동부·서부·남부 어느 권역이든 차로 1시간 안팎이에요.",
   regionsTimeNote: "길 상황에 따라 달라지는 대략적인 시간이에요.",

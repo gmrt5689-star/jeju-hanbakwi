@@ -7,6 +7,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "제주 소개",
     items: [
+      { href: "#charms", label: "네 가지 매력" },
       { href: "#regions", label: "1시간 섬" },
       { href: "#legend", label: "권역 명소" },
       // 발표 중에 권역 카드로 바로 넘어가려고 서·남·동·북 바로가기를 작게 붙였습니다.

@@ -7,6 +7,7 @@ import { Hero } from "@/components/home/Hero";
 import { SectionNav } from "@/components/home/SectionNav";
 import { WhySection } from "@/components/home/WhySection";
 import { Transition } from "@/components/home/Transition";
+import { CharmSection } from "@/components/home/CharmSection";
 import { RegionSection } from "@/components/home/RegionSection";
 import { LegendSection } from "@/components/home/LegendSection";
 import { FoodSection } from "@/components/home/FoodSection";
@@ -19,6 +20,8 @@ export default function HomePage() {
       <SectionNav />
       <WhySection />
       <Transition />
+      {/* 권역 소개 전에 "제주가 왜 좋은가"(네 가지 매력·알뜰 여행)를 먼저 보여 줍니다. */}
+      <CharmSection />
       <RegionSection />
       <LegendSection />
       {/* 언어 도움(QR·경험담)을 먹거리보다 먼저: 말이 안 통하는 걱정을 풀어 준 뒤 음식으로 넘어갑니다. */}
