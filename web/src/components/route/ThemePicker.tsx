@@ -68,6 +68,18 @@ export function ThemePicker({ group, setGroup, topic, setTopic }: Props) {
         <div className="space-y-2">
           {/* 지도에 장소가 없는 주제만 "아직 넣지 않았어요" 를 보여 줍니다 */}
           {(TOPIC_HINTS[topic] || focusIds(topic).length === 0) && <p className="text-xs text-muted">※ {TOPIC_HINTS[topic] ?? TOPIC_HINT_DEFAULT}</p>}
+          {/* 올레길: 혼자 걷는 손님을 위한 안심 콜센터(전화 번호는 눌러서 바로 걸 수 있게) */}
+          {trailsFor(topic).includes("olle") && (
+            <div className="space-y-0.5 rounded-xl bg-secondary/10 px-3 py-2 text-[11px] leading-relaxed text-ink">
+              <p className="text-xs font-bold text-secondary">
+                <a href={`tel:${ROUTE_PAGE_COPY.olleCallTel}`} className="underline-offset-2 hover:underline">
+                  {ROUTE_PAGE_COPY.olleCallTitle}
+                </a>
+              </p>
+              <p>{ROUTE_PAGE_COPY.olleCall}</p>
+              <p className="text-muted">{ROUTE_PAGE_COPY.olleCallHours}</p>
+            </div>
+          )}
           {/* 길 번호가 어디인지: 올레 코스 시작점 / 자전거 인증센터 */}
           {trailsFor(topic).map((k) => {
             const t = TRAILS[k];
