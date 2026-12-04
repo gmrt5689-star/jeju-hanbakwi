@@ -188,7 +188,7 @@ LegendGroup? regionIntro(List<LegendGroup> legend, String region) {
 }
 
 /// 도장을 찍으려면 이만큼(ms) 꾹 눌러야 합니다. 웹 STAMP_HOLD_MS 와 같은 값.
-const stampHoldMs = 2000;
+const stampHoldMs = 1200; // 2초는 길고 1초는 스크롤하다 실수로 찍히기 쉬워 그 사이로
 
 /// 누른 지 [elapsedMs] 지났을 때 채워진 정도(0~1).
 double holdRatio(int elapsedMs, [int ms = stampHoldMs]) => ms <= 0 ? 1 : (elapsedMs / ms).clamp(0.0, 1.0);

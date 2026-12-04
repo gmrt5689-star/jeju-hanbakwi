@@ -370,9 +370,9 @@ void main() {
   });
 
   test('꾹 누르기: 시간만큼 차오르고, 칠할 선은 그 도장 → 다음 도장(우도는 고리)', () {
-    expect(stampHoldMs, 2000);
+    expect(stampHoldMs, 1200);
     expect(holdRatio(0), 0);
-    expect(holdRatio(1000), 0.5);
+    expect(holdRatio(600), 0.5);
     expect(holdRatio(5000), 1);
     final r = RouteContent.fromJson(routeJson);
     final olle = r.trails['olle']!;
@@ -382,18 +382,18 @@ void main() {
     expect(stampPath(olle, '99'), isEmpty);
   });
 
-  testWidgets('RouteController: 2초 전에 떼면 취소, 2초 꾹 누르면 찍히고 잠깐 번쩍(freshStamp)', (tester) async {
+  testWidgets('RouteController: 1.2초 전에 떼면 취소, 1.2초 꾹 누르면 찍히고 잠깐 번쩍(freshStamp)', (tester) async {
     final c = RouteController(api: ContentApi());
     await tester.runAsync(c.load);
     c.startHold('olle', '5');
-    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pump(const Duration(milliseconds: 600));
     expect(c.holdId, '5');
     expect(c.holdRatio, closeTo(0.5, 0.02));
     expect(c.endHold(), isFalse); // 중간에 뗌 → 취소
     expect(c.stamps['olle'], isEmpty);
 
     c.startHold('olle', '5');
-    await tester.pump(const Duration(milliseconds: 2100));
+    await tester.pump(const Duration(milliseconds: 1300));
     expect(c.stamps['olle'], ['5']);
     expect(c.freshStamp, '5');
     expect(c.endHold(), isTrue); // 꾹 누르기로 이미 찍음 → 짧게 누르기 동작은 건너뜀
@@ -423,7 +423,7 @@ void main() {
     again.dispose();
   });
 
-  testWidgets('동선 짜기: 올레길을 고르면 도장 칩, 2초 꾹 누르면 찍히고 짧게 누르면 지워진다', (tester) async {
+  testWidgets('동선 짜기: 올레길을 고르면 도장 칩, 1.2초 꾹 누르면 찍히고 짧게 누르면 지워진다', (tester) async {
     await pumpApp(tester, ContentApi());
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     nav.push(MaterialPageRoute<void>(builder: (_) => const RouteScreen()));
@@ -443,9 +443,9 @@ void main() {
     await tester.tap(find.text('1-1코스'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(find.textContaining('0/22 코스 · 0%'), findsOneWidget);
-    // 2초 넘게 꾹 누르면 찍힘
+    // 1.2초 넘게 꾹 누르면 찍힘
     final g = await tester.startGesture(tester.getCenter(find.text('1-1코스')));
-    await tester.pump(const Duration(milliseconds: 2100));
+    await tester.pump(const Duration(milliseconds: 1300));
     await g.up();
     await tester.pumpAndSettle();
     expect(find.textContaining('1/22 코스 · 4%'), findsOneWidget);

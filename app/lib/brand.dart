@@ -11,7 +11,7 @@ class Brand {
   // 올레길 · 자전거 섬 일주 도장 찍기(웹 ROUTE_PAGE_COPY.stamps 와 같은 문구)
   static const Map<String, String> stampTitle = {'olle': '올레 도장 찍기', 'bike': '인증센터 도장 찍기'};
   static const Map<String, String> stampUnit = {'olle': '코스', 'bike': '구간'};
-  static const String stampHint = '다녀온 칸이나 지도의 번호를 2초 꾹 누르면 도장이 찍혀요. 찍힌 칸은 다시 꾹 누르거나 한 번 눌러 지워요. 순서는 상관없고, 이 기기에 저장돼요.';
+  static const String stampHint = '다녀온 칸이나 지도의 번호를 1초 남짓 꾹 누르면 도장이 찍혀요. 찍힌 칸은 다시 꾹 누르거나 한 번 눌러 지워요. 순서는 상관없고, 이 기기에 저장돼요.';
   static const String trailDoneKm = '간 거리';
   static const String trailLeftKm = '남은 거리';
   static const String trailDoneTime = '간 시간';

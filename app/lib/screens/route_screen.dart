@@ -134,7 +134,7 @@ class RouteMap extends StatelessWidget {
             }
 
             return GestureDetector(
-              // 코스 번호를 꾹 누르면 도장(2초). 짧게 누르면 아무 일도 없고, 다른 곳은 예전처럼 명소·권역 고르기.
+              // 코스 번호를 꾹 누르면 도장(1.2초). 짧게 누르면 아무 일도 없고, 다른 곳은 예전처럼 명소·권역 고르기.
               onTapDown: onTap != null || key == null
                   ? null
                   : (d) {
@@ -737,7 +737,7 @@ class _Regions extends StatelessWidget {
   }
 }
 
-/// 도장 칩 하나: 꾹 누르면(2초) 찍기·지우기, 누르는 동안 왼쪽부터 차오름. 찍힌 칩은 짧게 눌러도 지움.
+/// 도장 칩 하나: 꾹 누르면(1.2초) 찍기·지우기, 누르는 동안 왼쪽부터 차오름. 찍힌 칩은 짧게 눌러도 지움.
 /// (길게 누르면 뜨는 툴팁과 겹치지 않게 툴팁은 쓰지 않고, 구간 설명은 읽어 주기 이름에 넣습니다)
 class _StampChip extends StatelessWidget {
   const _StampChip({required this.controller, required this.trailKey, required this.cell, required this.done});
