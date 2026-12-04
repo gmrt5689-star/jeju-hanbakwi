@@ -78,6 +78,12 @@ export function ThemePicker({ group, setGroup, topic, setTopic }: Props) {
               </p>
               <p>{ROUTE_PAGE_COPY.olleCall}</p>
               <p className="text-muted">{ROUTE_PAGE_COPY.olleCallHours}</p>
+              {/* 같은 안내를 영어로: 혼자 걷는 외국인 손님도 알 수 있게 */}
+              <div lang="en" className="mt-1.5 space-y-0.5 border-t border-secondary/20 pt-1.5">
+                <p className="font-bold text-secondary">{ROUTE_PAGE_COPY.olleCallEn.title}</p>
+                <p>{ROUTE_PAGE_COPY.olleCallEn.body}</p>
+                <p className="text-muted">{ROUTE_PAGE_COPY.olleCallEn.hours}</p>
+              </div>
             </div>
           )}
           {/* 길 번호가 어디인지: 올레 코스 시작점 / 자전거 인증센터 */}

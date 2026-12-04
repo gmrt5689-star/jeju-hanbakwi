@@ -184,6 +184,12 @@ export const ROUTE_PAGE_COPY = {
   olleCall: "혼자 걷는다면 걷기 전에 일정을 알려 주세요. 걷는 동안 1시간마다 안부 전화로 안전을 확인해 줘요. 코스 추천·우회로·교통·숙소 정보도 물어볼 수 있어요.",
   olleCallHours: "평일 08:00~18:30 · 주말·공휴일 09:00~18:00 (그 밖의 시간에는 안전 수칙 음성 안내)",
   olleCallTel: "064-762-2190",
+  // 외국인 손님용 영어 안내(같은 내용). 국제 번호는 +82 를 붙이고 앞 0 을 뺍니다.
+  olleCallEn: {
+    title: "Jeju Olle Safety Call Center ☎ +82-64-762-2190",
+    body: "Walking alone? Share your plan before you set off, and they will call you every hour to check that you are safe. You can also ask about courses, detours, transport and places to stay.",
+    hours: "Weekdays 08:00–18:30 · Weekends & holidays 09:00–18:00 (recorded safety guide at other times)",
+  },
   hikeNote: "차로는 성판악 탐방안내소까지 가요. 정상까지 걸어서 오르기 약 4시간 30분, 내려오기 약 3시간 30분을 더했어요. 탐방 예약이 필요해요.",
   ferryNote: "차로는 못 가요. 성산항에서 배로 약 15분이고, 표 사기·배 기다리기 약 30분을 더했어요. 렌터카는 섬에 들어갈 수 없어요.",
   canSave: (min: number) => `가장 짧은 순서로 바꾸면 약 ${min}분 줄어요.`,
