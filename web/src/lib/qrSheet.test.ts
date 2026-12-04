@@ -13,4 +13,9 @@ describe("QR 인쇄 모음", () => {
     expect(size).toBeGreaterThanOrEqual(21);
     expect(d.startsWith("M0 0h1")).toBe(true); // 왼쪽 위 위치 찾기 무늬
   });
+  it("카드마다 알아볼 그림이 있다(사진 또는 권역 색 + 그림 문자)", () => {
+    const items = qrSheetItems("http://x.test");
+    expect(items.every((i) => i.emoji && i.color)).toBe(true);
+    expect(items.find((i) => i.id === "place-udo")?.photo).toBeTruthy(); // 성산·우도 소개 사진을 같이 씀
+  });
 });

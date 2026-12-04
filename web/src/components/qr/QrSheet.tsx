@@ -1,4 +1,5 @@
 // QR 인쇄 모음 화면. 지금 열린 사이트 주소(window.location.origin)로 QR 을 만들므로 브라우저에서만 그립니다.
+import Image from "next/image";
 import { Printer } from "lucide-react";
 import { btnPrimary } from "@/components/ui";
 import { QR_SHEET_COPY } from "@/lib/brand";
@@ -7,13 +8,21 @@ import { qrSheetItems, qrSvgPath, type QrItem } from "@/lib/qrSheet";
 function QrCard({ item }: { item: QrItem }) {
   const { size, d } = qrSvgPath(item.url);
   return (
-    <li className="break-inside-avoid space-y-1 rounded-card border border-line bg-surface p-3 text-center">
-      {/* 둘레 4칸 여백은 QR 규격의 조용한 영역이라 비워 둡니다. 인쇄에서도 검정·흰색 그대로 보이게 색을 고정합니다. */}
-      <svg viewBox={`-4 -4 ${size + 8} ${size + 8}`} className="mx-auto w-full max-w-40 bg-white" role="img" aria-label={`${item.title} QR`} shapeRendering="crispEdges">
-        <path d={d} fill="black" />
-      </svg>
-      <p className="text-sm font-bold">{item.title}</p>
-      <p className="break-all text-[10px] text-muted">{item.url}</p>
+    <li className="break-inside-avoid overflow-hidden rounded-card border border-line bg-surface">
+      {/* 큰 그림(사진, 없으면 권역 색 + 그림 문자)으로 어느 곳인지 먼저 알아보고, 오른쪽 아래 QR 을 찍습니다. */}
+      <div className="relative aspect-[4/3]" style={{ background: item.color }}>
+        {item.photo ? (
+          <Image src={item.photo.src} alt={item.photo.alt} fill sizes="(min-width: 640px) 33vw, 50vw" className="object-cover" style={{ objectPosition: item.photo.focus }} />
+        ) : (
+          <span className="absolute left-3 top-2 text-5xl" aria-hidden="true">{item.emoji}</span>
+        )}
+        <p className="absolute bottom-2 left-2 max-w-[55%] rounded-lg bg-white/90 px-2 py-1 text-sm font-extrabold leading-tight text-ink">{item.title}</p>
+        {/* 둘레 4칸 여백은 QR 규격의 조용한 영역이라 비워 둡니다. 인쇄에서도 검정·흰색 그대로 보이게 색을 고정합니다. */}
+        <svg viewBox={`-4 -4 ${size + 8} ${size + 8}`} className="absolute bottom-2 right-2 w-[40%] rounded-md bg-white shadow" role="img" aria-label={`${item.title} QR`} shapeRendering="crispEdges">
+          <path d={d} fill="black" />
+        </svg>
+      </div>
+      <p className="break-all px-2 py-1 text-center text-[10px] text-muted">{item.url}</p>
     </li>
   );
 }
