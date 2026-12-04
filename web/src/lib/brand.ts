@@ -86,6 +86,8 @@ export const HOME_COPY = {
   southDescription: "중문부터 서귀포 시내까지는 차로 30분 남짓이에요. 바다·폭포·계곡을 하루에 고루 즐길 수 있어요.",
   eastTitle: "성산·표선 권역 [동부]",
   eastDescription: "성산일출봉부터 표선까지는 차로 30분 남짓이에요. 해돋이·섬·숲을 하루에 묶어 볼 수 있어요.",
+  hallasanTitle: "한라산 권역",
+  hallasanDescription: "제주 한가운데 우뚝 솟은 남한에서 가장 높은 산이에요. 어느 길로 올라도 풍경이 달라요.",
   northTitle: "함덕·동문시장 권역 [북부]",
   northDescription: "공항에서 가까워 첫날이나 마지막 날에 들르기 좋아요. 오름·바다·동굴·시장을 고루 볼 수 있어요.",
 

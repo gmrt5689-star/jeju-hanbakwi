@@ -355,6 +355,49 @@ export const NORTH_SPOTS: WestSpot[] = [
   },
 ];
 export const NORTH_BUNDLE_IDS = ["geum-oreum", "hamdeok", "manjanggul", "dongmun"];
+// 한라산 권역: 오르는 길마다 달라서 관음사·성판악 탐방로와 정상 백록담을 한 묶음으로 보여 줍니다.
+export const HALLASAN_SPOTS: WestSpot[] = [
+  {
+    id: "halla-gwaneumsa",
+    title: "관음사 탐방로",
+    place: "제주시 아라동 (북쪽 코스)",
+    photo: {
+      src: "/photos/halla-gwaneumsa.jpg",
+      alt: "눈 덮인 한라산 숲 속 탐방로",
+      credit: "CC BY-SA 3.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Halla_mountain_winter_trail.jpg",
+    },
+    scenery:
+      "북쪽 제주시에서 오르는 길로, 정상까지 가장 가파르고 경치가 변화무쌍해요. 계절마다 숲 색이 달라지고 겨울에는 눈꽃이 펴요. 백록담까지 8.7km, 오르는 데 5시간쯤 걸려요.",
+  },
+  {
+    id: "halla-seongpanak",
+    title: "성판악 탐방로",
+    place: "1131번 도로변 (동쪽 코스)",
+    photo: {
+      src: "/photos/halla-seongpanak.jpg",
+      alt: "한라산 북쪽 야영장 일대의 숲과 하늘 풍경",
+      credit: "panoramio · CC BY 3.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Hallasan_northern_campground_-_panoramio.jpg",
+    },
+    scenery:
+      "백록담까지 9.6km로 가장 긴 대신 경사가 완만해 가장 많이들 오르는 길이에요. 숲길을 지나 정상 가까이에서야 탁 트인 풍경이 열려요. 정상은 사전 예약이 필요해요.",
+  },
+  {
+    id: "halla-baengnokdam",
+    title: "백록담",
+    place: "서귀포시·제주시 경계, 한라산 정상 (1,947m)",
+    photo: {
+      src: "/photos/halla-baengnokdam.jpg",
+      alt: "한라산 정상의 분화구 호수 백록담",
+      credit: "CC BY 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Baengnokdam_(2025-01)_3.jpg",
+    },
+    scenery:
+      "한라산 꼭대기의 화산 분화구예요. 비가 오면 물이 고여 호수가 되고, 맑은 날엔 제주 바다까지 내려다보여요. 한국(남한)에서 가장 높은 곳이에요.",
+  },
+];
+export const HALLASAN_BUNDLE_IDS = ["halla-gwaneumsa", "halla-seongpanak", "halla-baengnokdam"];
 // 제주월드컵경기장·군산오름은 뒤에 테마파크 등 다른 묶음으로 옮길 예정이라 지금은 뺐습니다.
 
 // 제주 내국인·외국인 관광객 (단위: 만 명, 제주도관광협회 집계).

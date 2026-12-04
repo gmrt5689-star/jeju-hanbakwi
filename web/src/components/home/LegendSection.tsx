@@ -2,7 +2,7 @@
 // 숫자(왜 고객을 넓혀야 하나) 다음에 이야기를 두어, 발표가 다시 제주의 풍경으로 돌아오게 합니다.
 import { Revised } from "@/components/Revised";
 import { HOME_COPY } from "@/lib/brand";
-import { EAST_BUNDLE_IDS, EAST_SPOTS, NORTH_BUNDLE_IDS, NORTH_SPOTS, SEOLMUNDAE_STORY, SOUTH_BUNDLE_IDS, SOUTH_SPOTS, WEST_BUNDLE_IDS, WEST_SPOTS } from "@/lib/homeData";
+import { EAST_BUNDLE_IDS, HALLASAN_BUNDLE_IDS, HALLASAN_SPOTS, EAST_SPOTS, NORTH_BUNDLE_IDS, NORTH_SPOTS, SEOLMUNDAE_STORY, SOUTH_BUNDLE_IDS, SOUTH_SPOTS, WEST_BUNDLE_IDS, WEST_SPOTS } from "@/lib/homeData";
 import { RegionMapHome } from "./RegionMapHome";
 import { BackToMap } from "./BackToMap";
 import { RegionQr } from "./RegionQr";
@@ -84,6 +84,19 @@ export function LegendSection() {
         </div>
       </div>
       <SpotCards spots={NORTH_SPOTS} ids={NORTH_BUNDLE_IDS} />
+
+      {/* 한라산은 섬 한가운데라 북부 소개 다음에 따로 둡니다. */}
+      <div id="legend-hallasan" className="flex scroll-mt-28 flex-wrap items-end justify-between gap-3 sm:flex-nowrap pt-6">
+        <div className="space-y-1">
+          <h3 className="font-bold">{HOME_COPY.hallasanTitle}</h3>
+          <p className="text-sm text-muted">{HOME_COPY.hallasanDescription}</p>
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <BackToMap />
+          <RegionQr name={HOME_COPY.hallasanTitle} />
+        </div>
+      </div>
+      <SpotCards spots={HALLASAN_SPOTS} ids={HALLASAN_BUNDLE_IDS} />
 
     </section>
   );
