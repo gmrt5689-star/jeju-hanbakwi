@@ -55,7 +55,7 @@ class RouteSpot {
 typedef TrailMark = ({String label, String name, LatLng at});
 
 /// 한 구간(marks[i] → 다음 점)의 길이와 보통 걸리는 시간(시간, 짧게~길게).
-/// level: 난이도 1 쉬움 · 2 보통 · 3 어려움(올레만, 제주올레 공식 ★ 개수), 없으면 0.
+/// level: 난이도 1 쉬움 · 2 보통 · 3 어려움(올레는 제주올레 공식 ★ 개수, 자전거는 대략값), 없으면 0.
 typedef TrailLeg = ({double km, double lo, double hi, int level});
 
 class RouteTrail {

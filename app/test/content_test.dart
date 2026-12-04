@@ -86,13 +86,14 @@ void main() {
     });
   });
 
-  test('올레 코스 난이도: 3·9코스 어려움, 6·21코스 쉬움, 자전거는 없음(제주올레 공식 ★)', () {
+  test('길 난이도: 올레 3·9코스 어려움, 6·21코스 쉬움 / 자전거는 송악산~법환 어려움, 남쪽 두 구간 보통', () {
     final r = RouteContent.fromJson(routeJson);
     final olle = stampCells('olle', r.trails['olle']!);
     int lv(String id) => olle.firstWhere((c) => c.id == id).level;
     expect(olle.every((c) => c.level >= 1 && c.level <= 3), isTrue);
     expect([lv('3'), lv('9'), lv('6'), lv('21'), lv('1-1')], [3, 3, 1, 1, 2]);
-    expect(stampCells('bike', r.trails['bike']!).every((c) => c.level == 0), isTrue);
+    final bike = stampCells('bike', r.trails['bike']!);
+    expect([for (final c in bike) c.level], [1, 1, 1, 3, 2, 2, 1, 1, 1, 1]);
   });
 
   group('legArrows (길 방향 화살표, 웹과 같은 계산)', () {

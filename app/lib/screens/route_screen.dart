@@ -805,7 +805,7 @@ class _StampChip extends StatelessWidget {
         border: Border.all(color: done ? AppColors.stampInk : color, width: done ? 2 : 1.5),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        // 난이도 점(올레만)
+        // 난이도 점
         if (cell.level > 0) ...[
           Container(
             width: 8,
@@ -927,7 +927,7 @@ class _TrailStamps extends StatelessWidget {
             Wrap(spacing: 6, runSpacing: 4, children: [
               for (final cell in cells) _StampChip(controller: c, trailKey: k, cell: cell, done: done.contains(cell.id)),
             ]),
-            // 난이도 점의 뜻(올레만)
+            // 난이도 점의 뜻(올레·자전거)
             if (cells.any((cell) => cell.level > 0)) ...[
               const SizedBox(height: 6),
               Wrap(spacing: 10, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -937,7 +937,7 @@ class _TrailStamps extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(Brand.levelNames[i], style: const TextStyle(fontSize: 11, color: AppColors.muted)),
                   ]),
-                const Text(Brand.levelNote, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text(Brand.levelNote[k] ?? '', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
               ]),
             ],
             if (p.count > 0)
