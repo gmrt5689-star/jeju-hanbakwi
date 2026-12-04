@@ -8,6 +8,8 @@ import Link from "next/link";
 import { Clock, Plane, PlaneLanding, QrCode, RotateCcw, Sparkles } from "lucide-react";
 import { useRoutePlanner } from "@/hooks/useRoutePlanner";
 import { ThemePicker } from "@/components/route/ThemePicker";
+import { TrailStamps } from "@/components/route/TrailStamps";
+import { useTrailStamps } from "@/hooks/useTrailStamps";
 import { focusIds, regionLook, shownSpots, trailsFor } from "@/lib/routeTheme";
 import { PLACE_PAGE_COPY, ROUTE_PAGE_COPY } from "@/lib/brand";
 import { CROWD_LABEL, statusAt, type OpenState } from "@/lib/openStatus";
@@ -69,6 +71,9 @@ export function RouteMap() {
   }
   const usesFerry = segments.some((g) => g.ferry);
   const onTrail = trailsFor(topic).length > 0;
+  // 도장 찍기: 지금 보는 길(올레 또는 자전거) 하나만
+  const stampBook = useTrailStamps();
+  const stampTrail = trailsFor(topic)[0];
   const orderOf = (id: string) => route.findIndex((s) => s.id === id);
   // 주제를 눌렀을 때만 그 장소들을 띄웁니다(평소엔 비어 있음 → 기존 지도 그대로).
   const focus = focusIds(topic);
@@ -324,10 +329,12 @@ export function RouteMap() {
           <g pointerEvents="none">
             {trailMarks.map(({ k, color, m }, i) => {
               const p = markAt[i];
+              // 찍은 칸(이 번호에서 시작하는 코스·구간)은 도장처럼 길 색으로 채웁니다.
+              const stamped = stampBook.stamps[k].includes(m.label);
               return (
                 <g key={`${k}-${m.label}`} transform={`translate(${p.x},${p.y})`}>
-                  <circle r={m.label.length > 2 ? 17 : 14} fill="white" stroke={color} strokeWidth={3} />
-                  <text y={5} textAnchor="middle" fontSize={14} fontWeight={800} fill={color}>
+                  <circle r={m.label.length > 2 ? 17 : 14} fill={stamped ? color : "white"} stroke={color} strokeWidth={3} />
+                  <text y={5} textAnchor="middle" fontSize={14} fontWeight={800} fill={stamped ? "white" : color}>
                     {m.label}
                   </text>
                 </g>
@@ -339,6 +346,16 @@ export function RouteMap() {
 
       {/* 오른쪽(좁은 화면은 아래): 고른 순서와 거리 */}
       <aside className="space-y-3 rounded-card bg-surface p-4 ring-1 ring-line">
+        {stampTrail && (
+          <TrailStamps
+            k={stampTrail}
+            cells={stampBook.cellsOf(stampTrail)}
+            done={stampBook.stamps[stampTrail]}
+            progress={stampBook.progressOf(stampTrail)}
+            onToggle={(id) => stampBook.toggle(stampTrail, id)}
+            onClear={() => stampBook.clear(stampTrail)}
+          />
+        )}
         <div className="space-y-2 rounded-xl bg-sand p-3">
           <p className="flex items-center gap-1.5 text-xs font-bold">
             <Clock size={14} className="text-primary" aria-hidden="true" />

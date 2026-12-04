@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { hoursText, parseStamps, stampCells, stampProgress, toggleStamp } from "./trailStamps";
+
+describe("도장 칸", () => {
+  it("올레는 21코스(340.9km) + 우도 1-1(13.2km) = 354.1km", () => {
+    const cells = stampCells("olle");
+    expect(cells).toHaveLength(22);
+    expect(cells[0]).toMatchObject({ id: "1", label: "1코스", from: "시흥초등학교", to: "광치기해변", km: 15.1 });
+    expect(cells[20]).toMatchObject({ id: "21", to: "시흥초등학교" });
+    expect(cells[21]).toMatchObject({ id: "1-1", km: 13.2 });
+    expect(stampProgress(cells.slice(0, 21), []).totalKm).toBe(340.9);
+    expect(stampProgress(cells, []).totalKm).toBe(354.1);
+  });
+
+  it("자전거는 인증센터 사이 10구간, 마지막은 ⑩→①", () => {
+    const cells = stampCells("bike");
+    expect(cells).toHaveLength(10);
+    expect(cells[9]).toMatchObject({ id: "⑩", label: "⑩→①", to: "용두암" });
+  });
+});
+
+describe("진행 계산", () => {
+  const cells = stampCells("olle");
+
+  it("아무것도 안 찍으면 0%, 남은 거리 = 전체", () => {
+    const p = stampProgress(cells, []);
+    expect(p).toMatchObject({ count: 0, total: 22, doneKm: 0, leftKm: 354.1, percent: 0, doneHours: [0, 0] });
+  });
+
+  it("순서와 상관없이 찍은 칸만 더한다", () => {
+    const p = stampProgress(cells, ["21", "1-1", "1"]);
+    expect(p.count).toBe(3);
+    expect(p.doneKm).toBe(39.6); // 11.3 + 13.2 + 15.1
+    expect(p.leftKm).toBe(314.5);
+    expect(p.percent).toBe(11);
+    expect(p.doneHours).toEqual([11, 14]);
+  });
+
+  it("다 찍으면 100%, 남은 시간 0", () => {
+    const p = stampProgress(cells, cells.map((c) => c.id));
+    expect(p).toMatchObject({ count: 22, percent: 100, leftKm: 0, leftHours: [0, 0] });
+  });
+
+  it("모르는 id 는 세지 않는다", () => {
+    expect(stampProgress(cells, ["99"]).count).toBe(0);
+  });
+});
+
+describe("찍기 · 지우기 · 저장", () => {
+  it("한 번 누르면 찍고, 다시 누르면 지운다", () => {
+    expect(toggleStamp([], "3")).toEqual(["3"]);
+    expect(toggleStamp(["3", "5"], "3")).toEqual(["5"]);
+  });
+
+  it("시간 범위 글자", () => {
+    expect(hoursText([4, 5])).toBe("4~5시간");
+    expect(hoursText([1.4, 1.4])).toBe("1.4시간");
+  });
+
+  it("저장된 글자가 깨졌거나 모르는 칸이면 버린다", () => {
+    const cells = stampCells("bike");
+    expect(parseStamps(null, cells)).toEqual([]);
+    expect(parseStamps("{oops", cells)).toEqual([]);
+    expect(parseStamps('{"a":1}', cells)).toEqual([]);
+    expect(parseStamps('["①","①","x",3,"⑤"]', cells)).toEqual(["①", "⑤"]);
+  });
+});
