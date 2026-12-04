@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { holdRatio, hoursText, parseStamps, STAMP_HOLD_MS, stampCells, stampPath, stampProgress, toggleStamp } from "./trailStamps";
 
 describe("도장 칸", () => {
-  it("올레는 21코스(340.9km) + 우도 1-1(13.2km) = 354.1km", () => {
+  it("올레는 21코스(339.3km) + 우도 1-1(13.2km) = 352.5km(공식 거리)", () => {
     const cells = stampCells("olle");
     expect(cells).toHaveLength(22);
     expect(cells[0]).toMatchObject({ id: "1", label: "1코스", from: "시흥초등학교", to: "광치기해변", km: 15.1 });
     expect(cells[20]).toMatchObject({ id: "21", to: "시흥초등학교" });
     expect(cells[21]).toMatchObject({ id: "1-1", km: 13.2 });
-    expect(stampProgress(cells.slice(0, 21), []).totalKm).toBe(340.9);
-    expect(stampProgress(cells, []).totalKm).toBe(354.1);
+    expect(stampProgress(cells.slice(0, 21), []).totalKm).toBe(339.3);
+    expect(stampProgress(cells, []).totalKm).toBe(352.5);
   });
 
   it("자전거는 인증센터 사이 10구간, 마지막은 ⑩→①", () => {
@@ -24,14 +24,14 @@ describe("진행 계산", () => {
 
   it("아무것도 안 찍으면 0%, 남은 거리 = 전체", () => {
     const p = stampProgress(cells, []);
-    expect(p).toMatchObject({ count: 0, total: 22, doneKm: 0, leftKm: 354.1, percent: 0, doneHours: [0, 0] });
+    expect(p).toMatchObject({ count: 0, total: 22, doneKm: 0, leftKm: 352.5, percent: 0, doneHours: [0, 0] });
   });
 
   it("순서와 상관없이 찍은 칸만 더한다", () => {
     const p = stampProgress(cells, ["21", "1-1", "1"]);
     expect(p.count).toBe(3);
     expect(p.doneKm).toBe(39.6); // 11.3 + 13.2 + 15.1
-    expect(p.leftKm).toBe(314.5);
+    expect(p.leftKm).toBe(312.9);
     expect(p.percent).toBe(11);
     expect(p.doneHours).toEqual([11, 14]);
   });

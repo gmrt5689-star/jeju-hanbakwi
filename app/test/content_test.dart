@@ -378,7 +378,7 @@ void main() {
     expect(bike.last.label, '⑩→①');
 
     final none = stampProgress(olle, []);
-    expect(none.totalKm, 354.1); // 340.9 + 우도 13.2
+    expect(none.totalKm, 352.5); // 339.3 + 우도 13.2(공식 거리)
     expect(none.percent, 0);
     final some = stampProgress(olle, ['21', '1-1', '1', '99']); // 모르는 칸(99)은 셈에서 뺌
     expect(some.count, 3);
