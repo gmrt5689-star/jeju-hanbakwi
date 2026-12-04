@@ -32,6 +32,7 @@ class ShellController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// AI 플래너 탭을 빼서 지금은 부르는 곳이 없습니다(다시 넣으면 탭 번호를 맞춰 쓰세요).
   void goPlanner({String? prefill}) {
     plannerPrefill = prefill;
     tab = 2;

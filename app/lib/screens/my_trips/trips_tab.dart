@@ -83,7 +83,7 @@ class _TripsTabState extends State<TripsTab> {
         if (c.loading) return const LoadingView();
         if (c.error != null) return ErrorView(message: c.error!, onRetry: c.load);
         if (c.trips.isEmpty) {
-          return const EmptyView(message: '저장한 일정이 없어요.\nAI 플래너에서 일정을 짜고 저장해 보세요.', icon: Icons.bookmark_border);
+          return const EmptyView(message: '저장한 일정이 없어요.', icon: Icons.bookmark_border);
         }
         return ListView.separated(
           padding: const EdgeInsets.all(16),

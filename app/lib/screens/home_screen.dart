@@ -8,7 +8,7 @@ import '../widgets/state_views.dart';
 import 'route_screen.dart';
 
 /// 홈 화면: 세 기능만 — 동선 짜기 지도 → 음식 찾기 + 육해공 제주 먹거리 → 언어 걱정 없이(QR).
-/// 검색은 "탐색" 탭, AI 일정은 "AI 플래너" 탭에 있습니다.
+/// 검색은 "탐색" 탭에 있습니다.
 /// 불러오기는 [HomeContentController] 가 하고, 이 화면은 그리기만 합니다.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

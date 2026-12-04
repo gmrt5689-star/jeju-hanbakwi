@@ -135,7 +135,7 @@ void main() {
   testWidgets('플래너: 글을 쓰고 "일정 짜기"를 누르면 결과가 보이고, 글이 비어 있으면 안내만', (tester) async {
     final api = PlanApi();
     await pumpApp(tester, api);
-    await tester.tap(find.text('AI 플래너').last);
+    await openPlanner(tester);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('일정 짜기'));

@@ -1,15 +1,26 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/models/itinerary.dart';
 import 'package:jeju_hanbakwi/models/spot.dart';
 import 'package:jeju_hanbakwi/models/topic.dart';
 import 'package:jeju_hanbakwi/models/trip.dart';
 import 'package:jeju_hanbakwi/models/weather.dart';
+import 'package:jeju_hanbakwi/screens/planner_screen.dart';
 
 import 'topics_support.dart';
 
 export 'topics_support.dart';
+
+/// AI 플래너는 탭에서 뺐지만 화면은 남아 있어, 테스트에서는 앱 위에 직접 엽니다.
+Future<void> openPlanner(WidgetTester tester) async {
+  final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+  nav.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: PlannerScreen())));
+  await tester.pumpAndSettle();
+}
 
 /// 테스트에서 쓰는 관광지 JSON (docs/api.md 의 Spot 모양).
 Map<String, dynamic> spotJson({int id = 1, String title = '성산일출봉', bool indoor = false, String? imageUrl}) => {

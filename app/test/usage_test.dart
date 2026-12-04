@@ -140,7 +140,7 @@ void main() {
       JejuApp(api: PlanApi(), auth: AuthService.disabled()),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('AI 플래너').last);
+    await openPlanner(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('설정'));
     await tester.pumpAndSettle();

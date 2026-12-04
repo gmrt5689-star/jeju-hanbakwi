@@ -190,15 +190,6 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                   );
                 },
               ),
-              FilledButton.icon(
-                onPressed: () {
-                  // 상세를 닫고 AI 플래너 탭으로 가서 입력창을 미리 채웁니다.
-                  Navigator.of(context).popUntil((route) => route.isFirst);
-                  scope.shell.goPlanner(prefill: '${spot.title}을 포함한 일정');
-                },
-                icon: const Icon(Icons.auto_awesome),
-                label: const Text('이 장소로 일정 짜기'),
-              ),
             ],
           ),
           if (_foods.isNotEmpty) ...[
