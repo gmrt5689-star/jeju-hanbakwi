@@ -144,6 +144,8 @@ class RouteMap extends StatelessWidget {
                     children: [
                       Positioned.fill(child: CustomPaint(painter: _MapPainter(controller, t))),
                       for (final s in spots) _label(s, size, content, t),
+                      // 올레·자전거 코스 번호(도장 자리)는 명소보다 위에, 크게
+                      Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _TrailMarks(controller)))),
                     ],
                   ),
                 ),
@@ -160,15 +162,18 @@ class RouteMap extends StatelessWidget {
     final order = controller.route.indexWhere((r) => r.id == s.id);
     // 다른 권역을 띄웠으면 이 명소는 흐리게(고른 곳은 그대로)
     final dim = controller.topic == null && order < 0 && regionLook(controller.region, s.region) == RegionLook.dim;
+    // 올레길·자전거길을 볼 때는 코스 번호가 주인공: 명소는 작고 옅게(고른 곳은 그대로)
+    final small = trailOf(controller.topic) != null && order < 0;
+    final d = small ? 16.0 : 24.0;
     return Positioned(
-      left: p.x - 12,
-      top: p.y - 12,
+      left: p.x - d / 2,
+      top: p.y - d / 2,
       child: Opacity(
-        opacity: dim ? 1 - 0.7 * t : 1,
+        opacity: dim ? 1 - 0.7 * t : small ? 0.4 : 1,
         child: IgnorePointer(
         child: Container(
-          width: 24,
-          height: 24,
+          width: d,
+          height: d,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: order >= 0 ? AppColors.primary : Colors.white,
@@ -177,13 +182,50 @@ class RouteMap extends StatelessWidget {
           ),
           child: Text(
             order >= 0 ? '${order + 1}' : s.emoji,
-            style: TextStyle(fontSize: order >= 0 ? 11 : 12, color: Colors.white, fontWeight: FontWeight.w800),
+            style: TextStyle(fontSize: order >= 0 ? 11 : small ? 8 : 12, color: Colors.white, fontWeight: FontWeight.w800),
           ),
         ),
       ),
       ),
     );
   }
+}
+
+/// 올레·자전거 코스 번호(코스 시작점 / 인증센터 = 도장 자리). 명소 위에 크게 그립니다.
+class _TrailMarks extends CustomPainter {
+  _TrailMarks(this.c);
+  final RouteController c;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final content = c.content;
+    final key = trailOf(c.topic);
+    final trail = key == null || content == null ? null : content.trails[key];
+    if (trail == null) return;
+    final color = key == 'bike' ? const Color(0xFFD9467A) : AppColors.secondary;
+    for (final m in trail.labels) {
+      final p = project(m.at, content!.bounds, size.width, size.height);
+      final at = Offset(p.x, p.y);
+      final r = m.label.length > 2 ? 14.0 : 12.0;
+      canvas.drawCircle(at, r, Paint()..color = Colors.white);
+      canvas.drawCircle(
+        at,
+        r,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
+      final tp = TextPainter(
+        text: TextSpan(text: m.label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w800)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TrailMarks old) => true;
 }
 
 class _MapPainter extends CustomPainter {
@@ -257,16 +299,6 @@ class _MapPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round;
       canvas.drawPath(line([for (final m in trail.marks) m.at], close: true), stroke);
       if (trail.loop.isNotEmpty) canvas.drawPath(line(trail.loop, close: true), stroke);
-      // 코스 번호(올레 1·2·…, 자전거 ①·②·…)
-      for (final m in trail.labels) {
-        final at = o(m.at);
-        canvas.drawCircle(at, 9, Paint()..color = stroke.color.withValues(alpha: 1));
-        final tp = TextPainter(
-          text: TextSpan(text: m.label, style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w800)),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
-      }
     }
     // 고른 길: 공항 → 명소들 → (공항). 배·들머리를 거치는 구간은 그 점을 지나게.
     final route = c.route;
