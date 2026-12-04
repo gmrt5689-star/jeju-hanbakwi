@@ -169,20 +169,20 @@ main section > div.space-y-1:first-child {
     radial-gradient(circle at 8% 90%, #bfe3da 0 20%, transparent 55%),
     linear-gradient(135deg, #fbf1dd, #f6e3c0);
 }
-/* 현무암 무늬 위에서 글자가 묻히지 않도록, 글이 있는 줄 뒤에만 반투명 흰 판을 깝니다.
+/* 카드 바탕 무늬·색 위에서 글자가 묻히지 않도록, 네 카드 모두 글이 있는 줄 뒤에만 반투명 흰 판을 깝니다.
    본문은 줄마다 따로 칠해(inline + clone) 마지막 줄 뒤에 빈 흰 칸이 남지 않습니다. */
-.charm-volcano p {
+.charm-card p {
   width: fit-content;
   max-width: 100%;
   padding: 0.2rem 0.55rem;
   border-radius: 0.6rem;
   background: rgba(255, 255, 255, 0.82);
 }
-.charm-volcano p.text-pretty {
+.charm-card p.text-pretty {
   display: inline;
   padding: 0.12rem 0.45rem;
   line-height: 2;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-.charm-volcano ul { margin-top: 0.6rem; }
+.charm-card ul { margin-top: 0.6rem; }

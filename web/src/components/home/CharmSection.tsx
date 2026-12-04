@@ -19,7 +19,7 @@ export function CharmSection() {
         {JEJU_CHARMS.map((c) => {
           const Icon = ICONS[c.id];
           return (
-            <li key={c.id} className={`charm-${c.id} space-y-2 rounded-card border border-line p-4`}>
+            <li key={c.id} className={`charm-card charm-${c.id} space-y-2 rounded-card border border-line p-4`}>
               <p className="flex items-center gap-2 font-bold">
                 <Icon size={18} className="text-secondary" aria-hidden="true" />
                 {c.title}
