@@ -336,8 +336,8 @@ export function RouteMap() {
               >
                 {inTopic && <circle r={27} fill="color-mix(in srgb, var(--color-primary) 22%, white)" stroke="var(--color-primary)" strokeOpacity={0.6} strokeWidth={1.5} />}
                 <circle r={on ? 19 : 16} fill={on ? "var(--color-primary)" : "white"} stroke={on ? "white" : s.ferry ? "var(--chart-domestic)" : "var(--color-line)"} strokeWidth={3} />
-                {/* 입장 상태 점 */}
-                <circle cx={-13} cy={-13} r={6} fill={STATE_COLOR[statusOf(s.id).state]} stroke="white" strokeWidth={2} />
+                {/* 입장 상태 점(올레길·자전거는 길을 따라 자유롭게 다니니 뺍니다) */}
+                {!onTrail && <circle cx={-13} cy={-13} r={6} fill={STATE_COLOR[statusOf(s.id).state]} stroke="white" strokeWidth={2} />}
                 {s.ferry && (
                   <text x={16} y={-12} fontSize={14} aria-hidden="true">
                     ⛴
@@ -398,7 +398,8 @@ export function RouteMap() {
             onClear={() => stampBook.clear(stampTrail)}
           />
         )}
-        <div className="space-y-2 rounded-xl bg-sand p-3">
+        {/* 언제 가나요: 입장 시간을 보는 칸. 올레길·자전거 섬 일주는 문 닫는 곳 없이 자유롭게 다녀서 숨깁니다 */}
+        {!onTrail && <div className="space-y-2 rounded-xl bg-sand p-3">
           <p className="flex items-center gap-1.5 text-xs font-bold">
             <Clock size={14} className="text-primary" aria-hidden="true" />
             {ROUTE_PAGE_COPY.whenTitle}
@@ -424,7 +425,7 @@ export function RouteMap() {
               </li>
             ))}
           </ul>
-        </div>
+        </div>}
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" checked={fromAirport} onChange={(e) => setFromAirport(e.target.checked)} className="size-4 accent-primary" />
           <Plane size={15} className="text-primary" aria-hidden="true" />
@@ -469,8 +470,8 @@ export function RouteMap() {
                         </span>
                       )}
                     </div>
-                    {/* 입장 상태와 붐빔 정도 */}
-                    {(() => {
+                    {/* 입장 상태와 붐빔 정도(올레길·자전거에서는 뺌) */}
+                    {!onTrail && (() => {
                       const st = statusOf(s.id);
                       const note = SPOT_SCHEDULES[s.id].note;
                       return (
