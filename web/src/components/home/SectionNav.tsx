@@ -22,7 +22,6 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
       // 화면 순서와 같게: 언어 도움 → 먹거리
       { href: "#language", label: "언어 도움" },
       { href: "#food", label: "먹거리" },
-      { href: "#planner", label: "AI 플래너" },
     ],
   },
 ];
