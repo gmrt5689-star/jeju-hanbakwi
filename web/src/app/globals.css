@@ -169,3 +169,11 @@ main section > div.space-y-1:first-child {
     radial-gradient(circle at 8% 90%, #bfe3da 0 20%, transparent 55%),
     linear-gradient(135deg, #fbf1dd, #f6e3c0);
 }
+/* 현무암 무늬 위에서 글자가 묻히지 않도록, 글 뒤에만 반투명 흰 판을 깝니다. 무늬는 가장자리에 그대로 보입니다. */
+.charm-volcano p {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.82);
+}
