@@ -11,7 +11,7 @@ import {
   THAAD_DROP, TREND_PHASES, TRIP_GROUPS, VISITORS_2025, VISITOR_TREND, WEST_BUNDLE_IDS, WEST_SPOTS, type WestSpot,
 } from "./homeData";
 import { MOVE_KMH } from "./route";
-import { AIRPORT, COASTLINE, FERRY, HALLASAN, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, ROADS, ROUTE_REGIONS, ROUTE_SPOTS, TRAIL, TRAILS } from "./routeData";
+import { AIRPORT, COASTLINE, FERRY, HALLASAN, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, REGION_SHAPE, ROADS, ROUTE_REGIONS, ROUTE_SPOTS, TRAIL, TRAILS } from "./routeData";
 import { THEME_GROUPS, TOPIC_HINTS, TOPIC_SPOTS } from "./routeTheme";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
@@ -84,6 +84,7 @@ export function routeContent(): Json {
     regions: ROUTE_REGIONS,
     // 권역 색을 칠할 중심·크기·이름 자리(크기는 mapSize 기준 픽셀). 색 값은 화면 쪽 디자인 토큰에서 정합니다.
     regionGlow: REGION_GLOW,
+    regionShape: REGION_SHAPE,
     mapSize: { w: MAP_W, h: MAP_H },
     roads: ROADS,
     trails: TRAILS,
