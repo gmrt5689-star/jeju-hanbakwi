@@ -24,7 +24,7 @@ class Brand {
   static const List<String> levelNames = ['쉬움', '보통', '어려움'];
   static const Map<String, String> levelNote = {
     'olle': '점 색은 제주올레 공식 난이도(★ 1~3개)예요.',
-    'bike': '자전거길은 공식 등급이 없어, 같은 해안의 올레 코스 난이도와 길 높낮이로 맞춘 대략값이에요.',
+    'bike': '자전거길은 공식 등급이 없어요. 같은 해안을 지나는 올레길 난이도와 비슷하게 맞췄어요.',
   };
   static const String regionBody = '권역을 누르면 소개와 그곳 관광지가 나와요. 관광지를 누르면 동선에 담겨요.';
   static const String dishSearchOpen = '음식 이름으로 찾아보기 (여러 언어)';
