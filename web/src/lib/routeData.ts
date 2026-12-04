@@ -176,7 +176,8 @@ export const AIRPORT: LatLng & { name: string } = { name: "제주공항", lat: 3
 export type RouteSpot = LatLng & { id: string; name: string; region: RegionId; emoji: string; label?: "top" | "left"; ferry?: boolean; hike?: boolean; extra?: boolean };
 
 // 우도 가는 배: 성산항에서 약 15분. 표 사기·배 기다리기·타고 내리기에 약 30분을 더합니다.
-// 우도는 렌터카가 들어갈 수 없어, 차는 성산항에 두고 배로 건너갑니다.
+// 우도는 렌터카 반입이 원칙적으로 금지(예외: 교통약자·영유아 동반, 1박 이상 숙박, 장기렌트 등 증빙 시)라,
+// 차는 성산항에 두고 배로 건너가는 것으로 계산합니다.
 export const FERRY = { port: { name: "성산항", lat: 33.4744, lng: 126.9341 }, sailMinutes: 15, waitMinutes: 30 };
 
 // 한라산 정상(백록담): 성판악 탐방안내소에 차를 두고 걸어서 오릅니다. 오르기 약 4시간 30분, 내려오기 약 3시간 30분.

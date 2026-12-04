@@ -88,11 +88,11 @@ export const PLACE_NOTES: Record<string, Text> = {
     "春季（3月）野火節期間非常擁擠。",
   ),
   udo: t(
-    "바람이 세면 배가 안 떠요. 출발 전 운항 여부를 꼭 확인하세요. 렌터카는 섬에 들어갈 수 없어요.",
-    "Ferries stop in strong wind — check before you go. Rental cars are not allowed on the island.",
-    "風が強いと船が欠航します。出発前に運航状況を確認してください。レンタカーは島に入れません。",
-    "风大时停航，出发前请确认是否开船。租赁车辆不能上岛。",
-    "風大時停航，出發前請確認是否開船。租賃車輛不能上島。",
+    "바람이 세면 배가 안 떠요. 출발 전 운항 여부를 꼭 확인하세요. 렌터카는 원칙적으로 들어갈 수 없어요(교통약자·영유아 동반, 우도 1박 이상 숙박 등 예외는 증빙 후 가능). 섬 안에서는 버스·전기자전거를 빌려 다녀요.",
+    "Ferries stop in strong wind — check before you go. Rental cars are generally not allowed on the island (exceptions with proof, e.g. travelers with limited mobility or infants, or staying overnight on Udo). Get around by bus or rented e-bike.",
+    "風が強いと船が欠航します。出発前に運航状況を確認してください。レンタカーは原則として島に入れません（交通弱者・乳幼児連れ、牛島に1泊以上など例外は証明書類で可）。島内はバスやレンタル電動自転車で回ります。",
+    "风大时停航，出发前请确认是否开船。租赁车辆原则上不能上岛（行动不便者、携带婴幼儿、在牛岛住宿一晚以上等例外需出示证明）。岛内可乘公交或租电动自行车。",
+    "風大時停航，出發前請確認是否開船。租賃車輛原則上不能上島（行動不便者、攜帶嬰幼兒、在牛島住宿一晚以上等例外需出示證明）。島內可搭公車或租電動自行車。",
   ),
   hallasan: t(
     "백록담 정상 코스는 탐방 예약이 필요해요. 정상까지 왕복 8~9시간이니 아침 일찍 출발하세요.",
