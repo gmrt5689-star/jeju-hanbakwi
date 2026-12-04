@@ -465,6 +465,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('1-1코스'), 200, scrollable: scroll);
     expect(find.textContaining('0/22 코스 · 0%'), findsOneWidget);
+    expect(find.textContaining('안심 콜센터 ☎ 064-762-2190'), findsOneWidget);
     // 짧게 누르면 안 찍힘
     await tester.tap(find.text('1-1코스'), warnIfMissed: false);
     await tester.pumpAndSettle();

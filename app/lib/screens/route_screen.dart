@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app_scope.dart';
 import '../brand.dart';
@@ -703,6 +704,8 @@ class _Themes extends StatelessWidget {
           const SizedBox(height: 8),
           Text(content.topicHints[c.topic] ?? (c.focus.isEmpty ? '지도에는 아직 넣지 않았어요.' : ''),
               style: const TextStyle(color: AppColors.muted)),
+          // 올레길: 혼자 걷는 손님을 위한 안심 콜센터(누르면 전화 앱으로)
+          if (trailOf(c.topic) == 'olle') _OlleCall(content: content),
           if (trailOf(c.topic) case final key? when c.stampCellsOf(key).isNotEmpty)
             _TrailStamps(controller: c, trailKey: key),
         ],
@@ -830,6 +833,32 @@ class _StampChip extends StatelessWidget {
 }
 
 /// 올레길·자전거길 도장판: 칸(코스·구간)을 아무 순서로 찍고 지우며 전체 진행을 봅니다.
+/// 제주올레 안심 콜센터 안내 상자. 문구는 서버(웹 brand.ts)에서 받아 웹과 같게 보입니다.
+class _OlleCall extends StatelessWidget {
+  const _OlleCall({required this.content});
+  final RouteContent content;
+
+  @override
+  Widget build(BuildContext context) {
+    final tel = content.text('olleCallTel');
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(color: AppColors.secondary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        InkWell(
+          onTap: tel.isEmpty ? null : () => launchUrl(Uri.parse('tel:$tel')),
+          child: Text(content.text('olleCallTitle'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.secondary)),
+        ),
+        const SizedBox(height: 2),
+        Text(content.text('olleCall'), style: const TextStyle(fontSize: 12, height: 1.4)),
+        Text(content.text('olleCallHours'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+      ]),
+    );
+  }
+}
+
 class _TrailStamps extends StatelessWidget {
   const _TrailStamps({required this.controller, required this.trailKey});
   final RouteController controller;
