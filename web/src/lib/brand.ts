@@ -78,6 +78,7 @@ export const HOME_COPY = {
   legendTitle: "설문대할망이 만든 섬",
   legendDescription: "이야기를 알고 보면 같은 풍경도 다르게 보여요.",
   regionMapTitle: "권역별 지도",
+  backToMap: "지도로 돌아가기",
   regionMapNote: "권역을 누르면 솟아오르고, 아래의 그 권역 소개로 넘어가요.",
   bundleTitle: "수월봉·산방산 권역 [서부]",
   bundleDescription: "서쪽 끝 수월봉부터 산방산까지는 차로 30분 안쪽이라 하루 코스로 묶을 수 있어요. 산방산과 형제섬 → 오설록 녹차 → 수월봉 노을 순서로 하루를 천천히 마무리해 보세요.",

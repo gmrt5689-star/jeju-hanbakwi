@@ -186,3 +186,8 @@ main section > div.space-y-1:first-child {
   box-decoration-break: clone;
 }
 .charm-card ul { margin-top: 0.6rem; }
+
+/* "지도로 돌아가기" 같은 쪽 안 이동을 부드럽게. 움직임을 줄인 설정에서는 그대로 바로 이동합니다. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

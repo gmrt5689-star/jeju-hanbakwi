@@ -4,6 +4,7 @@ import { Revised } from "@/components/Revised";
 import { HOME_COPY } from "@/lib/brand";
 import { EAST_BUNDLE_IDS, EAST_SPOTS, NORTH_BUNDLE_IDS, NORTH_SPOTS, SEOLMUNDAE_STORY, SOUTH_BUNDLE_IDS, SOUTH_SPOTS, WEST_BUNDLE_IDS, WEST_SPOTS } from "@/lib/homeData";
 import { RegionMapHome } from "./RegionMapHome";
+import { BackToMap } from "./BackToMap";
 import { RegionQr } from "./RegionQr";
 import { SpotCards } from "./SpotCard";
 
@@ -38,7 +39,10 @@ export function LegendSection() {
           <h3 className="font-bold">{HOME_COPY.bundleTitle}</h3>
           <p className="text-sm text-muted">{HOME_COPY.bundleDescription}</p>
         </div>
-        <RegionQr name={HOME_COPY.bundleTitle} />
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <BackToMap />
+          <RegionQr name={HOME_COPY.bundleTitle} />
+        </div>
       </div>
       <SpotCards spots={WEST_SPOTS} ids={WEST_BUNDLE_IDS} />
 
@@ -48,7 +52,10 @@ export function LegendSection() {
           <h3 className="font-bold">{HOME_COPY.southTitle}</h3>
           <p className="text-sm text-muted"><Revised text={HOME_COPY.southDescription} /></p>
         </div>
-        <RegionQr name={HOME_COPY.southTitle} />
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <BackToMap />
+          <RegionQr name={HOME_COPY.southTitle} />
+        </div>
       </div>
       <SpotCards spots={SOUTH_SPOTS} ids={SOUTH_BUNDLE_IDS} />
 
@@ -58,7 +65,10 @@ export function LegendSection() {
           <h3 className="font-bold">{HOME_COPY.eastTitle}</h3>
           <p className="text-sm text-muted">{HOME_COPY.eastDescription}</p>
         </div>
-        <RegionQr name={HOME_COPY.eastTitle} />
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <BackToMap />
+          <RegionQr name={HOME_COPY.eastTitle} />
+        </div>
       </div>
       <SpotCards spots={EAST_SPOTS} ids={EAST_BUNDLE_IDS} />
 
@@ -68,7 +78,10 @@ export function LegendSection() {
           <h3 className="font-bold">{HOME_COPY.northTitle}</h3>
           <p className="text-sm text-muted">{HOME_COPY.northDescription}</p>
         </div>
-        <RegionQr name={HOME_COPY.northTitle} />
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <BackToMap />
+          <RegionQr name={HOME_COPY.northTitle} />
+        </div>
       </div>
       <SpotCards spots={NORTH_SPOTS} ids={NORTH_BUNDLE_IDS} />
 
