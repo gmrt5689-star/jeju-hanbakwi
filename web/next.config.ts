@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // 개발 서버(npm run dev)만 해당: 안드로이드 에뮬레이터는 내 PC 를 10.0.2.2 로 부릅니다.
+  // 이 주소를 허용해야 앱에서 연 웹 화면(QR 길 안내·3D 지도)이 "불러오는 중"에서 멈추지 않아요.
+  allowedDevOrigins: ["10.0.2.2"],
 };
 
 export default nextConfig;
