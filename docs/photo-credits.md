@@ -107,3 +107,11 @@
 | `web/public/photos/dish-bing-tteok.jpg` | 제주 음식 찾기: bing-tteok | Tong-Seob Kim (Flickr) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Korean_cuisine-Jeju_Island-Bingtteok-01.jpg (가로 1200px 이하로 줄임) |
 | `web/public/photos/dish-dakbokkeumtang.jpg` | 제주 음식 찾기: dakbokkeumtang | Derek Woodward | CC0 | https://commons.wikimedia.org/wiki/File:13-hadirector1_hoya00571_hoya0057.jpg (가로 1200px 이하로 줄임) |
 | `web/public/photos/dish-kkwong-shabu.jpg` | 제주 음식 찾기: kkwong-shabu | 漱石の猫 | CC0 | https://commons.wikimedia.org/wiki/File:Shabu-shabu_Sapporo.jpg (가로 1200px 이하로 줄임) |
+
+## QR 인쇄 모음 길 안내 카드 사진 (추가)
+
+| 파일 | 내용 | 저작자 | 라이선스 | 비고 |
+|---|---|---|---|---|
+| `web/public/photos/hallasan-eorimok.jpg` | 한라산 어리목 탐방로 | Basile Morin | CC BY-SA 4.0 | `api/static/photos/S002.jpg` 와 같은 사진 |
+| `web/public/photos/jeju-path-riders.jpg` | 돌담 옆 길을 걷고 자전거 타는 사람들 | Korea.net / KOCIS | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:KOCIS_Trip_to_Jeju_Island_and_Seoul_(6278677939).jpg) · 너비 700px 미리보기 |
+| `web/public/photos/jeju-coast-kocis.jpg` | 제주 바닷가 검은 바위와 바다 | Korea.net / KOCIS | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:KOCIS_Trip_to_Jeju_Island_and_Seoul_(6278636399).jpg) · 너비 700px 미리보기 |

@@ -588,3 +588,17 @@ export const BUDGET_TIPS: string[] = [
   "전통시장에서 제주 먹거리를 부담 없이 맛볼 수 있어요.",
   "우도는 렌터카 대신 배를 타고 들어가 버스·전기자전거로 둘러봐요.",
 ];
+
+// QR 인쇄 모음의 길 안내 카드 사진. 한라산·올레는 사진 한 장, 자전거 섬 일주는 달리는 길(왼쪽)과 바다 풍경(오른쪽) 반반.
+export const TRAIL_PHOTOS: Record<"hallasan" | "olle" | "bike", { photo: Photo; sidePhoto?: Photo }> = {
+  hallasan: {
+    photo: { src: "/photos/hallasan-eorimok.jpg", alt: "한라산 어리목 탐방로의 숲속 나무 계단", credit: "Basile Morin · CC BY-SA 4.0", sourceUrl: "https://commons.wikimedia.org/wiki/File:Wooden_staircase_steps_in_the_forest_of_Hallasan_Park_Eorimok_Trail_at_autumn.jpg" },
+  },
+  olle: {
+    photo: { src: "/photos/sanbangsan-olle10.jpg", alt: "올레 10코스 길의 산방산", credit: "docs/photo-credits.md 참고" },
+  },
+  bike: {
+    photo: { src: "/photos/jeju-path-riders.jpg", alt: "돌담 옆 길을 걷고 자전거 타는 사람들", credit: "Korea.net / KOCIS · CC BY-SA 2.0", sourceUrl: "https://commons.wikimedia.org/wiki/File:KOCIS_Trip_to_Jeju_Island_and_Seoul_(6278677939).jpg" },
+    sidePhoto: { src: "/photos/jeju-coast-kocis.jpg", alt: "제주 바닷가 검은 바위와 바다", credit: "Korea.net / KOCIS · CC BY-SA 2.0", sourceUrl: "https://commons.wikimedia.org/wiki/File:KOCIS_Trip_to_Jeju_Island_and_Seoul_(6278636399).jpg" },
+  },
+};

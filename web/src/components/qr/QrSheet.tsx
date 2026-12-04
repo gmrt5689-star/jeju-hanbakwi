@@ -11,7 +11,16 @@ function QrCard({ item }: { item: QrItem }) {
     <li className="break-inside-avoid overflow-hidden rounded-card border border-line bg-surface">
       {/* 큰 그림(사진, 없으면 권역 색 + 그림 문자)으로 어느 곳인지 먼저 알아보고, 오른쪽 아래 QR 을 찍습니다. */}
       <div className="relative aspect-[4/3]" style={{ background: item.color }}>
-        {item.photo ? (
+        {item.photo && item.sidePhoto ? (
+          // 사진 두 장은 반반(왼쪽 sidePhoto, 오른쪽 photo)으로 나눠 붙입니다.
+          <div className="absolute inset-0 grid grid-cols-2">
+            {[item.sidePhoto, item.photo].map((p) => (
+              <div key={p.src} className="relative">
+                <Image src={p.src} alt={p.alt} fill sizes="(min-width: 640px) 17vw, 25vw" className="object-cover" style={{ objectPosition: p.focus }} />
+              </div>
+            ))}
+          </div>
+        ) : item.photo ? (
           <Image src={item.photo.src} alt={item.photo.alt} fill sizes="(min-width: 640px) 33vw, 50vw" className="object-cover" style={{ objectPosition: item.photo.focus }} />
         ) : (
           <span className="absolute left-3 top-2 text-5xl" aria-hidden="true">{item.emoji}</span>

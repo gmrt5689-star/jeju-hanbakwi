@@ -18,4 +18,11 @@ describe("QR 인쇄 모음", () => {
     expect(items.every((i) => i.emoji && i.color)).toBe(true);
     expect(items.find((i) => i.id === "place-udo")?.photo).toBeTruthy(); // 성산·우도 소개 사진을 같이 씀
   });
+  it("성산일출봉과 우도, 길 안내 카드는 서로 다른 사진을 쓴다", () => {
+    const items = qrSheetItems("http://x.test");
+    const photo = (id: string) => items.find((i) => i.id === id)?.photo?.src;
+    expect(photo("place-seongsan")).not.toBe(photo("place-udo"));
+    expect(items.slice(0, 3).every((i) => i.photo)).toBe(true);
+    expect(items.find((i) => i.id === "trail-bike")?.sidePhoto).toBeTruthy(); // 자전거: 길 + 풍경 반반
+  });
 });
