@@ -10,6 +10,15 @@ class AppColors {
   static const line = Color(0xFFE7E2DA); // 테두리
   static const sand = Color(0xFFFAF7F2); // 페이지 바탕
   static const surface = Color(0xFFFFFFFF); // 카드 바탕
+
+  /// 동선 지도의 권역 색(웹 globals.css 의 색을 흰색과 섞은 값과 같게).
+  static const regions = <String, Color>{
+    'west': Color(0xFFFBD3BB), // 감귤 30%
+    'city': Color(0xFFDFD7F2), // 보라 22%
+    'south': Color(0xFFCBD6E2), // 짙은 파랑 25%
+    'east': Color(0xFFBCD9D6), // 바다 틸 28%
+    'hallasan': Color(0xFFA9CDAE), // 숲 초록 45%
+  };
 }
 
 class AppRadius {

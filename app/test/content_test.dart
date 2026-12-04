@@ -13,6 +13,7 @@ import 'package:jeju_hanbakwi/models/content.dart';
 import 'package:jeju_hanbakwi/models/route_content.dart';
 import 'package:jeju_hanbakwi/route_math.dart';
 import 'package:jeju_hanbakwi/screens/route_screen.dart';
+import 'package:jeju_hanbakwi/theme.dart';
 import 'package:jeju_hanbakwi/widgets/presentation_sections.dart';
 
 import 'api_client_test.dart' show jsonResponse;
@@ -244,12 +245,15 @@ void main() {
     expect(regionIntro(legend, 'hallasan'), isNull); // 소개가 없는 권역
   });
 
-  test('권역: 고르면 지도가 그 권역만, 다시 누르면 닫히고, 취향 주제와는 하나만', () async {
+  test('권역: 고르면 그 권역은 솟아오르고 나머지는 흐리게(명소는 그대로 다 보임), 다시 누르면 닫히고, 취향 주제와는 하나만', () async {
     final c = RouteController(api: ContentApi());
     await c.load();
+    final before = c.shown.length;
     c.pickRegion('west');
-    expect(c.shown.every((s) => s.region == 'west'), isTrue);
-    expect(c.shown, isNotEmpty);
+    expect(c.shown.length, before); // 숨기지 않고 흐리게만
+    expect(regionLook(c.region, 'west'), RegionLook.raised);
+    expect(regionLook(c.region, 'east'), RegionLook.dim);
+    expect(regionLook(null, 'east'), RegionLook.normal);
     c.pickTopic(c.content!.topicSpots.keys.first);
     expect(c.region, isNull);
     c.pickRegion('west');
@@ -347,6 +351,42 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, '한라산'));
     await tester.pumpAndSettle();
     expect(find.textContaining('성판악과 관음사'), findsOneWidget);
+  });
+
+  test('권역 색 자리: 자료를 읽고, 누른 자리가 어느 권역 색 안인지 찾는다', () {
+    final r = RouteContent.fromJson(routeJson);
+    expect(r.regionGlow.keys, containsAll(['west', 'city', 'south', 'east', 'hallasan']));
+    expect(r.mapW, 1000);
+    const size = Size(500, 280); // 자료 지도의 절반 크기
+    Offset at(String id) {
+      final p = project(r.regionGlow[id]!.center, r.bounds, size.width, size.height);
+      return Offset(p.x, p.y);
+    }
+
+    for (final id in ['west', 'east', 'hallasan']) {
+      expect(regionAtPoint(r, size, at(id)), id, reason: id);
+    }
+    expect(regionAtPoint(r, size, const Offset(-200, -200)), isNull); // 바다 밖
+    expect(AppColors.regions.keys, containsAll(r.regionGlow.keys)); // 권역마다 색이 있다
+  });
+
+  testWidgets('동선 짜기: 지도에서 권역 색을 누르면 그 권역이 골라지고, 다시 누르면 풀린다', (tester) async {
+    await pumpApp(tester, ContentApi());
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(MaterialPageRoute<void>(builder: (_) => const RouteScreen()));
+    await tester.pumpAndSettle();
+    final r = RouteContent.fromJson(routeJson);
+    final map = find.byType(RouteMap);
+    final box = tester.getRect(map);
+    // 서부 권역 색의 이름 자리(명소 점과 겹치지 않는 빈자리)를 누릅니다.
+    final p = project(r.regionGlow['west']!.label, r.bounds, box.width, box.height);
+    final c = tester.widget<RouteMap>(map).controller;
+    await tester.tapAt(box.topLeft + Offset(p.x, p.y));
+    await tester.pumpAndSettle();
+    expect(c.region, 'west');
+    await tester.tapAt(box.topLeft + Offset(p.x, p.y));
+    await tester.pumpAndSettle();
+    expect(c.region, isNull);
   });
 }
 

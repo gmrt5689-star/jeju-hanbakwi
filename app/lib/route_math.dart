@@ -2,6 +2,7 @@
 // 두 쪽 결과가 달라지지 않게, 고칠 때는 둘을 함께 고칩니다.
 
 import 'dart:math' as math;
+import 'dart:ui' show Offset, Size;
 
 import 'models/content.dart';
 import 'models/route_content.dart';
@@ -189,4 +190,29 @@ TrailProgress trailProgress(List<TrailLeg> legs, int done) {
     doneLo: sum(past, (l) => l.lo),
     doneHi: sum(past, (l) => l.hi),
   );
+}
+
+/// 권역을 골랐을 때 지도에서의 모양: 고른 권역은 솟아오르고(raised), 나머지는 흐리게(dim).
+enum RegionLook { normal, raised, dim }
+
+RegionLook regionLook(String? selected, String id) =>
+    selected == null ? RegionLook.normal : (selected == id ? RegionLook.raised : RegionLook.dim);
+
+/// 지도를 누른 자리(화면 픽셀)가 어느 권역 색 안인지. 여러 권역이 겹치면 타원 중심에 더 가까운 권역.
+/// 권역 색의 크기는 자료 지도(mapW 픽셀) 기준이라, 화면 지도 너비 / mapW 만큼 늘려 맞춥니다.
+String? regionAtPoint(RouteContent c, Size size, Offset at) {
+  final scale = size.width / c.mapW;
+  String? best;
+  var bestD = 1.0;
+  for (final e in c.regionGlow.entries) {
+    final p = project(e.value.center, c.bounds, size.width, size.height);
+    final dx = (at.dx - p.x) / (e.value.rx * scale);
+    final dy = (at.dy - p.y) / (e.value.ry * scale);
+    final d = dx * dx + dy * dy;
+    if (d <= bestD) {
+      bestD = d;
+      best = e.key;
+    }
+  }
+  return best;
 }

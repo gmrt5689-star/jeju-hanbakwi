@@ -103,11 +103,17 @@ class RouteTrail {
   }
 }
 
+typedef RegionGlow = ({LatLng center, double rx, double ry, LatLng label});
+
 class RouteContent {
   final Map<String, dynamic> copy;
   final Bounds bounds;
   final List<LatLng> coastline;
   final List<({String id, String name, Bounds box})> regions;
+  /// 권역 색을 칠할 자리: 중심·가로/세로 반지름(mapW·mapH 기준 픽셀)·이름 자리.
+  final Map<String, RegionGlow> regionGlow;
+  final double mapW;
+  final double mapH;
   final List<({String name, List<LatLng> points})> roads;
   final Map<String, RouteTrail> trails;
   final ({String name, LatLng at}) airport;
@@ -124,6 +130,9 @@ class RouteContent {
     required this.bounds,
     required this.coastline,
     required this.regions,
+    this.regionGlow = const {},
+    this.mapW = 1000,
+    this.mapH = 560,
     required this.roads,
     required this.trails,
     required this.airport,
@@ -157,6 +166,17 @@ class RouteContent {
         for (final r in j['regions'] as List)
           (id: (r as Map<String, dynamic>)['id'] as String, name: r['name'] as String, box: _box(r['box'])),
       ],
+      regionGlow: {
+        for (final e in ((j['regionGlow'] ?? const {}) as Map<String, dynamic>).entries)
+          e.key: (
+            center: _pt((e.value as Map<String, dynamic>)['center']),
+            rx: (e.value['rx'] as num).toDouble(),
+            ry: (e.value['ry'] as num).toDouble(),
+            label: _pt(e.value['label']),
+          ),
+      },
+      mapW: ((j['mapSize'] as Map<String, dynamic>?)?['w'] as num? ?? 1000).toDouble(),
+      mapH: ((j['mapSize'] as Map<String, dynamic>?)?['h'] as num? ?? 560).toDouble(),
       roads: [
         for (final r in j['roads'] as List)
           (name: (r as Map<String, dynamic>)['name'] as String, points: (r['points'] as List).map(_pt).toList()),

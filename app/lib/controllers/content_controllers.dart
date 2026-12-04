@@ -51,7 +51,7 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   bool returnHome = false;
   String? group;
   String? topic;
-  String? region; // 고른 권역(지도에 그 권역 관광지만)
+  String? region; // 고른 권역(지도에서 솟아오르고, 나머지는 흐리게)
   int trailDone = 0; // 올레·자전거길에서 마친 구간 수(진행률 계산용)
 
   Future<void> load() async {
@@ -118,12 +118,8 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   String get move => moveOf(topic);
 
   /// 주제를 눌렀을 때 지도에 띄울 장소 id.
-  /// 권역을 골랐으면 그 권역의 장소.
-  List<String> get focus {
-    if (topic != null) return content?.topicSpots[topic] ?? const [];
-    if (region != null && content != null) return [for (final s in spotsInRegion(content!.spots, region!)) s.id];
-    return const [];
-  }
+  /// 권역은 지도를 좁히지 않고, 다른 권역을 흐리게만 합니다(RouteMap 이 regionLook 으로).
+  List<String> get focus => topic == null ? const [] : (content?.topicSpots[topic] ?? const []);
 
   List<RouteSpot> get shown => content == null ? const [] : shownSpots(content!.spots, focus, picked);
 

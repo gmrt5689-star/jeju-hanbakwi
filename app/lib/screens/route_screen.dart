@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
@@ -120,7 +123,11 @@ class RouteMap extends StatelessWidget {
                     hit = s;
                   }
                 }
-                if (hit != null) controller.toggle(hit.id);
+                if (hit != null) return controller.toggle(hit.id);
+                // 명소가 아니면 권역 색을 누른 것인지 봅니다(취향 주제를 골랐을 땐 권역 색이 없음).
+                if (controller.topic != null) return;
+                final region = regionAtPoint(content, size, d.localPosition);
+                if (region != null) controller.pickRegion(region);
               },
               child: Container(
                 decoration: BoxDecoration(
@@ -128,11 +135,18 @@ class RouteMap extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: CustomPaint(painter: _MapPainter(controller))),
-                    for (final s in spots) _label(s, size, content),
-                  ],
+                // 권역을 바꿀 때마다 0→1 로 0.3초: 고른 권역이 솟아오르고 나머지가 흐려지는 정도.
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(controller.region),
+                  tween: Tween(begin: 0, end: 1),
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOut,
+                  builder: (context, t, _) => Stack(
+                    children: [
+                      Positioned.fill(child: CustomPaint(painter: _MapPainter(controller, t))),
+                      for (final s in spots) _label(s, size, content, t),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -142,13 +156,17 @@ class RouteMap extends StatelessWidget {
     );
   }
 
-  Widget _label(RouteSpot s, Size size, RouteContent content) {
+  Widget _label(RouteSpot s, Size size, RouteContent content, double t) {
     final p = project(s.at, content.bounds, size.width, size.height);
     final order = controller.route.indexWhere((r) => r.id == s.id);
+    // 다른 권역을 띄웠으면 이 명소는 흐리게(고른 곳은 그대로)
+    final dim = controller.topic == null && order < 0 && regionLook(controller.region, s.region) == RegionLook.dim;
     return Positioned(
       left: p.x - 12,
       top: p.y - 12,
-      child: IgnorePointer(
+      child: Opacity(
+        opacity: dim ? 1 - 0.7 * t : 1,
+        child: IgnorePointer(
         child: Container(
           width: 24,
           height: 24,
@@ -164,13 +182,15 @@ class RouteMap extends StatelessWidget {
           ),
         ),
       ),
+      ),
     );
   }
 }
 
 class _MapPainter extends CustomPainter {
-  _MapPainter(this.c);
+  _MapPainter(this.c, [this.t = 1]);
   final RouteController c;
+  final double t; // 권역 띄우기 진행(0→1)
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -192,6 +212,10 @@ class _MapPainter extends CustomPainter {
 
     // 섬(해안선 안을 땅색으로)
     canvas.drawPath(line(content.coastline, close: true), Paint()..color = const Color(0xFFF1EEE4));
+    // 권역 색(취향 주제를 골랐을 땐 빼고 그 활동 자리만). 섬 모양으로 잘라 칠합니다.
+    if (c.topic == null && content.regionGlow.isNotEmpty) {
+      _regions(canvas, size, line(content.coastline, close: true), o);
+    }
     canvas.drawPath(
       line(content.coastline, close: true),
       Paint()
@@ -258,6 +282,104 @@ class _MapPainter extends CustomPainter {
     }
     // 공항(검은 점)
     canvas.drawCircle(o(content.airport.at), 7, Paint()..color = AppColors.ink);
+  }
+
+  /// 권역 바탕: 권역 경계(box)대로 칠하고 흐리게 번지게 해서, 둥근 색 사이 빈 곳을 이웃 권역 색으로 채웁니다.
+  void _regionBase(Canvas canvas, Size size, double scale) {
+    final content = c.content!;
+    final b = content.bounds;
+    // 바깥쪽 끝 권역은 지도 밖까지 늘려, 흐리게 번질 때 가장자리가 비지 않게.
+    final edge = (
+      minLat: content.regions.map((r) => r.box.minLat).reduce(math.min),
+      maxLat: content.regions.map((r) => r.box.maxLat).reduce(math.max),
+      minLng: content.regions.map((r) => r.box.minLng).reduce(math.min),
+      maxLng: content.regions.map((r) => r.box.maxLng).reduce(math.max),
+    );
+    final blur = 25 * scale;
+    canvas.saveLayer(Offset.zero & size, Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur));
+    for (final r in content.regions) {
+      final box = r.box;
+      final tl = project((lat: box.maxLat, lng: box.minLng), b, size.width, size.height);
+      final br = project((lat: box.minLat, lng: box.maxLng), b, size.width, size.height);
+      final rect = Rect.fromLTRB(
+        box.minLng <= edge.minLng ? -size.width : tl.x,
+        box.maxLat >= edge.maxLat ? -size.height : tl.y,
+        box.maxLng >= edge.maxLng ? size.width * 2 : br.x,
+        box.minLat <= edge.minLat ? size.height * 2 : br.y,
+      );
+      final look = regionLook(c.region, r.id);
+      final base = AppColors.regions[r.id] ?? AppColors.line;
+      final alpha = (look == RegionLook.dim ? 1 - 0.75 * t : 1.0) * 0.75;
+      canvas.drawRect(rect, Paint()..color = base.withValues(alpha: alpha));
+    }
+    canvas.restore();
+  }
+
+  /// 권역 색: 중심에서 둥글게 옅어지는 타원. 고른 권역은 진해지며 커지고 그림자가 생기고, 나머지는 흐려집니다.
+  void _regions(Canvas canvas, Size size, Path island, Offset Function(LatLng) o) {
+    final content = c.content!;
+    final scale = size.width / content.mapW;
+    // 고른 권역을 맨 위에 그립니다.
+    final ids = [...content.regionGlow.keys]..sort((a, b) => (a == c.region ? 1 : 0) - (b == c.region ? 1 : 0));
+    canvas.save();
+    canvas.clipPath(island);
+    _regionBase(canvas, size, scale);
+    for (final id in ids) {
+      final g = content.regionGlow[id]!;
+      final look = regionLook(c.region, id);
+      final raised = look == RegionLook.raised;
+      final base = AppColors.regions[id] ?? AppColors.line;
+      final hsl = HSLColor.fromColor(base);
+      final strong = hsl.withSaturation(math.min(1, hsl.saturation * 1.8)).withLightness(hsl.lightness * 0.9).toColor();
+      final color = raised ? Color.lerp(base, strong, t)! : base;
+      final alpha = look == RegionLook.dim ? 1 - 0.75 * t : 1.0;
+      final grow = raised ? 1 + 0.08 * t : 1.0;
+      final rx = g.rx * scale * grow;
+      final ry = g.ry * scale * grow;
+      final center = o(g.center);
+      // 타원 모양의 둥근 번짐: 반지름 1 인 원을 그리고 가로·세로로 늘립니다.
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      if (raised) {
+        canvas.save();
+        canvas.translate(0, 6 * t);
+        canvas.scale(rx, ry);
+        // 그림자도 가운데서 옅어지게: 색이 있는 곳 아래에만 깔려 이웃 권역을 덮지 않게.
+        final shadow = RadialGradient(
+          colors: [Colors.black.withValues(alpha: 0.28 * t), Colors.black.withValues(alpha: 0.12 * t), Colors.transparent],
+          stops: const [0, 0.5, 0.8],
+        );
+        canvas.drawCircle(Offset.zero, 1, Paint()..shader = shadow.createShader(Rect.fromCircle(center: Offset.zero, radius: 1)));
+        canvas.restore();
+      }
+      canvas.scale(rx, ry);
+      final glow = RadialGradient(
+        colors: [color.withValues(alpha: alpha), color.withValues(alpha: 0.85 * alpha), color.withValues(alpha: 0)],
+        stops: const [0, 0.65, 1],
+      );
+      canvas.drawCircle(Offset.zero, 1, Paint()..shader = glow.createShader(Rect.fromCircle(center: Offset.zero, radius: 1)));
+      canvas.restore();
+    }
+    canvas.restore();
+    // 권역 이름: 고른 권역은 진하게 위로, 나머지는 옅게.
+    for (final r in content.regions) {
+      final g = content.regionGlow[r.id];
+      if (g == null) continue;
+      final look = regionLook(c.region, r.id);
+      final opacity = switch (look) {
+        RegionLook.raised => 0.4 + 0.55 * t,
+        RegionLook.dim => 0.4 - 0.25 * t,
+        RegionLook.normal => 0.4,
+      };
+      final style = TextStyle(
+        fontSize: math.max(11, 24 * scale),
+        fontWeight: FontWeight.w800,
+        color: AppColors.ink.withValues(alpha: opacity),
+      );
+      final tp = TextPainter(text: TextSpan(text: r.name, style: style), textDirection: TextDirection.ltr)..layout();
+      final lift = look == RegionLook.raised ? 8 * t : 0;
+      tp.paint(canvas, o(g.label) - Offset(tp.width / 2, tp.height / 2 + lift));
+    }
   }
 
   @override
