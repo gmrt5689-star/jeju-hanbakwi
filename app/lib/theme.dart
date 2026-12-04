@@ -21,12 +21,10 @@ class AppColors {
   };
 
   /// 동선 지도의 길(웹 globals.css 의 --map-road·--map-ring 과 같은 값).
-  /// 섬을 가로지르는 큰길은 아스팔트 회색 + 노란 가운데 선, 섬을 한 바퀴 도는 일주도로는 흙갈색 + 흰 가운데 선.
+  /// 섬을 가로지르는 큰길: 아스팔트 회색 + 노란 가운데 선.
   static const road = Color(0xFF8D929B);
   static const roadEdge = Color(0xFF5C616B);
   static const roadLine = Color(0xFFF2C230);
-  static const ring = Color(0xFFB07D52);
-  static const ringEdge = Color(0xFF7D5534);
 }
 
 class AppRadius {

@@ -105,10 +105,9 @@ export function RouteMap() {
 
           {/* 큰길: 짙은 테두리 위에 아스팔트 색, 가운데에 노란 점선을 겹쳐 도로처럼 */}
           <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-            {/* 일주도로: 큰길과 다른 색(섬을 한 바퀴 도는 특별한 길) */}
-            <path d={ringPath} stroke="var(--map-ring-edge)" strokeWidth={8} />
-            <path d={ringPath} stroke="var(--map-ring)" strokeWidth={5.5} />
-            <path d={ringPath} stroke="white" strokeOpacity={0.9} strokeWidth={1.2} strokeDasharray="7 6" />
+            {/* 일주도로: 회색 테두리 위에 흰색(큰길과 다르게) */}
+            <path d={ringPath} stroke="var(--color-muted)" strokeOpacity={0.45} strokeWidth={7} />
+            <path d={ringPath} stroke="white" strokeWidth={4} />
             {ROADS.map((r) => (
               <g key={r.name}>
                 <path d={toPath(r.points)} stroke="var(--map-road-edge)" strokeWidth={9} />

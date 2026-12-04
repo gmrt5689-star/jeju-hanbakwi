@@ -263,7 +263,7 @@ class _MapPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5,
     );
-    // 길: 테두리 → 바탕색 → 가운데 점선 순서로 겹쳐 도로처럼. 일주도로는 해안선을 섬 가운데 쪽으로 4.5% 당겨 그리고 색도 따로.
+    // 길: 큰길은 테두리 → 아스팔트 → 가운데 점선 순서로 겹쳐 도로처럼. 일주도로는 해안선을 섬 가운데 쪽으로 4.5% 당겨 웹처럼 회색 테두리 + 흰색.
     final k = size.width / content.mapW;
     Paint stroke(Color color, double width) => Paint()
       ..color = color
@@ -275,9 +275,8 @@ class _MapPainter extends CustomPainter {
     final ring = line([
       for (final p in content.coastline) (lat: mid.lat + (p.lat - mid.lat) * 0.955, lng: mid.lng + (p.lng - mid.lng) * 0.955),
     ], close: true);
-    canvas.drawPath(ring, stroke(AppColors.ringEdge, 8));
-    canvas.drawPath(ring, stroke(AppColors.ring, 5.5));
-    canvas.drawPath(_dashed(ring, 7 * k, 6 * k), stroke(Colors.white.withValues(alpha: 0.9), 1.2));
+    canvas.drawPath(ring, stroke(AppColors.muted.withValues(alpha: 0.45), 7));
+    canvas.drawPath(ring, stroke(Colors.white, 4));
     for (final r in content.roads) {
       final p = line(r.points);
       canvas.drawPath(p, stroke(AppColors.roadEdge, 9));
