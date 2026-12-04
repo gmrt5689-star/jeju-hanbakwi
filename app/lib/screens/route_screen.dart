@@ -285,33 +285,43 @@ class _MapPainter extends CustomPainter {
   }
 
   /// 권역 바탕: 권역 경계(box)대로 칠하고 흐리게 번지게 해서, 둥근 색 사이 빈 곳을 이웃 권역 색으로 채웁니다.
+  /// 권역 경계(box)를 화면 위 네모로. 바깥쪽 끝 권역은 지도 밖까지 늘려, 흐리게 번질 때 가장자리가 비지 않게.
+  Rect _boxRect(RouteContent content, Bounds box, Size size) {
+    final b = content.bounds;
+    final rs = content.regions;
+    final tl = project((lat: box.maxLat, lng: box.minLng), b, size.width, size.height);
+    final br = project((lat: box.minLat, lng: box.maxLng), b, size.width, size.height);
+    return Rect.fromLTRB(
+      box.minLng <= rs.map((r) => r.box.minLng).reduce(math.min) ? -size.width : tl.x,
+      box.maxLat >= rs.map((r) => r.box.maxLat).reduce(math.max) ? -size.height : tl.y,
+      box.maxLng >= rs.map((r) => r.box.maxLng).reduce(math.max) ? size.width * 2 : br.x,
+      box.minLat <= rs.map((r) => r.box.minLat).reduce(math.min) ? size.height * 2 : br.y,
+    );
+  }
+
   void _regionBase(Canvas canvas, Size size, double scale) {
     final content = c.content!;
-    final b = content.bounds;
-    // 바깥쪽 끝 권역은 지도 밖까지 늘려, 흐리게 번질 때 가장자리가 비지 않게.
-    final edge = (
-      minLat: content.regions.map((r) => r.box.minLat).reduce(math.min),
-      maxLat: content.regions.map((r) => r.box.maxLat).reduce(math.max),
-      minLng: content.regions.map((r) => r.box.minLng).reduce(math.min),
-      maxLng: content.regions.map((r) => r.box.maxLng).reduce(math.max),
-    );
     final blur = 25 * scale;
     canvas.saveLayer(Offset.zero & size, Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur));
     for (final r in content.regions) {
-      final box = r.box;
-      final tl = project((lat: box.maxLat, lng: box.minLng), b, size.width, size.height);
-      final br = project((lat: box.minLat, lng: box.maxLng), b, size.width, size.height);
-      final rect = Rect.fromLTRB(
-        box.minLng <= edge.minLng ? -size.width : tl.x,
-        box.maxLat >= edge.maxLat ? -size.height : tl.y,
-        box.maxLng >= edge.maxLng ? size.width * 2 : br.x,
-        box.minLat <= edge.minLat ? size.height * 2 : br.y,
-      );
       final look = regionLook(c.region, r.id);
       final base = AppColors.regions[r.id] ?? AppColors.line;
       final alpha = (look == RegionLook.dim ? 1 - 0.75 * t : 1.0) * 0.75;
-      canvas.drawRect(rect, Paint()..color = base.withValues(alpha: alpha));
+      canvas.drawRect(_boxRect(content, r.box, size), Paint()..color = base.withValues(alpha: alpha));
     }
+    canvas.restore();
+  }
+
+  /// 고른 권역은 칠해진 바탕 전체가 진해지며 위로 떠오릅니다(가운데 타원만이 아니라). 아래에 옅은 그림자.
+  void _raisedBase(Canvas canvas, Size size, double scale, String id, Color strong) {
+    final content = c.content!;
+    final region = content.regions.where((r) => r.id == id).firstOrNull;
+    if (region == null) return;
+    final rect = _boxRect(content, region.box, size);
+    final blur = 25 * scale;
+    canvas.saveLayer(Offset.zero & size, Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur));
+    canvas.drawRect(rect.shift(Offset(0, 4 * t)), Paint()..color = Colors.black.withValues(alpha: 0.12 * t));
+    canvas.drawRect(rect.shift(Offset(0, -6 * t)), Paint()..color = strong.withValues(alpha: 0.85 * t));
     canvas.restore();
   }
 
@@ -333,13 +343,14 @@ class _MapPainter extends CustomPainter {
       final strong = hsl.withSaturation(math.min(1, hsl.saturation * 1.8)).withLightness(hsl.lightness * 0.9).toColor();
       final color = raised ? Color.lerp(base, strong, t)! : base;
       final alpha = look == RegionLook.dim ? 1 - 0.75 * t : 1.0;
+      if (raised) _raisedBase(canvas, size, scale, id, color);
       final grow = raised ? 1 + 0.08 * t : 1.0;
       final rx = g.rx * scale * grow;
       final ry = g.ry * scale * grow;
       final center = o(g.center);
       // 타원 모양의 둥근 번짐: 반지름 1 인 원을 그리고 가로·세로로 늘립니다.
       canvas.save();
-      canvas.translate(center.dx, center.dy);
+      canvas.translate(center.dx, center.dy - (raised ? 6 * t : 0));
       if (raised) {
         canvas.save();
         canvas.translate(0, 6 * t);
