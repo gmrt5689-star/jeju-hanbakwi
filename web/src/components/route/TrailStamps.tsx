@@ -75,7 +75,7 @@ export function TrailStamps({ k, cells, done, progress: p, onToggle, onClear, ho
           );
         })}
       </ul>
-      {/* 난이도 점의 뜻(올레만) */}
+      {/* 난이도 점의 뜻(올레·자전거) */}
       {cells.some((c) => c.level) && (
         <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted">
           {COPY.levels.map((name, i) => (
@@ -84,7 +84,7 @@ export function TrailStamps({ k, cells, done, progress: p, onToggle, onClear, ho
               {name}
             </span>
           ))}
-          <span>· {COPY.levelNote}</span>
+          <span>· {COPY.levelNote[k]}</span>
         </p>
       )}
       {p.count > 0 && (

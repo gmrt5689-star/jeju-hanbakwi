@@ -91,7 +91,7 @@ export const RING_ROAD_NAME = "일주도로";
 export type TrailMark = LatLng & { label: string; name: string };
 const mark = (label: string, name: string, lat: number, lng: number): TrailMark => ({ label, name, lat, lng });
 /** 한 구간(marks[i] → 다음 점)의 길이와 보통 걸리는 시간(시간, [짧게, 길게]). */
-/** level: 난이도 1 쉬움 · 2 보통 · 3 어려움(올레만, 제주올레 공식 ★ 개수). */
+/** level: 난이도 1 쉬움 · 2 보통 · 3 어려움(올레는 제주올레 공식 ★ 개수, 자전거는 대략값). */
 export type TrailLeg = { km: number; hours: [number, number]; level?: 1 | 2 | 3 };
 const leg = (km: number, lo: number, hi = lo, level?: 1 | 2 | 3): TrailLeg => (level ? { km, hours: [lo, hi], level } : { km, hours: [lo, hi] });
 export const TRAILS: Record<
@@ -159,7 +159,10 @@ export const TRAILS: Record<
     ],
     // 인증센터 사이 거리(⑩ 다음은 다시 ①). 알려진 구간은 그 값, 모르는 네 구간은 남은 거리를 지도 거리 비율로 나눈 대략값.
     // 시간은 평균 시속 15km 로 계산(쉬는 시간 빼고 달리는 시간).
-    legs: [21, 21, 32, 34, 16, 28, 22, 30, 9, 21].map((km) => leg(km, Math.round((km / 15) * 10) / 10)),
+    // 난이도는 공식 등급이 없어 대략값: 같은 해안의 올레 코스 난이도에서 시작해, 자전거길이 평평한 해안도로로 가는 곳은 한 단계 낮춤.
+    // 서·북·동쪽은 대부분 경사 0~2%라 쉬움. 남쪽 송악산~표선은 한라산 자락을 오르내려(4~6%) 보통, 그중 올레 9코스(★★★)와
+    // 겹치는 송악산~법환(중문 언덕)은 어려움.
+    legs: [21, 21, 32, 34, 16, 28, 22, 30, 9, 21].map((km, i) => leg(km, Math.round((km / 15) * 10) / 10, undefined, ([1, 1, 1, 3, 2, 2, 1, 1, 1, 1] as const)[i])),
     legsNote: "구간 거리는 대략값이고, 시간은 평균 시속 15km 로 쉬지 않고 달린 시간이에요.",
   },
 };

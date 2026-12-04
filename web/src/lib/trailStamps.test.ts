@@ -84,13 +84,16 @@ describe("꾹 눌러 찍기", () => {
 });
 
 describe("코스 난이도(제주올레 공식 ★)", () => {
-  it("올레 칸마다 1~3, 3·9코스는 어려움, 6·21코스는 쉬움, 자전거는 없음", () => {
+  it("올레 칸마다 1~3, 3·9코스는 어려움, 6·21코스는 쉬움 / 자전거는 남쪽만 보통·어려움(대략값)", () => {
     const olle = stampCells("olle");
     expect(olle.every((c) => c.level && c.level >= 1 && c.level <= 3)).toBe(true);
     const lv = (id: string) => olle.find((c) => c.id === id)?.level;
     expect([lv("3"), lv("9")]).toEqual([3, 3]);
     expect([lv("6"), lv("21")]).toEqual([1, 1]);
     expect(lv("1-1")).toBe(2);
-    expect(stampCells("bike").some((c) => c.level)).toBe(false);
+    const bike = stampCells("bike");
+    expect(bike.every((c) => c.level && c.level >= 1 && c.level <= 3)).toBe(true);
+    expect(bike.find((c) => c.id === "④")?.level).toBe(3); // 송악산 → 법환(중문 언덕)
+    expect(bike.filter((c) => c.level === 2).map((c) => c.id)).toEqual(["⑤", "⑥"]);
   });
 });
