@@ -221,13 +221,26 @@ class _MapPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5,
     );
-    // 큰 길(가는 회색선)
-    final road = Paint()
-      ..color = Colors.black12
+    // 길: 테두리 → 바탕색 → 가운데 점선 순서로 겹쳐 도로처럼. 일주도로는 해안선을 섬 가운데 쪽으로 4.5% 당겨 그리고 색도 따로.
+    final k = size.width / content.mapW;
+    Paint stroke(Color color, double width) => Paint()
+      ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
+      ..strokeWidth = math.max(0.8, width * k)
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    const mid = (lat: 33.38, lng: 126.55);
+    final ring = line([
+      for (final p in content.coastline) (lat: mid.lat + (p.lat - mid.lat) * 0.955, lng: mid.lng + (p.lng - mid.lng) * 0.955),
+    ], close: true);
+    canvas.drawPath(ring, stroke(AppColors.ringEdge, 8));
+    canvas.drawPath(ring, stroke(AppColors.ring, 5.5));
+    canvas.drawPath(_dashed(ring, 7 * k, 6 * k), stroke(Colors.white.withValues(alpha: 0.9), 1.2));
     for (final r in content.roads) {
-      canvas.drawPath(line(r.points), road);
+      final p = line(r.points);
+      canvas.drawPath(p, stroke(AppColors.roadEdge, 9));
+      canvas.drawPath(p, stroke(AppColors.road, 6.5));
+      canvas.drawPath(_dashed(p, 9 * k, 6 * k), stroke(AppColors.roadLine, 1.5));
     }
     if (c.topic == null) {
       _cliff(canvas, size, island, line);
@@ -284,6 +297,17 @@ class _MapPainter extends CustomPainter {
     }
     // 공항(검은 점)
     canvas.drawCircle(o(content.airport.at), 7, Paint()..color = AppColors.ink);
+  }
+
+  /// 점선: 경로를 따라 on 만큼 긋고 off 만큼 띄우기를 되풀이합니다(캔버스에는 점선 붓이 없어서).
+  static Path _dashed(Path source, double on, double off) {
+    final out = Path();
+    for (final m in source.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += on + off) {
+        out.addPath(m.extractPath(d, math.min(d + on, m.length)), Offset.zero);
+      }
+    }
+    return out;
   }
 
   /// 절벽 높이(지도 픽셀 기준). 화면이 작아도 벽이 보이게 최소 10.
