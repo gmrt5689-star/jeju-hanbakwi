@@ -6,10 +6,9 @@ import '../theme.dart';
 import '../widgets/login_prompt.dart';
 import '../widgets/state_views.dart';
 import 'my_trips/favorites_tab.dart';
-import 'my_trips/trips_tab.dart';
 
-/// 내 여행 화면: 로그인 전엔 안내, 로그인 후엔 [찜한 곳 | 저장한 일정] 탭.
-/// 두 탭의 내용은 `my_trips/` 폴더에 있습니다.
+/// 내 여행 화면: 로그인 전엔 안내, 로그인 후엔 찜한 곳.
+/// 일정을 저장하던 AI 플래너를 빼서 "저장한 일정" 탭도 뺐습니다(my_trips/trips_tab.dart 는 남겨 다시 넣을 수 있어요).
 class MyTripsScreen extends StatelessWidget {
   const MyTripsScreen({super.key});
 
@@ -47,7 +46,7 @@ class _LoggedOutView extends StatelessWidget {
             Text('내 여행', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             const Text(
-              '로그인하면 마음에 든 곳을 찜하고,\nAI가 짜 준 일정을 저장해 둘 수 있어요.',
+              '로그인하면 마음에 든 곳을 찜해 두고\n언제든 다시 볼 수 있어요.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.muted),
             ),
@@ -82,39 +81,35 @@ class _LoggedOutView extends StatelessWidget {
   }
 }
 
-/// 로그인 후: 계정 줄 + 두 탭.
+/// 로그인 후: 계정 줄 + 찜한 곳.
 class _LoggedInView extends StatelessWidget {
   const _LoggedInView();
 
   @override
   Widget build(BuildContext context) {
     final auth = AppScope.of(context).auth;
-    return DefaultTabController(
-      length: 2,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 8, 0),
-            child: Row(
-              children: [
-                const Icon(Icons.account_circle_outlined, color: AppColors.muted),
-                const SizedBox(width: 8),
-                Expanded(child: Text(auth.email ?? '', maxLines: 1, overflow: TextOverflow.ellipsis)),
-                TextButton(onPressed: auth.signOut, child: const Text('로그아웃')),
-              ],
-            ),
-          ),
-          const TabBar(
-            labelColor: AppColors.primary,
-            indicatorColor: AppColors.primary,
-            tabs: [
-              Tab(text: '찜한 곳'),
-              Tab(text: '저장한 일정'),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 8, 0),
+          child: Row(
+            children: [
+              const Icon(Icons.account_circle_outlined, color: AppColors.muted),
+              const SizedBox(width: 8),
+              Expanded(child: Text(auth.email ?? '', maxLines: 1, overflow: TextOverflow.ellipsis)),
+              TextButton(onPressed: auth.signOut, child: const Text('로그아웃')),
             ],
           ),
-          const Expanded(child: TabBarView(children: [FavoritesTab(), TripsTab()])),
-        ],
-      ),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text('찜한 곳', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
+          ),
+        ),
+        const Expanded(child: FavoritesTab()),
+      ],
     );
   }
 }

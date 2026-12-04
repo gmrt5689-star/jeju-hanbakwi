@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/auth/favorites_store.dart';
 import 'package:jeju_hanbakwi/models/cursor_page.dart';
@@ -174,5 +176,18 @@ void main() {
 
     expect(store.error, '이용이 정지된 계정입니다. 관리자에게 문의해 주세요.');
     expect(store.loading, false);
+  });
+
+  testWidgets('내 여행(로그인 후): 찜한 곳만 보이고 "저장한 일정" 탭은 없다', (tester) async {
+    tester.view.physicalSize = const Size(400, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(JejuApp(api: FakeApi(), auth: FakeAuth(loggedIn: true)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('내 여행')));
+    await tester.pumpAndSettle();
+    expect(find.text('찜한 곳'), findsOneWidget);
+    expect(find.text('저장한 일정'), findsNothing);
+    expect(find.byType(TabBar), findsNothing);
   });
 }
