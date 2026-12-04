@@ -41,8 +41,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const toDateInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 // mapOnly: 첫 화면 "권역별 지도" 용. 같은 지도에서 권역을 누르면 솟아오르는 것만 남기고, 제목·언어·취향 단추·오른쪽 패널·명소 고르기는 뺍니다.
-export function RouteMap({ mapOnly = false }: { mapOnly?: boolean } = {}) {
+export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean; onRegionPick?: (id: RegionId, raised: boolean) => void } = {}) {
   const { picked, toggle, clear, fromAirport, setFromAirport, optimize, setOptimize, returnHome, setReturnHome, when, setWhen, group, setGroup, topic, setTopic, region, pickRegion, move, route, legs, returnLeg, km, minutes, saved } = useRoutePlanner();
+  // 권역을 누르면 솟아오르고(켜짐/꺼짐), 첫 화면에서는 켜질 때 그 권역 소개로 넘어가도록 알려 줍니다.
+  const pick = (id: RegionId) => {
+    pickRegion(id);
+    onRegionPick?.(id, region !== id);
+  };
   const statusOf = (id: string) => statusAt(SPOT_SCHEDULES[id], when);
   // 화면 언어: 주소의 ?lang= 이 먼저, 없으면 휴대폰 언어(한국어가 아니면 영어). 이 화면은 브라우저에서만 그려서 바로 읽을 수 있어요.
   const [lang, setLang] = useState<RouteLang>(() => pickRouteLang(window.location.search, navigator.languages));
@@ -149,7 +154,7 @@ export function RouteMap({ mapOnly = false }: { mapOnly?: boolean } = {}) {
                   key={r.id}
                   d={shapePath(r.id)}
                   fill={r.color}
-                  onClick={() => pickRegion(r.id)}
+                  onClick={() => pick(r.id)}
                   className="cursor-pointer"
                   style={{ opacity: regionLook(region, r.id) === "dim" ? 0.3 : 0.85, transition: "opacity 300ms ease" }}
                 />
@@ -234,8 +239,8 @@ export function RouteMap({ mapOnly = false }: { mapOnly?: boolean } = {}) {
                 role="button"
                 tabIndex={0}
                 aria-pressed={look === "raised"}
-                onClick={() => pickRegion(r.id)}
-                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && pickRegion(r.id)}
+                onClick={() => pick(r.id)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && pick(r.id)}
                 className="cursor-pointer outline-none"
                 // 이름은 제자리에 둡니다(솟은 땅과 같이 올리면 바로 위 명소 아이콘에 걸려서)
                 style={{
