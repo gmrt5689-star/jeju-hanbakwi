@@ -229,6 +229,14 @@ export const PLACE_PAGE_COPY = {
   open: "QR 안내 보기",
 };
 
+// QR 로 여는 길 안내(한라산 등반 · 올레길 · 자전거 섬 일주) 화면의 바깥 문구. 안쪽 문구는 lib/trailGuide.ts 에 다섯 언어로.
+export const TRAIL_GUIDE_PAGE_COPY = {
+  title: "QR 길 안내",
+  intro: "들머리·안내판의 QR을 찍으면 열리는 화면이에요. 손님 휴대폰의 언어로 길 안내를 보여 줘요.",
+  back: "동선 짜기로",
+  open: "QR 길 안내 보기 · 5개 언어",
+};
+
 // 제주 여행 도우미 챗봇(오른쪽 아래 💬 단추)
 export const CHAT_COPY = {
   open: "제주 도우미에게 묻기",

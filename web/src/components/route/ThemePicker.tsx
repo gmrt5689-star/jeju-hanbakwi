@@ -2,7 +2,10 @@
 
 // 취향으로 찾기: 묶음(걷기·하이킹·자전거 …)을 누르면 주제(한라산 등반 · 올레길 …)가 나오고,
 // 주제를 눌렀을 때만 그 주제의 장소·길을 지도에 보여 줍니다(권역으로 나누지 않음). 장소를 누르면 동선에 넣고 뺍니다.
-import { ROUTE_PAGE_COPY } from "@/lib/brand";
+import Link from "next/link";
+import { QrCode } from "lucide-react";
+import { ROUTE_PAGE_COPY, TRAIL_GUIDE_PAGE_COPY } from "@/lib/brand";
+import { TOPIC_GUIDE } from "@/lib/trailGuide";
 import { focusIds, THEME_GROUPS, TOPIC_HINT_DEFAULT, TOPIC_HINTS, trailsFor } from "@/lib/routeTheme";
 import { TRAILS } from "@/lib/routeData";
 import { chip } from "@/components/ui";
@@ -68,6 +71,17 @@ export function ThemePicker({ group, setGroup, topic, setTopic }: Props) {
         <div className="space-y-2">
           {/* 지도에 장소가 없는 주제만 "아직 넣지 않았어요" 를 보여 줍니다 */}
           {(TOPIC_HINTS[topic] || focusIds(topic).length === 0) && <p className="text-xs text-muted">※ {TOPIC_HINTS[topic] ?? TOPIC_HINT_DEFAULT}</p>}
+          {/* 한라산·올레·자전거: 현장 QR 을 찍으면 열리는 길 안내(손님 언어로) */}
+          {TOPIC_GUIDE[topic] && (
+            <Link
+              href={`/trail/${TOPIC_GUIDE[topic]}`}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 rounded-pill bg-ink px-3 py-1 text-xs font-bold text-white hover:bg-ink/85"
+            >
+              <QrCode size={14} aria-hidden="true" />
+              {TRAIL_GUIDE_PAGE_COPY.open}
+            </Link>
+          )}
           {/* 올레길: 혼자 걷는 손님을 위한 안심 콜센터(전화 번호는 눌러서 바로 걸 수 있게) */}
           {trailsFor(topic).includes("olle") && (
             <div className="space-y-0.5 rounded-xl bg-secondary/10 px-3 py-2 text-[11px] leading-relaxed text-ink">
