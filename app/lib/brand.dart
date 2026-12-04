@@ -8,12 +8,16 @@ class Brand {
   static const String routeCardBody = '지도에서 가고 싶은 곳을 누르면 길과 이동 시간을 보여 드려요.';
   static const String routeOpen = '지도에서 동선 짜 보기';
   static const String regionTitle = '권역별로 둘러보기';
-  static const String trailTotal = '한 바퀴 완주';
-  static const String trailWhere = '어디까지 왔나요? 막대를 밀어 보세요';
-  static const String trailDoneKm = '이동한 거리';
+  // 올레길 · 자전거 섬 일주 도장 찍기(웹 ROUTE_PAGE_COPY.stamps 와 같은 문구)
+  static const Map<String, String> stampTitle = {'olle': '올레 도장 찍기', 'bike': '인증센터 도장 찍기'};
+  static const Map<String, String> stampUnit = {'olle': '코스', 'bike': '구간'};
+  static const String stampHint = '다녀온 칸을 눌러 도장을 찍으세요. 순서는 상관없고, 다시 누르면 지워져요. 이 기기에 저장돼요.';
+  static const String trailDoneKm = '간 거리';
   static const String trailLeftKm = '남은 거리';
-  static const String trailDoneTime = '걸린 시간';
+  static const String trailDoneTime = '간 시간';
   static const String trailLeftTime = '남은 시간';
+  static const String stampComplete = '한 바퀴 완주! 🎉';
+  static const String stampReset = '도장 모두 지우기';
   static const String regionBody = '권역을 누르면 소개와 그곳 관광지가 나와요. 관광지를 누르면 동선에 담겨요.';
   static const String dishSearchOpen = '음식 이름으로 찾아보기 (여러 언어)';
   static const String loginNeedTitle = '로그인이 필요해요';

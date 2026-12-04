@@ -10,6 +10,7 @@ import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/format.dart';
 import 'package:jeju_hanbakwi/controllers/content_controllers.dart';
+import 'package:jeju_hanbakwi/controllers/stamp_store.dart';
 import 'package:jeju_hanbakwi/models/content.dart';
 import 'package:jeju_hanbakwi/models/route_content.dart';
 import 'package:jeju_hanbakwi/route_math.dart';
@@ -328,27 +329,58 @@ void main() {
     expect(find.text(regionIntro(HomeContent.fromJson(homeJson).legend, 'west')!.title), findsOneWidget);
   });
 
-  test('올레·자전거길: 구간 자료를 읽고, 마친 만큼 / 남은 만큼을 계산한다', () {
+  test('올레·자전거길: 도장 칸을 만들고, 찍은 칸만 순서와 상관없이 더한다', () {
     final r = RouteContent.fromJson(routeJson);
-    final olle = r.trails['olle']!;
-    final bike = r.trails['bike']!;
-    expect(olle.legs, hasLength(21));
-    expect(olle.loopLeg!.km, 13.2);
-    expect(olle.marks.first.name, '시흥초등학교');
-    expect(bike.legs.fold(0.0, (s, l) => s + l.km), 234);
+    final olle = stampCells('olle', r.trails['olle']!);
+    final bike = stampCells('bike', r.trails['bike']!);
+    expect(olle, hasLength(22)); // 21코스 + 우도 1-1
+    expect(olle.first.label, '1코스');
+    expect(olle.first.to, '광치기해변');
+    expect(olle[20].to, '시흥초등학교'); // 21코스는 1코스 시작점으로
+    expect(olle.last.id, '1-1');
+    expect(bike, hasLength(10));
+    expect(bike.last.label, '⑩→①');
 
-    final start = trailProgress(olle.legs, 0);
-    expect(start.doneKm, 0);
-    expect(start.totalKm, closeTo(340.9, 1e-6));
-    final two = trailProgress(olle.legs, 2); // 1·2코스를 마침
-    expect(two.doneKm, closeTo(15.1 + 15.8, 1e-9));
-    expect(two.doneLo, 8);
-    expect(two.doneHi, 10);
-    final all = trailProgress(olle.legs, 99); // 넘쳐도 한 바퀴까지만
-    expect(all.doneKm, all.totalKm);
+    final none = stampProgress(olle, []);
+    expect(none.totalKm, 354.1); // 340.9 + 우도 13.2
+    expect(none.percent, 0);
+    final some = stampProgress(olle, ['21', '1-1', '1', '99']); // 모르는 칸(99)은 셈에서 뺌
+    expect(some.count, 3);
+    expect(some.doneKm, 39.6);
+    expect(some.percent, 11);
+    expect((some.doneLo, some.doneHi), (11.0, 14.0));
+    final all = stampProgress(olle, [for (final c in olle) c.id]);
+    expect((all.percent, all.leftLo, all.leftHi), (100, 0.0, 0.0));
+
+    expect(toggleStamp(['3', '5'], '3'), ['5']);
+    expect(toggleStamp([], '3'), ['3']);
+    expect(parseStamps(null, ['①']), isEmpty);
+    expect(parseStamps('{oops', ['①']), isEmpty);
+    expect(parseStamps('["①","①","x",3,"⑤"]', ['①', '⑤']), ['①', '⑤']);
   });
 
-  testWidgets('동선 짜기: 올레길을 고르면 완주 거리·시간, 막대를 밀면 이동한 거리와 남은 거리', (tester) async {
+  test('RouteController: 도장을 찍고 지우면 저장소에 남고, 다시 켜면 읽어 온다', () async {
+    final store = MemoryStampStore();
+    final c = RouteController(api: ContentApi(), stampStore: store);
+    await c.load();
+    c.toggleStampOf('olle', '5');
+    c.toggleStampOf('olle', '1-1');
+    c.toggleStampOf('olle', '5'); // 다시 누르면 지움
+    expect(c.stamps['olle'], ['1-1']);
+    expect(c.stampProgressOf('olle').count, 1);
+    await Future<void>.delayed(Duration.zero);
+
+    final again = RouteController(api: ContentApi(), stampStore: store);
+    await again.load();
+    await again.stampsLoaded;
+    expect(again.stamps['olle'], ['1-1']);
+    again.clearStamps('olle');
+    expect(again.stampProgressOf('olle').count, 0);
+    c.dispose();
+    again.dispose();
+  });
+
+  testWidgets('동선 짜기: 올레길을 고르면 도장 칩, 누르면 진행 숫자가 바뀐다', (tester) async {
     await pumpApp(tester, ContentApi());
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     nav.push(MaterialPageRoute<void>(builder: (_) => const RouteScreen()));
@@ -362,13 +394,15 @@ void main() {
     await tester.scrollUntilVisible(find.text('올레길'), 200, scrollable: scroll);
     await tester.tap(find.text('올레길'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byType(Slider), 200, scrollable: scroll);
-    expect(find.textContaining('이동한 거리 0.0km'), findsOneWidget);
-    expect(find.textContaining('지금 1 시흥초등학교'), findsOneWidget);
-    tester.widget<Slider>(find.byType(Slider)).onChanged!(2);
+    await tester.scrollUntilVisible(find.text('1-1코스'), 200, scrollable: scroll);
+    expect(find.textContaining('0/22 코스 · 0%'), findsOneWidget);
+    tester.widget<FilterChip>(find.widgetWithText(FilterChip, '1-1코스')).onSelected!(true);
     await tester.pumpAndSettle();
-    expect(find.textContaining('지금 3 온평포구'), findsOneWidget);
-    expect(find.textContaining('이동한 거리 30.9km'), findsOneWidget);
+    expect(find.textContaining('1/22 코스 · 4%'), findsOneWidget);
+    expect(find.textContaining('간 거리 13.2km'), findsOneWidget);
+    tester.widget<FilterChip>(find.widgetWithText(FilterChip, '1-1코스')).onSelected!(true);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('0/22 코스 · 0%'), findsOneWidget);
   });
 
   testWidgets('동선 짜기: 한라산 권역은 정상 코스 두 길만 넣은 까닭을 보여 준다', (tester) async {

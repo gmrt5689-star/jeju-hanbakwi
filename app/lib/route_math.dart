@@ -1,6 +1,7 @@
 // 동선 짜기 계산(화면 없이 테스트하는 순수 함수). 웹 web/src/lib/route.ts 를 그대로 옮겼습니다.
 // 두 쪽 결과가 달라지지 않게, 고칠 때는 둘을 함께 고칩니다.
 
+import 'dart:convert' show jsonDecode;
 import 'dart:math' as math;
 import 'dart:ui' show Offset, Size;
 
@@ -175,21 +176,81 @@ LegendGroup? regionIntro(List<LegendGroup> legend, String region) {
   return null;
 }
 
-/// 길을 따라 [done] 구간을 마쳤을 때: 총 거리·시간과 지난 만큼(시간은 짧게~길게).
-/// 남은 것 = 총 - 지난 것, 진행률 = 지난 거리 / 총 거리.
-typedef TrailProgress = ({double totalKm, double doneKm, double totalLo, double totalHi, double doneLo, double doneHi});
+/// 도장 칸: 도장과 도장 사이(올레는 코스 하나, 자전거는 인증센터 사이 한 구간).
+/// id 는 시작 도장의 번호(올레 "1"…"21", "1-1" / 자전거 "①"…"⑩"). 마지막 칸은 첫 도장으로 돌아옵니다.
+typedef StampCell = ({String id, String label, String from, String to, double km, double lo, double hi});
 
-TrailProgress trailProgress(List<TrailLeg> legs, int done) {
-  double sum(Iterable<TrailLeg> ls, double Function(TrailLeg) f) => ls.fold(0.0, (s, l) => s + f(l));
-  final past = legs.take(done.clamp(0, legs.length));
+List<StampCell> stampCells(String key, RouteTrail trail) {
+  final marks = trail.marks;
+  final cells = <StampCell>[
+    for (var i = 0; i < marks.length && i < trail.legs.length; i++)
+      (
+        id: marks[i].label,
+        label: key == 'olle' ? '${marks[i].label}코스' : '${marks[i].label}→${marks[(i + 1) % marks.length].label}',
+        from: marks[i].name,
+        to: marks[(i + 1) % marks.length].name,
+        km: trail.legs[i].km,
+        lo: trail.legs[i].lo,
+        hi: trail.legs[i].hi,
+      ),
+  ];
+  // 우도 1-1코스: 섬을 한 바퀴 도는 길이라 시작과 끝이 같습니다.
+  final m = trail.loopLabel, l = trail.loopLeg;
+  if (m != null && l != null) {
+    cells.add((id: m.label, label: '${m.label}코스', from: m.name, to: m.name, km: l.km, lo: l.lo, hi: l.hi));
+  }
+  return cells;
+}
+
+/// 찍은 칸으로 본 전체 진행. 출발 위치가 사람마다 달라 순서와 상관없이 찍은 칸만 더합니다.
+/// percent 는 거리 기준(0~100 정수).
+typedef StampProgress = ({
+  int count,
+  int total,
+  double doneKm,
+  double totalKm,
+  int percent,
+  double doneLo,
+  double doneHi,
+  double leftLo,
+  double leftHi,
+});
+
+double _round1(double n) => (n * 10).roundToDouble() / 10;
+
+StampProgress stampProgress(List<StampCell> cells, List<String> done) {
+  double sum(Iterable<StampCell> cs, double Function(StampCell) f) => _round1(cs.fold(0.0, (s, c) => s + f(c)));
+  final on = cells.where((c) => done.contains(c.id));
+  final off = cells.where((c) => !done.contains(c.id));
+  final doneKm = sum(on, (c) => c.km);
+  final totalKm = sum(cells, (c) => c.km);
   return (
-    totalKm: sum(legs, (l) => l.km),
-    doneKm: sum(past, (l) => l.km),
-    totalLo: sum(legs, (l) => l.lo),
-    totalHi: sum(legs, (l) => l.hi),
-    doneLo: sum(past, (l) => l.lo),
-    doneHi: sum(past, (l) => l.hi),
+    count: on.length,
+    total: cells.length,
+    doneKm: doneKm,
+    totalKm: totalKm,
+    percent: totalKm > 0 ? (doneKm / totalKm * 100).round() : 0,
+    doneLo: sum(on, (c) => c.lo),
+    doneHi: sum(on, (c) => c.hi),
+    leftLo: sum(off, (c) => c.lo),
+    leftHi: sum(off, (c) => c.hi),
   );
+}
+
+/// 찍었으면 지우고, 안 찍었으면 찍습니다.
+List<String> toggleStamp(List<String> done, String id) =>
+    done.contains(id) ? done.where((x) => x != id).toList() : [...done, id];
+
+/// 저장해 둔 글자를 읽습니다. 깨졌거나 모르는 칸이면 버립니다(앱이 죽지 않게).
+List<String> parseStamps(String? raw, List<String> ids) {
+  if (raw == null || raw.isEmpty) return [];
+  try {
+    final v = jsonDecode(raw);
+    if (v is! List) return [];
+    return v.whereType<String>().where(ids.contains).toSet().toList();
+  } catch (_) {
+    return [];
+  }
 }
 
 /// 권역을 골랐을 때 지도에서의 모양: 고른 권역은 솟아오르고(raised), 나머지는 흐리게(dim).

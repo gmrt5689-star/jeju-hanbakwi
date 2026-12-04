@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../brand.dart';
 import '../controllers/content_controllers.dart';
+import '../controllers/stamp_store.dart';
 import '../models/content.dart';
 import '../models/route_content.dart';
 import '../route_math.dart';
@@ -30,7 +31,7 @@ class _RouteScreenState extends State<RouteScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _controller ??= RouteController(api: AppScope.of(context).api)..load();
+    _controller ??= RouteController(api: AppScope.of(context).api, stampStore: DeviceStampStore())..load();
     _intro ??= HomeContentController(api: AppScope.of(context).api)..load();
   }
 
@@ -200,6 +201,9 @@ class RouteMap extends StatelessWidget {
   }
 }
 
+/// 길 색: 자전거길은 분홍, 올레는 바다 틸(지도 번호와 도장판이 같은 색).
+Color trailColor(String key) => key == 'bike' ? AppColors.bike : AppColors.secondary;
+
 /// 올레·자전거 코스 번호(코스 시작점 / 인증센터 = 도장 자리). 명소 위에 크게 그립니다.
 class _TrailMarks extends CustomPainter {
   _TrailMarks(this.c, this.marks, this.at);
@@ -211,12 +215,15 @@ class _TrailMarks extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final key = trailOf(c.topic);
     if (key == null) return;
-    final color = key == 'bike' ? const Color(0xFFD9467A) : AppColors.secondary;
+    final color = trailColor(key);
+    final done = c.stamps[key] ?? const [];
     for (var i = 0; i < marks.length; i++) {
       final m = marks[i];
       final at = Offset(this.at[i].x, this.at[i].y);
       final r = m.label.length > 2 ? 14.0 : 12.0;
-      canvas.drawCircle(at, r, Paint()..color = Colors.white);
+      // 찍은 칸(이 번호에서 시작하는 코스·구간)은 도장처럼 길 색으로 채웁니다.
+      final stamped = done.contains(m.label);
+      canvas.drawCircle(at, r, Paint()..color = stamped ? color : Colors.white);
       canvas.drawCircle(
         at,
         r,
@@ -226,7 +233,7 @@ class _TrailMarks extends CustomPainter {
           ..strokeWidth = 2.5,
       );
       final tp = TextPainter(
-        text: TextSpan(text: m.label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w800)),
+        text: TextSpan(text: m.label, style: TextStyle(color: stamped ? Colors.white : color, fontSize: 11, fontWeight: FontWeight.w800)),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
@@ -548,8 +555,8 @@ class _Themes extends StatelessWidget {
           const SizedBox(height: 8),
           Text(content.topicHints[c.topic] ?? (c.focus.isEmpty ? '지도에는 아직 넣지 않았어요.' : ''),
               style: const TextStyle(color: AppColors.muted)),
-          if (content.trails[trailOf(c.topic)] case final trail? when trail.legs.isNotEmpty)
-            _TrailProgress(controller: c, trail: trail),
+          if (trailOf(c.topic) case final key? when c.stampCellsOf(key).isNotEmpty)
+            _TrailStamps(controller: c, trailKey: key),
         ],
       ],
     );
@@ -618,11 +625,11 @@ class _Regions extends StatelessWidget {
   }
 }
 
-/// 올레길·자전거길: 한 바퀴 완주 거리·시간, 그리고 어디까지 왔는지 밀면 지난 만큼 / 남은 만큼.
-class _TrailProgress extends StatelessWidget {
-  const _TrailProgress({required this.controller, required this.trail});
+/// 올레길·자전거길 도장판: 칸(코스·구간)을 아무 순서로 찍고 지우며 전체 진행을 봅니다.
+class _TrailStamps extends StatelessWidget {
+  const _TrailStamps({required this.controller, required this.trailKey});
   final RouteController controller;
-  final RouteTrail trail;
+  final String trailKey;
 
   /// 시간 범위: 짧게~길게(같으면 하나). 시간 단위를 분으로 바꿔 "4시간 30분" 처럼.
   static String _hours(double lo, double hi) {
@@ -630,19 +637,17 @@ class _TrailProgress extends StatelessWidget {
     return (hi - lo).abs() < 0.05 ? '약 ${one(lo)}' : '약 ${one(lo)} ~ ${one(hi)}';
   }
 
-  static String _km(double km) => '${km.toStringAsFixed(km >= 100 ? 0 : 1)}km';
+  static String _km(double km) => '${km.toStringAsFixed(1)}km';
 
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    final legs = trail.legs;
-    final done = c.trailDone.clamp(0, legs.length);
-    final p = trailProgress(legs, done);
-    final ratio = p.totalKm == 0 ? 0.0 : p.doneKm / p.totalKm;
-    // 지금 있는 점: 마친 구간 수번째 점(한 바퀴 돌면 처음 점으로 돌아옴).
-    final here = trail.marks[done % trail.marks.length];
-    final where = done == legs.length ? '${Brand.trailTotal}! (${here.label} ${here.name})' : '지금 ${here.label} ${here.name}';
-    final loop = trail.loopLeg;
+    final k = trailKey;
+    final color = trailColor(k);
+    final cells = c.stampCellsOf(k);
+    final done = c.stamps[k] ?? const [];
+    final p = c.stampProgressOf(k);
+    final note = c.content?.trails[k]?.legsNote ?? '';
     return Card(
       margin: const EdgeInsets.only(top: 8),
       child: Padding(
@@ -650,31 +655,53 @@ class _TrailProgress extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${trail.name} ${Brand.trailTotal}', style: const TextStyle(fontWeight: FontWeight.w800)),
-            Text('${_km(p.totalKm)} · ${_hours(p.totalLo, p.totalHi)}'),
-            if (loop != null && trail.loopLabel != null)
-              Text('+ ${trail.loopLabel!.label} ${trail.loopLabel!.name}: ${_km(loop.km)} · ${_hours(loop.lo, loop.hi)} (따로)',
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-            const SizedBox(height: 12),
-            Text(Brand.trailWhere, style: const TextStyle(fontWeight: FontWeight.w700)),
-            Slider(
-              value: done.toDouble(),
-              max: legs.length.toDouble(),
-              divisions: legs.length,
-              label: '$done/${legs.length}',
-              onChanged: (v) => c.setTrailDone(v.round()),
+            Row(children: [
+              Expanded(child: Text(Brand.stampTitle[k] ?? '', style: const TextStyle(fontWeight: FontWeight.w800))),
+              Text('${p.count}/${p.total} ${Brand.stampUnit[k] ?? ''} · ${p.percent}%',
+                  style: TextStyle(fontWeight: FontWeight.w800, color: color)),
+            ]),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(
+              value: p.percent / 100,
+              minHeight: 8,
+              color: color,
+              borderRadius: BorderRadius.circular(4),
             ),
-            Text(where),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(value: ratio, minHeight: 8, borderRadius: BorderRadius.circular(4)),
-            const SizedBox(height: 8),
-            Text('${Brand.trailDoneKm} ${_km(p.doneKm)} / ${_km(p.totalKm)} (${(ratio * 100).round()}%) · '
-                '${Brand.trailLeftKm} ${_km(p.totalKm - p.doneKm)}'),
-            Text('${Brand.trailDoneTime} ${_hours(p.doneLo, p.doneHi)} / ${_hours(p.totalLo, p.totalHi)} · '
-                '${Brand.trailLeftTime} ${_hours(p.totalLo - p.doneLo, p.totalHi - p.doneHi)}'),
-            if (trail.legsNote.isNotEmpty) ...[
+            if (p.count == p.total) ...[
               const SizedBox(height: 6),
-              Text(trail.legsNote, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              Center(child: Text(Brand.stampComplete, style: TextStyle(fontWeight: FontWeight.w800, color: color))),
+            ],
+            const SizedBox(height: 8),
+            Text('${Brand.trailDoneKm} ${_km(p.doneKm)} · ${Brand.trailLeftKm} ${_km(p.totalKm - p.doneKm)}'),
+            Text('${Brand.trailDoneTime} ${_hours(p.doneLo, p.doneHi)} · ${Brand.trailLeftTime} ${_hours(p.leftLo, p.leftHi)}'),
+            const SizedBox(height: 8),
+            const Text(Brand.stampHint, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, runSpacing: 4, children: [
+              for (final cell in cells)
+                FilterChip(
+                  label: Text(cell.label),
+                  tooltip: '${cell.from} → ${cell.to} · ${_km(cell.km)} · ${_hours(cell.lo, cell.hi)}',
+                  selected: done.contains(cell.id),
+                  selectedColor: color,
+                  checkmarkColor: Colors.white,
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: done.contains(cell.id) ? Colors.white : color,
+                  ),
+                  side: BorderSide(color: color, width: 1.5),
+                  onSelected: (_) => c.toggleStampOf(k, cell.id),
+                ),
+            ]),
+            if (p.count > 0)
+              TextButton.icon(
+                onPressed: () => c.clearStamps(k),
+                icon: const Icon(Icons.restart_alt, size: 16),
+                label: const Text(Brand.stampReset),
+              ),
+            if (note.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(note, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
             ],
           ],
         ),

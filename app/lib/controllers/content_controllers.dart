@@ -1,3 +1,5 @@
+import 'dart:convert' show jsonEncode;
+
 import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
@@ -7,6 +9,7 @@ import '../models/dishes.dart';
 import '../models/route_content.dart';
 import '../route_math.dart';
 import 'safe_notifier.dart';
+import 'stamp_store.dart';
 
 /// 홈의 발표 자료(GET /content/home). 실패해도 홈의 다른 부분은 그대로 보이게 따로 불러옵니다.
 class HomeContentController extends ChangeNotifier with SafeNotifier {
@@ -38,9 +41,10 @@ class HomeContentController extends ChangeNotifier with SafeNotifier {
 /// 누른 순서대로 길을 긋고, "가장 짧은 순서" 를 켰을 때만 순서를 다시 계산합니다.
 /// 공항에서 첫 곳까지와 돌아오는 길은 차, 명소 사이는 주제에 맞는 수단(걷기·자전거·차).
 class RouteController extends ChangeNotifier with SafeNotifier {
-  RouteController({required this.api});
+  RouteController({required this.api, StampStore? stampStore}) : stampStore = stampStore ?? MemoryStampStore();
 
   final ApiClient api;
+  final StampStore stampStore;
   bool loading = true;
   String? error;
   RouteContent? content;
@@ -52,7 +56,8 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   String? group;
   String? topic;
   String? region; // 고른 권역(지도에서 솟아오르고, 나머지는 흐리게)
-  int trailDone = 0; // 올레·자전거길에서 마친 구간 수(진행률 계산용)
+  // 올레·자전거길에서 도장 찍은 칸 id(아무 순서로 찍고 지움). 앱을 다시 켜도 남게 stampStore 에 저장합니다.
+  final Map<String, List<String>> stamps = {'olle': [], 'bike': []};
 
   Future<void> load() async {
     loading = true;
@@ -62,12 +67,57 @@ class RouteController extends ChangeNotifier with SafeNotifier {
       final loaded = await api.getRouteContent();
       if (isDisposed) return;
       content = loaded;
+      // 도장은 기다리지 않고 따로 읽습니다(기기 저장소가 늦거나 없어도 지도는 바로 뜨게).
+      stampsLoaded = _loadStamps();
     } on ApiException catch (e) {
       if (isDisposed) return;
       error = e.message;
     }
     loading = false;
     notifyListeners();
+  }
+
+  /// 저장된 도장을 읽습니다. 칸 목록이 길 자료에 있어서, 자료를 받은 뒤에 읽습니다.
+  /// 저장소를 쓸 수 없으면 빈 도장으로 시작합니다(앱은 그대로).
+  Future<void> _loadStamps() async {
+    for (final k in stamps.keys) {
+      try {
+        final saved = parseStamps(await stampStore.read(k), _stampIds(k));
+        // 읽는 사이에 이미 찍거나 지웠으면 그 값을 남깁니다.
+        if (!_stampsTouched.contains(k)) stamps[k] = saved;
+      } catch (_) {
+        // 저장소를 쓸 수 없으면 빈 도장 그대로.
+      }
+    }
+    if (!isDisposed) notifyListeners();
+  }
+
+  /// 저장된 도장을 다 읽으면 끝나는 Future(테스트에서 기다릴 때).
+  Future<void> stampsLoaded = Future.value();
+  final Set<String> _stampsTouched = {};
+
+  List<String> _stampIds(String k) {
+    final t = content?.trails[k];
+    return t == null ? const [] : [for (final c in stampCells(k, t)) c.id];
+  }
+
+  List<StampCell> stampCellsOf(String k) {
+    final t = content?.trails[k];
+    return t == null ? const [] : stampCells(k, t);
+  }
+
+  StampProgress stampProgressOf(String k) => stampProgress(stampCellsOf(k), stamps[k] ?? const []);
+
+  void toggleStampOf(String k, String id) => _setStamps(k, toggleStamp(stamps[k] ?? const [], id));
+
+  void clearStamps(String k) => _setStamps(k, []);
+
+  void _setStamps(String k, List<String> done) {
+    _stampsTouched.add(k);
+    stamps[k] = done;
+    notifyListeners();
+    // 저장이 안 돼도 이번 화면에서는 기억합니다.
+    stampStore.write(k, jsonEncode(done)).catchError((_) {});
   }
 
   void toggle(String id) {
@@ -98,12 +148,6 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   void pickTopic(String name) {
     topic = topic == name ? null : name;
     region = null;
-    trailDone = 0;
-    notifyListeners();
-  }
-
-  void setTrailDone(int n) {
-    trailDone = n;
     notifyListeners();
   }
 
