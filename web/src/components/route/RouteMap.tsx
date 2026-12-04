@@ -532,7 +532,8 @@ export function RouteMap() {
           </>
         )}
         <p className="text-[11px] leading-relaxed text-muted">{move === "car" ? ROUTE_PAGE_COPY.note : ROUTE_PAGE_COPY.moveNote}</p>
-        <p className="text-[11px] leading-relaxed text-alert">{ROUTE_PAGE_COPY.statusNote}</p>
+        {/* 입장 시간 안내 문구: 입장 시간 칸을 숨기는 올레길·자전거에서는 같이 숨깁니다 */}
+        {!onTrail && <p className="text-[11px] leading-relaxed text-alert">{ROUTE_PAGE_COPY.statusNote}</p>}
         <p className="sr-only">{picked.length}</p>
       </aside>
     </div>
