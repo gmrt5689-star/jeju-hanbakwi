@@ -202,7 +202,7 @@ List<LatLng> stampPath(RouteTrail t, String id) {
 
 /// 도장 칸: 도장과 도장 사이(올레는 코스 하나, 자전거는 인증센터 사이 한 구간).
 /// id 는 시작 도장의 번호(올레 "1"…"21", "1-1" / 자전거 "①"…"⑩"). 마지막 칸은 첫 도장으로 돌아옵니다.
-typedef StampCell = ({String id, String label, String from, String to, double km, double lo, double hi});
+typedef StampCell = ({String id, String label, String from, String to, double km, double lo, double hi, int level});
 
 List<StampCell> stampCells(String key, RouteTrail trail) {
   final marks = trail.marks;
@@ -216,12 +216,13 @@ List<StampCell> stampCells(String key, RouteTrail trail) {
         km: trail.legs[i].km,
         lo: trail.legs[i].lo,
         hi: trail.legs[i].hi,
+        level: trail.legs[i].level,
       ),
   ];
   // 우도 1-1코스: 섬을 한 바퀴 도는 길이라 시작과 끝이 같습니다.
   final m = trail.loopLabel, l = trail.loopLeg;
   if (m != null && l != null) {
-    cells.add((id: m.label, label: '${m.label}코스', from: m.name, to: m.name, km: l.km, lo: l.lo, hi: l.hi));
+    cells.add((id: m.label, label: '${m.label}코스', from: m.name, to: m.name, km: l.km, lo: l.lo, hi: l.hi, level: l.level));
   }
   return cells;
 }

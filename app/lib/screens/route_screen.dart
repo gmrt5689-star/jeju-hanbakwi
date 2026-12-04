@@ -778,6 +778,9 @@ class _Regions extends StatelessWidget {
 
 /// 도장 칩 하나: 꾹 누르면(1.2초) 찍기·지우기, 누르는 동안 왼쪽부터 차오름. 찍힌 칩은 짧게 눌러도 지움.
 /// (길게 누르면 뜨는 툴팁과 겹치지 않게 툴팁은 쓰지 않고, 구간 설명은 읽어 주기 이름에 넣습니다)
+/// 난이도 1 쉬움 · 2 보통 · 3 어려움의 점 색.
+Color _levelColor(int level) => switch (level) { 1 => AppColors.levelEasy, 3 => AppColors.levelHard, _ => AppColors.levelMid };
+
 class _StampChip extends StatelessWidget {
   const _StampChip({required this.controller, required this.trailKey, required this.cell, required this.done});
   final RouteController controller;
@@ -801,15 +804,26 @@ class _StampChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(color: done ? AppColors.stampInk : color, width: done ? 2 : 1.5),
       ),
-      child: Text(
-        done ? '✓ ${cell.label}' : cell.label,
-        style: TextStyle(fontWeight: FontWeight.w700, color: done ? Colors.white : color),
-      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        // 난이도 점(올레만)
+        if (cell.level > 0) ...[
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: _levelColor(cell.level), shape: BoxShape.circle, border: Border.all(color: Colors.white)),
+          ),
+          const SizedBox(width: 4),
+        ],
+        Text(
+          done ? '✓ ${cell.label}' : cell.label,
+          style: TextStyle(fontWeight: FontWeight.w700, color: done ? Colors.white : color),
+        ),
+      ]),
     );
     return Semantics(
       button: true,
       selected: done,
-      label: '${cell.label} ${cell.from} → ${cell.to}',
+      label: '${cell.label} ${cell.from} → ${cell.to}${cell.level > 0 ? ' 난이도 ${Brand.levelNames[cell.level - 1]}' : ''}',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: (_) => c.startHold(trailKey, cell.id),
@@ -913,6 +927,19 @@ class _TrailStamps extends StatelessWidget {
             Wrap(spacing: 6, runSpacing: 4, children: [
               for (final cell in cells) _StampChip(controller: c, trailKey: k, cell: cell, done: done.contains(cell.id)),
             ]),
+            // 난이도 점의 뜻(올레만)
+            if (cells.any((cell) => cell.level > 0)) ...[
+              const SizedBox(height: 6),
+              Wrap(spacing: 10, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                for (var i = 0; i < 3; i++)
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    Container(width: 8, height: 8, decoration: BoxDecoration(color: _levelColor(i + 1), shape: BoxShape.circle)),
+                    const SizedBox(width: 4),
+                    Text(Brand.levelNames[i], style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                  ]),
+                const Text(Brand.levelNote, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              ]),
+            ],
             if (p.count > 0)
               TextButton.icon(
                 onPressed: () => c.clearStamps(k),

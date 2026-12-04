@@ -86,6 +86,15 @@ void main() {
     });
   });
 
+  test('올레 코스 난이도: 3·9코스 어려움, 6·21코스 쉬움, 자전거는 없음(제주올레 공식 ★)', () {
+    final r = RouteContent.fromJson(routeJson);
+    final olle = stampCells('olle', r.trails['olle']!);
+    int lv(String id) => olle.firstWhere((c) => c.id == id).level;
+    expect(olle.every((c) => c.level >= 1 && c.level <= 3), isTrue);
+    expect([lv('3'), lv('9'), lv('6'), lv('21'), lv('1-1')], [3, 3, 1, 1, 2]);
+    expect(stampCells('bike', r.trails['bike']!).every((c) => c.level == 0), isTrue);
+  });
+
   group('legArrows (길 방향 화살표, 웹과 같은 계산)', () {
     test('두 점 사이 한가운데에 진행 방향으로, 닫힌 길은 마지막 → 처음도', () {
       final pts = [(x: 0.0, y: 0.0), (x: 10.0, y: 0.0), (x: 10.0, y: 10.0)];

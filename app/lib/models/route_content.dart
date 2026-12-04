@@ -55,7 +55,8 @@ class RouteSpot {
 typedef TrailMark = ({String label, String name, LatLng at});
 
 /// 한 구간(marks[i] → 다음 점)의 길이와 보통 걸리는 시간(시간, 짧게~길게).
-typedef TrailLeg = ({double km, double lo, double hi});
+/// level: 난이도 1 쉬움 · 2 보통 · 3 어려움(올레만, 제주올레 공식 ★ 개수), 없으면 0.
+typedef TrailLeg = ({double km, double lo, double hi, int level});
 
 class RouteTrail {
   final String name;
@@ -88,7 +89,7 @@ class RouteTrail {
     TrailLeg leg(Object? l) {
       final o = l as Map<String, dynamic>;
       final h = o['hours'] as List;
-      return (km: (o['km'] as num).toDouble(), lo: (h[0] as num).toDouble(), hi: (h[1] as num).toDouble());
+      return (km: (o['km'] as num).toDouble(), lo: (h[0] as num).toDouble(), hi: (h[1] as num).toDouble(), level: (o['level'] as num?)?.toInt() ?? 0);
     }
 
     return RouteTrail(

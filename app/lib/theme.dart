@@ -7,6 +7,10 @@ class AppColors {
   static const secondary = Color(0xFF0F766E); // 바다 틸: 태그, 링크
   static const bike = Color(0xFFD9467A); // 자전거길(웹 --map-bike)
   static const stampInk = Color(0xFFD63A2F); // 도장 인주(웹 --stamp-ink)
+  // 길 난이도 점(웹 --level-*): 쉬움 · 보통 · 어려움
+  static const levelEasy = Color(0xFF16A34A);
+  static const levelMid = Color(0xFFD97706);
+  static const levelHard = Color(0xFFDC2626);
   static const ink = Color(0xFF1F2430); // 본문 글자
   static const muted = Color(0xFF6B7280); // 보조 글자
   static const line = Color(0xFFE7E2DA); // 테두리

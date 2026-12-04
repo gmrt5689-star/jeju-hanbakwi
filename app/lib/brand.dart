@@ -18,6 +18,9 @@ class Brand {
   static const String trailLeftTime = '남은 시간';
   static const String stampComplete = '한 바퀴 완주! 🎉';
   static const String stampReset = '도장 모두 지우기';
+  // 올레 코스 난이도(제주올레 공식 ★ 1~3개)
+  static const List<String> levelNames = ['쉬움', '보통', '어려움'];
+  static const String levelNote = '점 색은 제주올레 공식 난이도(★ 1~3개)예요.';
   static const String regionBody = '권역을 누르면 소개와 그곳 관광지가 나와요. 관광지를 누르면 동선에 담겨요.';
   static const String dishSearchOpen = '음식 이름으로 찾아보기 (여러 언어)';
   static const String loginNeedTitle = '로그인이 필요해요';
