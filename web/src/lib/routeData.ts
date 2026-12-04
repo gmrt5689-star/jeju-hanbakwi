@@ -36,10 +36,14 @@ export const ROUTE_REGIONS: { id: RegionId; name: string; color: string; box: { 
 // 권역 모양(경계선을 따라 그린 다각형). 섬 해안선으로 잘라 칠하므로 바다 쪽 꼭짓점은 지도 밖까지 늘려 둡니다.
 // 가운데는 대부분 한라산이고, 북·남·동·서가 한라산을 둘러쌉니다.
 export const REGION_SHAPE: Record<RegionId, LatLng[]> = {
-  west: [{ lat: 33.447, lng: 126.024 }, { lat: 33.442, lng: 126.289 }, { lat: 33.425, lng: 126.320 }, { lat: 33.413, lng: 126.368 }, { lat: 33.411, lng: 126.407 }, { lat: 33.389, lng: 126.387 }, { lat: 33.358, lng: 126.384 }, { lat: 33.331, lng: 126.386 }, { lat: 33.315, lng: 126.394 }, { lat: 33.296, lng: 126.384 }, { lat: 33.269, lng: 126.371 }, { lat: 33.229, lng: 126.363 }, { lat: 33.047, lng: 126.357 }, { lat: 33.047, lng: 126.024 }],
-  city: [{ lat: 33.442, lng: 126.289 }, { lat: 33.669, lng: 126.278 }, { lat: 33.669, lng: 126.777 }, { lat: 33.536, lng: 126.773 }, { lat: 33.491, lng: 126.754 }, { lat: 33.466, lng: 126.711 }, { lat: 33.456, lng: 126.655 }, { lat: 33.431, lng: 126.574 }, { lat: 33.420, lng: 126.479 }, { lat: 33.411, lng: 126.407 }, { lat: 33.413, lng: 126.368 }, { lat: 33.425, lng: 126.320 }],
-  hallasan: [{ lat: 33.411, lng: 126.407 }, { lat: 33.420, lng: 126.479 }, { lat: 33.431, lng: 126.574 }, { lat: 33.456, lng: 126.655 }, { lat: 33.466, lng: 126.711 }, { lat: 33.442, lng: 126.706 }, { lat: 33.416, lng: 126.722 }, { lat: 33.393, lng: 126.730 }, { lat: 33.367, lng: 126.727 }, { lat: 33.349, lng: 126.711 }, { lat: 33.331, lng: 126.680 }, { lat: 33.322, lng: 126.637 }, { lat: 33.313, lng: 126.574 }, { lat: 33.309, lng: 126.500 }, { lat: 33.306, lng: 126.447 }, { lat: 33.315, lng: 126.394 }, { lat: 33.331, lng: 126.386 }, { lat: 33.358, lng: 126.384 }, { lat: 33.389, lng: 126.387 }],
-  east: [{ lat: 33.669, lng: 126.777 }, { lat: 33.669, lng: 127.293 }, { lat: 33.047, lng: 127.293 }, { lat: 33.047, lng: 126.807 }, { lat: 33.297, lng: 126.780 }, { lat: 33.324, lng: 126.764 }, { lat: 33.342, lng: 126.743 }, { lat: 33.349, lng: 126.711 }, { lat: 33.367, lng: 126.727 }, { lat: 33.393, lng: 126.730 }, { lat: 33.416, lng: 126.722 }, { lat: 33.442, lng: 126.706 }, { lat: 33.466, lng: 126.711 }, { lat: 33.491, lng: 126.754 }, { lat: 33.536, lng: 126.773 }],
+  west: [{ lat: 33.447, lng: 126.024 }, { lat: 33.442, lng: 126.289 }, { lat: 33.425, lng: 126.320 }, { lat: 33.413, lng: 126.368 }, { lat: 33.411, lng: 126.407 }, { lat: 33.389, lng: 126.387 }, { lat: 33.358, lng: 126.384 }, { lat: 33.331, lng: 126.386 }, { lat: 33.315, lng: 126.394 }, { lat: 33.296, lng: 126.384 }, { lat: 33.269, lng: 126.371 }, { lat: 33.229, lng: 126.363 }, { lat: 33.047, lng: 126.357 }, { lat: 33.047, lng: 126.024 }],
+
+  city: [{ lat: 33.442, lng: 126.289 }, { lat: 33.669, lng: 126.278 }, { lat: 33.669, lng: 126.777 }, { lat: 33.536, lng: 126.773 }, { lat: 33.491, lng: 126.754 }, { lat: 33.466, lng: 126.711 }, { lat: 33.456, lng: 126.655 }, { lat: 33.431, lng: 126.574 }, { lat: 33.420, lng: 126.479 }, { lat: 33.411, lng: 126.407 }, { lat: 33.413, lng: 126.368 }, { lat: 33.425, lng: 126.320 }],
+
+  hallasan: [{ lat: 33.411, lng: 126.407 }, { lat: 33.420, lng: 126.479 }, { lat: 33.431, lng: 126.574 }, { lat: 33.456, lng: 126.655 }, { lat: 33.466, lng: 126.711 }, { lat: 33.442, lng: 126.706 }, { lat: 33.416, lng: 126.722 }, { lat: 33.393, lng: 126.730 }, { lat: 33.367, lng: 126.727 }, { lat: 33.349, lng: 126.711 }, { lat: 33.331, lng: 126.680 }, { lat: 33.322, lng: 126.637 }, { lat: 33.313, lng: 126.574 }, { lat: 33.309, lng: 126.500 }, { lat: 33.306, lng: 126.447 }, { lat: 33.315, lng: 126.394 }, { lat: 33.331, lng: 126.386 }, { lat: 33.358, lng: 126.384 }, { lat: 33.389, lng: 126.387 }],
+
+  east: [{ lat: 33.669, lng: 126.777 }, { lat: 33.669, lng: 127.293 }, { lat: 33.047, lng: 127.293 }, { lat: 33.047, lng: 126.807 }, { lat: 33.297, lng: 126.780 }, { lat: 33.324, lng: 126.764 }, { lat: 33.342, lng: 126.743 }, { lat: 33.349, lng: 126.711 }, { lat: 33.367, lng: 126.727 }, { lat: 33.393, lng: 126.730 }, { lat: 33.416, lng: 126.722 }, { lat: 33.442, lng: 126.706 }, { lat: 33.466, lng: 126.711 }, { lat: 33.491, lng: 126.754 }, { lat: 33.536, lng: 126.773 }],
+
   south: [{ lat: 33.315, lng: 126.394 }, { lat: 33.306, lng: 126.447 }, { lat: 33.309, lng: 126.500 }, { lat: 33.313, lng: 126.574 }, { lat: 33.322, lng: 126.637 }, { lat: 33.331, lng: 126.680 }, { lat: 33.349, lng: 126.711 }, { lat: 33.342, lng: 126.743 }, { lat: 33.324, lng: 126.764 }, { lat: 33.297, lng: 126.780 }, { lat: 33.047, lng: 126.807 }, { lat: 33.047, lng: 126.357 }, { lat: 33.229, lng: 126.363 }, { lat: 33.269, lng: 126.371 }, { lat: 33.296, lng: 126.384 }],
 };
 
@@ -191,9 +195,9 @@ export const ROUTE_SPOTS: RouteSpot[] = [
   { id: "soesokkak", name: "쇠소깍", region: "south", emoji: "🛶", lat: 33.2522, lng: 126.6228 },
   { id: "sangumburi", name: "산굼부리", region: "city", emoji: "🌾", lat: 33.4344, lng: 126.6847 },
   { id: "hamdeok", name: "함덕해수욕장", region: "city", emoji: "🏖️", lat: 33.5432, lng: 126.6692 },
-  // 금오름(한림)·새별오름(애월)은 행정구역으로 제주시라 제주시에 넣지만, 위치는 서쪽이라 지도에서는 서부 색 안에 있습니다.
-  { id: "geumoreum", name: "금오름", region: "city", emoji: "⛰️", lat: 33.355, lng: 126.307 },
-  { id: "saebyeol", name: "새별오름", region: "city", emoji: "🌄", lat: 33.366, lng: 126.357, label: "top" },
+  // 금오름(한림)·새별오름(애월)은 행정구역으로는 제주시지만, 위치가 서쪽이라 서부 권역에 넣습니다.
+  { id: "geumoreum", name: "금오름", region: "west", emoji: "⛰️", lat: 33.355, lng: 126.307 },
+  { id: "saebyeol", name: "새별오름", region: "west", emoji: "🌄", lat: 33.366, lng: 126.357, label: "top" },
   { id: "iho", name: "이호테우 해변", region: "city", emoji: "🐴", lat: 33.4977, lng: 126.4527 },
   { id: "dongmun", name: "동문재래시장", region: "city", emoji: "🛍️", lat: 33.5127, lng: 126.5283 },
   { id: "manjanggul", name: "만장굴", region: "city", emoji: "🦇", lat: 33.5283, lng: 126.7714, label: "top" },
@@ -293,7 +297,7 @@ export const SPOT_SCHEDULES: Record<string, Schedule> = {
   horsepark: { open: "09:00", lastEntry: "17:00", crowd: ATTR },
   sanbangride: { open: "09:00", lastEntry: "17:30", crowd: ATTR },
   shooting: { open: "10:00", lastEntry: "20:00", crowd: ATTR, note: "실내라 비 오는 날에도 좋아요(예시)" },
-  deureukumda: { open: "09:00", lastEntry: "17:30", crowd: ATTR, note: "승마와 함께 카트·ATV도 탈 수 있어요(예시)" },
+  deureukumda: { open: "09:00", lastEntry: "17:30", crowd: ATTR, note: "말을 타고 들판을 걸어요(예시)" },
   gimnyeongdive: { open: "08:00", lastEntry: "15:00", crowd: ATTR, note: "자격증 없이 체험 다이빙도 돼요. 파도가 높으면 쉬어요(예시)" },
   run_gujwa: { always: true, crowd: ATTR, note: "해마다 대회가 열리는 코스예요(예시). 날짜와 코스는 대회 안내를 확인하세요" },
   run_seogwipo: { always: true, crowd: ATTR, note: "해마다 대회가 열리는 코스예요(예시). 날짜와 코스는 대회 안내를 확인하세요" },

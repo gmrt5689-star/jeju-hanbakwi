@@ -58,12 +58,9 @@ describe("시간과 지도 좌표", () => {
 });
 
 describe("동선 지도 데이터", () => {
-  // 행정구역(제주시)과 지도 위치(서쪽)가 다른 곳은 권역 상자 검사에서 뺍니다.
-  const ADMIN_ONLY = ["geumoreum", "saebyeol"];
   it("모든 명소가 지도 범위 안에 있고, 자기 권역 상자 안에 있다", () => {
     for (const s of ROUTE_SPOTS) {
       expect(s.lat >= MAP_BOUNDS.minLat && s.lat <= MAP_BOUNDS.maxLat && s.lng >= MAP_BOUNDS.minLng && s.lng <= MAP_BOUNDS.maxLng, s.id).toBe(true);
-      if (ADMIN_ONLY.includes(s.id)) continue;
       const box = ROUTE_REGIONS.find((r) => r.id === s.region)!.box;
       expect(s.lat >= box.minLat && s.lat <= box.maxLat && s.lng >= box.minLng && s.lng <= box.maxLng, s.id).toBe(true);
     }

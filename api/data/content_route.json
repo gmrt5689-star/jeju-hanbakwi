@@ -1399,7 +1399,7 @@
   {
    "id": "geumoreum",
    "name": "금오름",
-   "region": "city",
+   "region": "west",
    "emoji": "⛰️",
    "lat": 33.355,
    "lng": 126.307
@@ -1407,7 +1407,7 @@
   {
    "id": "saebyeol",
    "name": "새별오름",
-   "region": "city",
+   "region": "west",
    "emoji": "🌄",
    "lat": 33.366,
    "lng": 126.357,
@@ -1924,8 +1924,7 @@
   ],
   "카트·ATV": [
    "park981",
-   "wind1947",
-   "deureukumda"
+   "wind1947"
   ],
   "승마": [
    "horsepark",

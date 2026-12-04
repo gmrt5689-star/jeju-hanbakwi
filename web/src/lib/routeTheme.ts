@@ -22,7 +22,7 @@ export const TOPIC_SPOTS: Record<string, string[]> = {
   "자전거 섬 일주": ["iho", "panpo", "suwolbong", "sanbangsan", "jusangjeolli", "beophwan", "saeyeongyo", "soesokkak", "pyoseon", "seopjikoji", "seongsan", "hamdeok"],
   스쿠버다이빙: ["beophwan", "gimnyeongdive", "chagwido", "seongsandive"],
   마라톤: ["run_gujwa", "run_seogwipo", "run_jeju"],
-  "카트·ATV": ["park981", "wind1947", "deureukumda"],
+  "카트·ATV": ["park981", "wind1947"],
   승마: ["horsepark", "sanbangride", "deureukumda", "jorangmal"],
   "실탄 사격": ["shooting"],
   민속촌: ["folkvillage", "seongeup"],

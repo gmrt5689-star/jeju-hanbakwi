@@ -33,7 +33,7 @@ export const REGIONS: Region[] = [
     id: "west",
     name: "서부",
     area: "한경·안덕",
-    mountain: "산방산·형제섬",
+    mountain: "산방산·형제섬·새별오름·금오름",
     sea: "수월봉·판포포구",
     activity: "오설록 녹차밭",
     minutes: { car: 60, bus: 90 },
@@ -52,7 +52,7 @@ export const REGIONS: Region[] = [
     id: "north",
     name: "북부",
     area: "애월·조천·구좌",
-    mountain: "새별오름·금오름·산굼부리",
+    mountain: "산굼부리",
     sea: "함덕·이호테우",
     activity: "만장굴·동문시장",
     minutes: { car: 40, bus: 70 }, // 공항에서 함덕 약 25분, 산굼부리 약 35분, 만장굴 약 40분
