@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAP_BOUNDS, ROUTE_SPOTS, TRAILS } from "./routeData";
-import { focusIds, moveOf, shownSpots, THEME_GROUPS, TOPIC_SPOTS, trailsFor } from "./routeTheme";
+import { focusIds, moveOf, regionLook, shownSpots, THEME_GROUPS, TOPIC_SPOTS, trailsFor } from "./routeTheme";
 
 const has = (list: { id: string }[], id: string) => list.some((s) => s.id === id);
 
@@ -66,5 +66,13 @@ describe("주제에 맞는 이동 수단", () => {
     expect(moveOf("자전거 섬 일주")).toBe("bike");
     expect(moveOf("한라산 등반")).toBe("car");
     expect(moveOf(null)).toBe("car");
+  });
+});
+
+describe("권역 띄우기", () => {
+  it("고른 권역은 솟아오르고 나머지는 흐리게, 안 골랐으면 그대로", () => {
+    expect(regionLook("west", "west")).toBe("raised");
+    expect(regionLook("west", "east")).toBe("dim");
+    expect(regionLook(null, "east")).toBe("normal");
   });
 });

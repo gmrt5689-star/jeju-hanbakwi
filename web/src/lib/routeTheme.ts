@@ -4,7 +4,7 @@
 // 장소가 없는 주제(마라톤·승마 등)는 짧은 안내만 보여 줍니다.
 import { TRIP_GROUPS } from "./homeData";
 import type { Move } from "./route";
-import { ROUTE_SPOTS, TRAILS, type RouteSpot } from "./routeData";
+import { ROUTE_SPOTS, TRAILS, type RegionId, type RouteSpot } from "./routeData";
 
 export const THEME_GROUPS = TRIP_GROUPS;
 
@@ -71,4 +71,11 @@ export function trailsFor(topic: string | null): (keyof typeof TRAILS)[] {
 export function shownSpots(focus: string[], picked: string[]): RouteSpot[] {
   if (focus.length > 0) return ROUTE_SPOTS.filter((s) => focus.includes(s.id) || picked.includes(s.id));
   return ROUTE_SPOTS.filter((s) => !s.extra || picked.includes(s.id));
+}
+
+/** 권역을 골랐을 때 지도에서 그 권역이 어떻게 보일지: 고른 권역은 솟아오르고, 나머지는 흐리게. */
+export type RegionLook = "raised" | "dim" | "normal";
+export function regionLook(selected: RegionId | null, id: RegionId): RegionLook {
+  if (!selected) return "normal";
+  return selected === id ? "raised" : "dim";
 }

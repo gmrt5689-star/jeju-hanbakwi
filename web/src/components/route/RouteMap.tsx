@@ -8,7 +8,7 @@ import Link from "next/link";
 import { Clock, Plane, PlaneLanding, QrCode, RotateCcw, Sparkles } from "lucide-react";
 import { useRoutePlanner } from "@/hooks/useRoutePlanner";
 import { ThemePicker } from "@/components/route/ThemePicker";
-import { focusIds, shownSpots, trailsFor } from "@/lib/routeTheme";
+import { focusIds, regionLook, shownSpots, trailsFor } from "@/lib/routeTheme";
 import { PLACE_PAGE_COPY, ROUTE_PAGE_COPY } from "@/lib/brand";
 import { CROWD_LABEL, statusAt, type OpenState } from "@/lib/openStatus";
 import { project, splitMinutes, type LatLng, type Leg } from "@/lib/route";
@@ -33,7 +33,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const toDateInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 export function RouteMap() {
-  const { picked, toggle, clear, fromAirport, setFromAirport, optimize, setOptimize, returnHome, setReturnHome, when, setWhen, group, setGroup, topic, setTopic, move, route, legs, returnLeg, km, minutes, saved } = useRoutePlanner();
+  const { picked, toggle, clear, fromAirport, setFromAirport, optimize, setOptimize, returnHome, setReturnHome, when, setWhen, group, setGroup, topic, setTopic, region, pickRegion, move, route, legs, returnLeg, km, minutes, saved } = useRoutePlanner();
   const statusOf = (id: string) => statusAt(SPOT_SCHEDULES[id], when);
   const setDay = (v: string) => {
     const [y, m, dd] = v.split("-").map(Number);
@@ -94,11 +94,35 @@ export function RouteMap() {
           <g clipPath="url(#island)">
             <rect x={0} y={0} width={MAP_W} height={MAP_H} fill="var(--color-sand)" />
             {/* 취향으로 찾기(주제)를 고르면 권역 색을 빼고, 그 활동이 어디 있는지만 보여 줍니다 */}
-            {!topic && ROUTE_REGIONS.map((r) => {
-              const g = REGION_GLOW[r.id];
-              const p = xy(g.center);
-              return <ellipse key={r.id} cx={p.x} cy={p.y} rx={g.rx} ry={g.ry} fill={`url(#glow-${r.id})`} />;
-            })}
+            {/* 권역을 누르면 그 권역은 밝아지며 솟아오르고(크게·그림자), 나머지는 반투명. 고른 권역은 맨 위에 그립니다. */}
+            {!topic &&
+              [...ROUTE_REGIONS]
+                .sort((a, b) => Number(a.id === region) - Number(b.id === region))
+                .map((r) => {
+                  const g = REGION_GLOW[r.id];
+                  const p = xy(g.center);
+                  const look = regionLook(region, r.id);
+                  return (
+                    <ellipse
+                      key={r.id}
+                      cx={p.x}
+                      cy={p.y}
+                      rx={g.rx}
+                      ry={g.ry}
+                      fill={`url(#glow-${r.id})`}
+                      onClick={() => pickRegion(r.id)}
+                      className="cursor-pointer"
+                      style={{
+                        transformBox: "fill-box",
+                        transformOrigin: "center",
+                        transition: "transform 300ms ease, opacity 300ms ease, filter 300ms ease",
+                        transform: look === "raised" ? "scale(1.08)" : "scale(1)",
+                        opacity: look === "dim" ? 0.25 : 1,
+                        filter: look === "raised" ? "brightness(1.12) saturate(1.5) drop-shadow(0 8px 10px rgba(0,0,0,0.35))" : "none",
+                      }}
+                    />
+                  );
+                })}
           </g>
           <path d={coastPath} fill="none" stroke="var(--color-ink)" strokeOpacity={0.35} strokeWidth={2} />
 
@@ -126,10 +150,35 @@ export function RouteMap() {
           </text>
 
           {/* 권역 이름: 권역 중심에 */}
+          {/* 권역 이름도 단추: 누르면 그 권역을 띄우고, 다시 누르면 원래대로 */}
           {!topic && ROUTE_REGIONS.map((r) => {
             const p = xy(REGION_GLOW[r.id].label);
+            const look = regionLook(region, r.id);
             return (
-              <text key={r.id} x={p.x} y={p.y} textAnchor="middle" fontSize={24} fontWeight={800} fill="var(--color-ink)" opacity={0.4} paintOrder="stroke" stroke="white" strokeWidth={5} strokeOpacity={0.6}>
+              <text
+                key={r.id}
+                x={p.x}
+                y={p.y}
+                textAnchor="middle"
+                fontSize={24}
+                fontWeight={800}
+                fill="var(--color-ink)"
+                paintOrder="stroke"
+                stroke="white"
+                strokeWidth={5}
+                strokeOpacity={0.6}
+                role="button"
+                tabIndex={0}
+                aria-pressed={look === "raised"}
+                onClick={() => pickRegion(r.id)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && pickRegion(r.id)}
+                className="cursor-pointer outline-none"
+                style={{
+                  transition: "transform 300ms ease, opacity 300ms ease",
+                  transform: look === "raised" ? "translateY(-8px)" : "none",
+                  opacity: look === "raised" ? 0.95 : look === "dim" ? 0.15 : 0.4,
+                }}
+              >
                 {r.name}
               </text>
             );
@@ -213,10 +262,14 @@ export function RouteMap() {
             const on = n >= 0;
             // 주제를 골랐으면 그 장소를 주황 테두리로 띄웁니다.
             const inTopic = focus.includes(s.id);
+            // 다른 권역을 띄웠으면 이 명소는 흐리게(고른 곳은 그대로)
+            const dim = !topic && !on && regionLook(region, s.region) === "dim";
             return (
               <g
                 key={s.id}
                 transform={`translate(${p.x},${p.y})`}
+                opacity={dim ? 0.3 : 1}
+                style={{ transition: "opacity 300ms ease" }}
                 role="button"
                 tabIndex={0}
                 aria-pressed={on}

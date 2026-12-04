@@ -6,7 +6,7 @@
 import { useMemo, useState } from "react";
 import { bestOrder, stopLeg, type Leg, type Move, type Stop } from "@/lib/route";
 import { moveOf } from "@/lib/routeTheme";
-import { AIRPORT, FERRY, ROUTE_SPOTS, TRAIL, type RouteSpot } from "@/lib/routeData";
+import { AIRPORT, FERRY, ROUTE_SPOTS, TRAIL, type RegionId, type RouteSpot } from "@/lib/routeData";
 
 // 공항에서 첫 장소까지는 차로, 장소와 장소 사이는 주제에 맞는 수단(걷기·자전거·차)으로 계산합니다.
 function legsOf(start: Stop | null, stops: Stop[], move: Move): Leg[] {
@@ -31,6 +31,8 @@ export function useRoutePlanner() {
   // 취향으로 찾기: 고른 묶음(걷고 달리기 …)과 주제(한라산 등반 …). 주제의 장소를 지도에 보여 줍니다.
   const [group, setGroup] = useState<string | null>(null);
   const [topic, setTopic] = useState<string | null>(null);
+  // 지도에서 누른 권역: 그 권역이 솟아오르고 나머지는 흐려집니다. 취향 주제와는 하나만(둘 다 지도를 좁히니까).
+  const [region, setRegion] = useState<RegionId | null>(null);
   // 올레길은 걷기, 자전거 섬 일주는 자전거 시간으로(공항에서 첫 장소까지와 돌아오는 길은 차)
   const move = moveOf(topic);
 
@@ -72,7 +74,16 @@ export function useRoutePlanner() {
     group,
     setGroup,
     topic,
-    setTopic,
+    setTopic: (t: string | null) => {
+      setTopic(t);
+      if (t) setRegion(null);
+    },
+    region,
+    pickRegion: (id: RegionId) => {
+      setRegion((r) => (r === id ? null : id));
+      setGroup(null);
+      setTopic(null);
+    },
     move,
     ...result,
   };
