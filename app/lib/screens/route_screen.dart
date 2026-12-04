@@ -659,9 +659,24 @@ class _Themes extends StatelessWidget {
         ]),
         if (group != null) ...[
           const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 4, children: [
-            for (final t in group.items) ChoiceChip(label: Text(t), selected: c.topic == t, onSelected: (_) => c.pickTopic(t)),
-          ]),
+          // 주제(소분류): 묶음 아래 칸이라는 게 보이게 들여 쓰고 왼쪽에 선, 글씨·칩은 묶음보다 작게
+          Container(
+            margin: const EdgeInsets.only(left: 8),
+            padding: const EdgeInsets.only(left: 8),
+            decoration: BoxDecoration(border: Border(left: BorderSide(color: AppColors.primary.withValues(alpha: 0.4), width: 2))),
+            child: Wrap(spacing: 6, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              const Text('↳', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              for (final t in group.items)
+                ChoiceChip(
+                  label: Text(t),
+                  labelStyle: const TextStyle(fontSize: 12),
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  selected: c.topic == t,
+                  onSelected: (_) => c.pickTopic(t),
+                ),
+            ]),
+          ),
         ],
         if (c.topic != null) ...[
           const SizedBox(height: 8),
