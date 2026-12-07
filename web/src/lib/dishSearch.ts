@@ -7,7 +7,33 @@ import { MENU_LANGS, type MenuLang } from "./menuData";
 
 /** 비교용으로 다듬기: 소문자, 띄어쓰기·문장부호 없애기. */
 export function normalize(text: string): string {
-  return text.toLowerCase().replace(/[\s()（）·,.'’\-]/g, "");
+  // 히라가나는 가타카나로 맞춥니다(えび = エビ, らーめん = ラーメン). 일본어 키보드로 한자 변환 전에 친 글자도 찾으려고.
+  const folded = text.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  return folded.toLowerCase().replace(/[\s()（）·,.'’\-]/g, "");
+}
+
+/**
+ * 한자가 든 일본어 말의 읽는 법(히라가나). 일본 손님은 한자로 바꾸기 전에 "あまい" 처럼 가나로 칠 때가 많습니다.
+ * 긴 말부터 바꿔서, 한자 말이 모두 가나로 바뀐 읽기만 검색 말로 더합니다.
+ */
+const READINGS: [string, string][] = [
+  ["参鶏湯", "サムゲタン"], ["太刀魚", "たちうお"], ["黒豚", "くろぶた"], ["海鮮", "かいせん"], ["海女", "あま"], ["雲丹", "うに"],
+  ["刺身", "さしみ"], ["牛肉", "ぎゅうにく"], ["豚肉", "ぶたにく"], ["鶏肉", "とりにく"], ["料理", "りょうり"], ["新鮮", "しんせん"],
+  ["濃厚", "のうこう"], ["甘味", "かんみ"], ["焼き物", "やきもの"], ["人参", "にんじん"], ["蕎麦", "そば"],
+  ["甘", "あま"], ["辛", "から"], ["口", "くち"], ["味", "あじ"], ["肉", "にく"], ["魚", "さかな"], ["麺", "めん"], ["餅", "もち"],
+  ["貝", "かい"], ["鍋", "なべ"], ["湯", "ゆ"], ["飯", "はん"], ["粥", "かゆ"], ["汁", "しる"], ["豚", "ぶた"], ["鶏", "とり"],
+  ["類", "るい"], ["焼", "や"], ["物", "もの"], ["香", "こう"], ["鮑", "あわび"], ["鯖", "さば"], ["海", "うみ"], ["牛", "ぎゅう"],
+];
+const KANJI = /[一-鿿]/;
+function readingOf(word: string): string | null {
+  if (!KANJI.test(word)) return null;
+  let out = word;
+  for (const [k, r] of READINGS) out = out.split(k).join(r);
+  return KANJI.test(out) ? null : out; // 모르는 한자가 남으면 읽기를 만들지 않습니다(중국어 말 등)
+}
+/** 말 목록에 읽기(가나)를 더합니다. */
+export function withReadings(list: string[]): string[] {
+  return [...list, ...list.map(readingOf).filter((r): r is string => !!r)];
 }
 
 const HANGUL = /[가-힣]/;
@@ -33,7 +59,7 @@ export function detectLang(query: string): MenuLang {
 }
 
 function terms(item: { name: Record<MenuLang, string>; aliases?: string[] }): string[] {
-  return [...MENU_LANGS.map((l) => item.name[l]), ...(item.aliases ?? [])].map(normalize).filter(Boolean);
+  return withReadings([...MENU_LANGS.map((l) => item.name[l]), ...(item.aliases ?? [])]).map(normalize).filter(Boolean);
 }
 
 /** 검색어가 이 이름들에 걸리는지. 이름 일부를 쳐도 되고("갈치조" → 갈치조림), 이름이 들어간 긴 말을 쳐도 됩니다("갈치요리" → 갈치). */
@@ -46,7 +72,7 @@ export type DishGroup = { family: DishFamily; dishes: Dish[]; wholeFamily: boole
 /** 검색 결과: 알아낸 언어와, 재료(갈래)별로 묶은 요리. 재료가 통째로 걸린 갈래를 먼저 보여 줍니다. */
 /** 묶음의 검색어와 다섯 언어 이름표(둘러보기 버튼에 쓰는 말). */
 function wordsOf(c: DishCategory): string[] {
-  return [...c.terms, ...Object.values(c.label)];
+  return withReadings([...c.terms, ...Object.values(c.label)]);
 }
 
 /**
@@ -58,7 +84,7 @@ export function findCategory(query: string): DishCategory | null {
   if (!q) return null;
   const exact = DISH_CATEGORIES.find((c) => wordsOf(c).some((t) => normalize(t) === q));
   if (exact) return exact;
-  return DISH_CATEGORIES.find((c) => c.terms.some((t) => normalize(t).length >= 2 && q.includes(normalize(t)) && q.length <= normalize(t).length + 3)) ?? null;
+  return DISH_CATEGORIES.find((c) => withReadings(c.terms).some((t) => normalize(t).length >= 2 && q.includes(normalize(t)) && q.length <= normalize(t).length + 3)) ?? null;
 }
 
 export function searchDishes(query: string): { lang: MenuLang; groups: DishGroup[]; category: DishCategory | null } {

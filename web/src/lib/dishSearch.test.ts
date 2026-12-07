@@ -164,3 +164,14 @@ describe("맛으로 찾기", () => {
     for (const c of DISH_CATEGORIES) expect(DISHES.some((d) => c.match(d)), c.id).toBe(true);
   });
 });
+
+describe("일본어를 가나로 쳐도 찾는다(한자로 바꾸기 전)", () => {
+  const n = (q: string) => searchDishes(q).groups.reduce((a, g) => a + g.dishes.length, 0);
+  it.each([["あまい", "甘い"], ["えび", "エビ"], ["かいせん", "海鮮"], ["からい", "辛い"], ["ぶた", "豚"], ["くろぶた", "黒豚"], ["らーめん", "ラーメン"], ["さしみ", "刺身"]])(
+    "%s 는 %s 와 같은 결과",
+    (kana, kanji) => {
+      expect(n(kana)).toBeGreaterThan(0);
+      expect(n(kana)).toBe(n(kanji));
+    },
+  );
+});
