@@ -187,7 +187,6 @@ class RouteMap extends StatelessWidget {
                   builder: (context, t, _) => Stack(
                     children: [
                       Positioned.fill(child: CustomPaint(painter: _MapPainter(controller, t))),
-                      const Positioned(right: 12, bottom: 8, child: IgnorePointer(child: Text('🗿🌴', style: TextStyle(fontSize: 28)))), // 돌하르방·야자수 장식
                       Positioned(
                         left: 12,
                         top: 8,
