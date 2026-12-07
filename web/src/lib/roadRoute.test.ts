@@ -100,3 +100,18 @@ describe("roadPath: 산록도로(한라산 남쪽 중턱)", () => {
     expect(p.length).toBeGreaterThan(2);
   });
 });
+
+import { bestOrder } from "./route";
+import { roadKm } from "./roadRoute";
+describe("가장 짧은 순서: 큰길 거리 기준", () => {
+  it("roadKm 은 곧장보다 같거나 길고 곧장의 2.2배 안", () => {
+    const d = distanceKm(AIRPORT, SAEYEON);
+    expect(roadKm(AIRPORT, SAEYEON)).toBeGreaterThanOrEqual(d - 1e-9);
+    expect(roadKm(AIRPORT, SAEYEON)).toBeLessThan(d * 2.2);
+  });
+  it("큰길 거리로도 모든 곳을 한 번씩 도는 순서를 돌려준다", () => {
+    const pts = [SAEYEON, SEONGSAN, { lat: 33.4887, lng: 126.8095 }, { lat: 33.2, lng: 126.3 }];
+    const order = bestOrder(AIRPORT, pts, AIRPORT, roadKm);
+    expect([...order].sort()).toEqual([0, 1, 2, 3]);
+  });
+});

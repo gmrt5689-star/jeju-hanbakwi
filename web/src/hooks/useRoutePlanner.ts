@@ -4,6 +4,7 @@
 // 기본은 손님이 누른 순서대로 길을 긋고, "가장 짧은 순서로 바꾸기" 를 켰을 때만 순서를 다시 계산합니다.
 // 우도처럼 배로만 가는 섬은 구간마다 항구(성산항)를 거쳐 차 + 배 시간으로 계산합니다.
 import { useMemo, useState } from "react";
+import { roadKm } from "@/lib/roadRoute";
 import { bestOrder, stopLeg, type Leg, type Move, type Stop } from "@/lib/route";
 import { moveOf } from "@/lib/routeTheme";
 import { AIRPORT, FERRY, ROUTE_SPOTS, TRAIL, type RegionId, type RouteSpot } from "@/lib/routeData";
@@ -44,7 +45,7 @@ export function useRoutePlanner() {
     const start = fromAirport ? AIRPORT : null;
     const airportMove: Move = moveChoice ?? "car";
     const end = returnHome ? AIRPORT : null;
-    const bestRoute = bestOrder(start, spots, end).map((i) => spots[i]);
+    const bestRoute = bestOrder(start, spots, end, roadKm).map((i) => spots[i]);
     const route = optimize ? bestRoute : spots;
     // 공항으로 돌아오는 마지막 구간(우도에서 바로 돌아오면 배 구간 포함)
     const backOf = (r: Stop[]) => {

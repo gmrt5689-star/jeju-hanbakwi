@@ -137,6 +137,19 @@ function compute(a: LatLng, b: LatLng): LatLng[] {
   return real > straight * MAX_DETOUR ? direct : path;
 }
 
+/** a → b 를 큰길로 갈 때의 길이(km). 가장 짧은 순서를 고를 때 직선 대신 씁니다(결과는 roadPath 캐시를 따라 같은 질의는 한 번만 계산). */
+const lengthCache = new Map<string, number>();
+export function roadKm(a: LatLng, b: LatLng): number {
+  const key = `${a.lat},${a.lng}|${b.lat},${b.lng}`;
+  let n = lengthCache.get(key);
+  if (n === undefined) {
+    const p = roadPath(a, b);
+    n = p.slice(1).reduce((s, q, i) => s + distanceKm(p[i], q), 0);
+    lengthCache.set(key, n);
+  }
+  return n;
+}
+
 const PIECE_KM = 0.5; // 겹침을 볼 때 길을 이 길이 안팎의 짧은 조각으로 쪼갭니다.
 const NEAR_KM = 0.1; // 앞서 지난 길 위(오차 0.1km 안)에 올라타 있어야 같은 길을 다시 지나는 것으로 봅니다. 그냥 근처에 있는 길은 겹침이 아닙니다.
 

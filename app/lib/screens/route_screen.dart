@@ -187,6 +187,11 @@ class RouteMap extends StatelessWidget {
                   builder: (context, t, _) => Stack(
                     children: [
                       Positioned.fill(child: CustomPaint(painter: _MapPainter(controller, t))),
+                      Positioned(
+                        left: 12,
+                        top: 8,
+                        child: IgnorePointer(child: Text(content.text('mapTitle'), style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w900, fontSize: 18))),
+                      ),
                       for (var i = 0; i < spots.length; i++) _label(spots[i], spotAt[i], t),
                       // 올레·자전거 코스 번호(도장 자리)는 명소보다 위에, 크게
                       Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _TrailMarks(controller, marks, markAt)))),
@@ -295,12 +300,10 @@ class RouteMap extends StatelessWidget {
 
 /// 길 색: 자전거길은 분홍, 올레는 바다 틸(지도 번호와 도장판이 같은 색).
 // 지도 그림마다 큰길 그래프를 다시 만들지 않게 내용(content)마다 한 번만 만들어 둡니다.
-final _roadNets = Expando<RoadNetwork>();
-
 /// 고른 동선을 큰길을 따라 그린 구간들로(구간마다 겹침 표시 포함). 웹 RouteMap 과 같은 규칙.
 ({List<List<PathRun>> runs, List<int> legOf, int legs}) routeRuns(RouteController c, RouteContent content) {
   if (c.route.isEmpty) return (runs: const [], legOf: const [], legs: 0);
-  final net = _roadNets[content] ??= RoadNetwork(content.coastline, [for (final r in content.roads) r.points]);
+  final net = roadNetworkOf(content);
   final paths = <List<LatLng>>[];
   final eligible = <bool>[];
   final legOf = <int>[]; // paths[k] 가 몇 번째 구간(누른 곳에서 다음 곳까지)인지
@@ -352,6 +355,9 @@ final _roadNets = Expando<RoadNetwork>();
 }
 
 /// 겹치는 구간이 하나라도 있는지(안내 문구·반짝임을 켤지).
+/// 동선 구간 수(색이 바뀌는 단위).
+int routeColorLegs(RouteController c, RouteContent content) => routeRuns(c, content).legs;
+
 bool routeHasOverlap(RouteController c, RouteContent content) => routeRuns(c, content).runs.any((leg) => leg.any((r) => r.overlap));
 
 
@@ -550,10 +556,6 @@ class _MapPainter extends CustomPainter {
     // 주제에 따라 숨길 큰길은 빼고 그립니다(일주도로는 위에서 따로 그려 늘 남음).
     for (final r in roadsFor(c.topic, content.roads)) {
       final p = line(r.points);
-      if (minorRoads.contains(r.name)) {
-        canvas.drawPath(p, stroke(AppColors.road.withValues(alpha: 0.7), 3));
-        continue;
-      }
       canvas.drawPath(p, stroke(AppColors.roadEdge, 9));
       canvas.drawPath(p, stroke(AppColors.road, 6.5));
       canvas.drawPath(_dashed(p, 9 * k, 6 * k), stroke(AppColors.roadLine, 1.5));
@@ -780,6 +782,11 @@ class _Summary extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(content.text('totalBy.${c.move}'), style: const TextStyle(color: AppColors.muted)),
+            if (routeColorLegs(c, content) >= 2)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(content.text('legColorNote'), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+              ),
             if (routeHasOverlap(c, content))
               Padding(
                 padding: const EdgeInsets.only(top: 4),

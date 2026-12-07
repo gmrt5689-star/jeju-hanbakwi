@@ -19,14 +19,14 @@ double distanceKm(LatLng a, LatLng b) {
 }
 
 /// 출발점에서 [points] 를 [order] 순서로 도는 총거리(km). [end] 가 있으면 돌아오는 길도 더합니다.
-double tourLength(LatLng? start, List<LatLng> points, List<int> order, [LatLng? end]) {
+double tourLength(LatLng? start, List<LatLng> points, List<int> order, [LatLng? end, double Function(LatLng, LatLng) dist = distanceKm]) {
   var total = 0.0;
   var prev = start;
   for (final i in order) {
-    if (prev != null) total += distanceKm(prev, points[i]);
+    if (prev != null) total += dist(prev, points[i]);
     prev = points[i];
   }
-  if (end != null && prev != null) total += distanceKm(prev, end);
+  if (end != null && prev != null) total += dist(prev, end);
   return total;
 }
 
@@ -42,14 +42,14 @@ List<List<int>> _permutations(int n) {
 }
 
 /// 가장 짧은 방문 순서. 8곳 이하면 모든 순서를 따지고, 더 많으면 "가까운 곳부터 + 2-opt 다듬기".
-List<int> bestOrder(LatLng? start, List<LatLng> points, [LatLng? end]) {
+List<int> bestOrder(LatLng? start, List<LatLng> points, [LatLng? end, double Function(LatLng, LatLng) dist = distanceKm]) {
   final n = points.length;
   if (n <= 1) return List.generate(n, (i) => i);
   if (n <= 8) {
     var best = <int>[];
     var bestLen = double.infinity;
     for (final p in _permutations(n)) {
-      final len = tourLength(start, points, p, end);
+      final len = tourLength(start, points, p, end, dist);
       if (len < bestLen) {
         best = p;
         bestLen = len;
@@ -68,7 +68,7 @@ List<int> bestOrder(LatLng? start, List<LatLng> points, [LatLng? end]) {
     var pick = -1;
     var d = double.infinity;
     for (final i in left) {
-      final di = distanceKm(cur, points[i]);
+      final di = dist(cur, points[i]);
       if (di < d) {
         pick = i;
         d = di;
@@ -84,7 +84,7 @@ List<int> bestOrder(LatLng? start, List<LatLng> points, [LatLng? end]) {
     for (var i = 0; i < n - 1; i++) {
       for (var k = i + 1; k < n; k++) {
         final next = [...order.sublist(0, i), ...order.sublist(i, k + 1).reversed, ...order.sublist(k + 1)];
-        if (tourLength(start, points, next, end) + 1e-9 < tourLength(start, points, order, end)) {
+        if (tourLength(start, points, next, end, dist) + 1e-9 < tourLength(start, points, order, end, dist)) {
           order.setAll(0, next);
           improved = true;
         }
@@ -156,9 +156,6 @@ String? trailOf(String? topic) => switch (topic) {
       '자전거 섬 일주' => 'bike',
       _ => null,
     };
-
-/// 길 찾기에만 크게 쓰이는 작은 길: 가늘게 그립니다. 웹 routeData.ts 의 MINOR_ROADS 와 같게.
-const minorRoads = ['산록도로'];
 
 // 주제마다 숨길 큰길(일주도로는 roads 에 없고 따로 그려서 늘 남습니다). 웹 routeTheme.ts 의 HIDE_ROADS 와 같게.
 // 한라산 등반은 산을 가로지르는 1100도로·5·16도로만, 올레길·자전거는 해안을 도니까 큰길을 모두 숨깁니다.
@@ -402,7 +399,7 @@ String? trailGuideUrl(String webUrl, String? topic) {
 }
 
 /// 동선 순서(구간)마다 색을 바꿉니다. 색 번호(0부터), 구간이 하나뿐이면 0(기본색). 웹 route.ts 의 legColorIndex 와 같게.
-const legColors = 6;
+const legColors = 10;
 int legColorIndex(int leg, int totalLegs) => totalLegs >= 2 ? leg % legColors : 0;
 
 /// 점들을 가는 방향의 오른쪽으로 d 만큼 옮긴 점들(화면 좌표). 같은 길을 다시 지나는 점선을 실선 곁에 나란히 그리려고. 웹 route.ts 의 offsetRight 와 같게.

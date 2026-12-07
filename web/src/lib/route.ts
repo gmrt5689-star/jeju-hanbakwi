@@ -15,14 +15,15 @@ export function distanceKm(a: LatLng, b: LatLng): number {
 }
 
 /** 출발점에서 points 를 order 순서로 도는 총거리(km). end 가 있으면 마지막에 end 로 돌아오는 길도 더합니다. */
-export function tourLength(start: LatLng | null, points: LatLng[], order: number[], end: LatLng | null = null): number {
+export type Dist = (a: LatLng, b: LatLng) => number;
+export function tourLength(start: LatLng | null, points: LatLng[], order: number[], end: LatLng | null = null, dist: Dist = distanceKm): number {
   let total = 0;
   let prev = start;
   for (const i of order) {
-    if (prev) total += distanceKm(prev, points[i]);
+    if (prev) total += dist(prev, points[i]);
     prev = points[i];
   }
-  if (end && prev) total += distanceKm(prev, end);
+  if (end && prev) total += dist(prev, end);
   return total;
 }
 
@@ -36,14 +37,14 @@ function permutations(n: number): number[][] {
 }
 
 /** 가장 짧은 방문 순서(points 의 번호 목록). start 가 없으면 아무 곳에서나 시작하고, end 가 있으면 돌아오는 길까지 따집니다. */
-export function bestOrder(start: LatLng | null, points: LatLng[], end: LatLng | null = null): number[] {
+export function bestOrder(start: LatLng | null, points: LatLng[], end: LatLng | null = null, dist: Dist = distanceKm): number[] {
   const n = points.length;
   if (n <= 1) return points.map((_, i) => i);
   if (n <= 8) {
     let best: number[] = [];
     let bestLen = Infinity;
     for (const p of permutations(n)) {
-      const len = tourLength(start, points, p, end);
+      const len = tourLength(start, points, p, end, dist);
       if (len < bestLen) [best, bestLen] = [p, len];
     }
     return best;
@@ -60,7 +61,7 @@ export function bestOrder(start: LatLng | null, points: LatLng[], end: LatLng | 
     let pick = -1;
     let d = Infinity;
     for (const i of left) {
-      const di = distanceKm(cur, points[i]);
+      const di = dist(cur, points[i]);
       if (di < d) [pick, d] = [i, di];
     }
     order.push(pick);
@@ -73,7 +74,7 @@ export function bestOrder(start: LatLng | null, points: LatLng[], end: LatLng | 
     for (let i = 0; i < n - 1; i++) {
       for (let k = i + 1; k < n; k++) {
         const next = [...order.slice(0, i), ...order.slice(i, k + 1).reverse(), ...order.slice(k + 1)];
-        if (tourLength(start, points, next, end) + 1e-9 < tourLength(start, points, order, end)) {
+        if (tourLength(start, points, next, end, dist) + 1e-9 < tourLength(start, points, order, end, dist)) {
           order.splice(0, n, ...next);
           improved = true;
         }
@@ -209,7 +210,7 @@ export function legArrows(points: { x: number; y: number }[], closed: boolean): 
 }
 
 /** 동선 순서(구간)마다 색을 바꿉니다. 색 번호(0부터)를 돌려줍니다. 구간이 하나뿐이면 0(기본색). */
-export const LEG_COLORS = 6;
+export const LEG_COLORS = 10;
 export function legColorIndex(leg: number, totalLegs: number): number {
   return totalLegs >= 2 ? leg % LEG_COLORS : 0;
 }

@@ -9,6 +9,7 @@ import '../ime.dart';
 import '../models/content.dart';
 import '../models/dishes.dart';
 import '../models/route_content.dart';
+import '../road_route.dart';
 import '../route_math.dart';
 import '../route_math.dart' as math show holdRatio;
 import 'safe_notifier.dart';
@@ -263,7 +264,7 @@ class RouteController extends ChangeNotifier with SafeNotifier {
     final spots = _pickedSpots;
     final start = fromAirport ? content?.airport.at : null;
     final end = returnHome ? content?.airport.at : null;
-    return [for (final i in bestOrder(start, [for (final s in spots) s.at], end)) spots[i]];
+    return [for (final i in bestOrder(start, [for (final s in spots) s.at], end, roadNetworkOf(content!).km)) spots[i]];
   }
 
   /// 지금 길을 긋는 순서.

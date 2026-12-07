@@ -59,6 +59,17 @@ class RoadNetwork {
 
   final _G _g;
   final _cache = <String, List<LatLng>>{};
+  final _km = <String, double>{};
+
+  /// a → b 를 큰길로 갈 때의 길이(km). 가장 짧은 순서를 고를 때 직선 대신 씁니다.
+  double km(LatLng a, LatLng b) => _km['${a.lat},${a.lng}|${b.lat},${b.lng}'] ??= () {
+        final p = path(a, b);
+        var s = 0.0;
+        for (var i = 1; i < p.length; i++) {
+          s += distanceKm(p[i - 1], p[i]);
+        }
+        return s;
+      }();
 
   static _G _build(List<LatLng> coastline, List<List<LatLng>> roads) {
     const mid = (lat: 33.38, lng: 126.55);
@@ -152,6 +163,11 @@ class RoadNetwork {
     return real > straight * _maxDetour ? direct : path;
   }
 }
+
+final _roadNets = Expando<RoadNetwork>();
+
+/// 내용(content)마다 한 번만 만드는 큰길 그래프.
+RoadNetwork roadNetworkOf(RouteContent content) => _roadNets[content] ??= RoadNetwork(content.coastline, [for (final r in content.roads) r.points]);
 
 const _pieceKm = 0.5; // 겹침을 볼 때 길을 이 길이 안팎의 짧은 조각으로 쪼갭니다.
 const _nearKm = 0.1; // 앞서 지난 길 위(오차 0.1km 안)에 있어야 같은 길을 다시 지나는 것으로 봅니다(웹과 같게).

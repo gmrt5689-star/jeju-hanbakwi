@@ -4,8 +4,10 @@ import type { ROUTE_PAGE_COPY } from "./brand";
 export const ROUTE_COPY_EN: typeof ROUTE_PAGE_COPY = {
   title: "Route Planner",
   intro: "Tap the places you want to visit on the map and we will draw your route in that order. You can also switch to the shortest order.",
+  mapTitle: "Jeju attractions & main roads",
   mapLabel: "Jeju map: colors by region and places you can pick",
   fromAirport: "Start from Jeju Airport",
+  legColorNote: "(Each leg gets its own color · up to 10 legs without repeats)",
   overlapNote: "Stretches you pass again are shown as a solid line",
   returnHome: "Return to the airport at the end",
   returnRow: "Jeju Airport (return)",
