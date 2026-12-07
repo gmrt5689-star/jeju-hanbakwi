@@ -230,6 +230,8 @@ export const ROUTE_PAGE_COPY = {
     leftTime: "남은 시간",
     complete: "한 바퀴 완주! 🎉",
     congrats: "축하합니다!",
+    mapCongratsOff: "지도의 축하 표시 끄기",
+    mapCongratsOn: "지도에 축하 표시 켜기",
     completeBody: { olle: "올레길 모든 코스를 걸어서 완주했어요. 제주를 두 발로 한 바퀴 돌았어요!", bike: "자전거 섬 일주 모든 구간을 완주했어요. 제주를 자전거로 한 바퀴 돌았어요!" },
     reset: "도장 모두 지우기",
     // 칩 앞 점 색: 올레 코스 난이도(제주올레 공식 ★ 1~3개)

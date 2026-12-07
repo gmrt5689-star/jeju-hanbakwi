@@ -119,9 +119,13 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   // 방금 찍은 칸: 도장이 번쩍 나타나고 선이 칠해지는 동안만(1.2초).
   String? freshStamp;
   Timer? _freshTimer;
-  // 도장판을 다 채웠을 때 지도 위에 나왔다가 5초 뒤 사라지는 축하 표시(오른쪽 카드는 계속 남음).
-  bool congrats = false;
-  Timer? _congratsTimer;
+  // 도장판을 다 채우면 지도 위에 축하 표시를 계속 띄웁니다. 카드의 단추로 끄고 켤 수 있습니다.
+  bool congratsOn = true;
+
+  void toggleCongrats() {
+    congratsOn = !congratsOn;
+    notifyListeners();
+  }
   static const _tick = 16;
 
   /// 누르기 시작. [stampHoldMs] 동안 떼지 않으면 찍거나 지웁니다.
@@ -142,14 +146,8 @@ class RouteController extends ChangeNotifier with SafeNotifier {
         if (!was) {
           _flash(id);
           final total = stampCellsOf(k).length;
-          if (total > 0 && (stamps[k]?.length ?? 0) == total) {
-            congrats = true;
-            _congratsTimer?.cancel();
-            _congratsTimer = Timer(const Duration(seconds: 5), () {
-              congrats = false;
-              notifyListeners();
-            });
-          }
+          // 다 채운 순간에는 켜서 보여 줍니다(전에 껐더라도 새로 완주하면 다시 축하)
+          if (total > 0 && (stamps[k]?.length ?? 0) == total) congratsOn = true;
         }
       }
       notifyListeners();
@@ -183,7 +181,6 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   void dispose() {
     _holdTimer?.cancel();
     _freshTimer?.cancel();
-    _congratsTimer?.cancel();
     super.dispose();
   }
 

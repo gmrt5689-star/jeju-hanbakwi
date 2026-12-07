@@ -53,6 +53,8 @@ export const ROUTE_COPY_EN: typeof ROUTE_PAGE_COPY = {
     leftTime: "Time left",
     complete: "Full loop complete! 🎉",
     congrats: "Congratulations!",
+    mapCongratsOff: "Hide on map",
+    mapCongratsOn: "Show on map",
     completeBody: { olle: "You walked every Olle course. You went all the way around Jeju on foot!", bike: "You finished every section of the island bike loop. You went all the way around Jeju by bike!" },
     reset: "Clear all stamps",
     levels: ["Easy", "Moderate", "Hard"],

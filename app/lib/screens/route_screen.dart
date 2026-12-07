@@ -102,6 +102,10 @@ class RouteMap extends StatelessWidget {
   Widget build(BuildContext context) {
     final content = controller.content!;
     final b = content.bounds;
+    // 도장판을 다 채웠고 끄지 않았으면 지도에 축하 표시를 계속 띄웁니다.
+    final trailKey = trailOf(controller.topic);
+    final p = trailKey == null ? null : controller.stampProgressOf(trailKey);
+    final showMapCongrats = controller.congratsOn && p != null && p.total > 0 && p.count == p.total;
     // 위도 1도와 경도 1도의 실제 길이 비(제주 위도에서 약 0.84)를 맞춰 섬 모양이 눌리지 않게.
     final aspect = (b.maxLng - b.minLng) * 0.84 / (b.maxLat - b.minLat);
     return Semantics(
@@ -186,7 +190,7 @@ class RouteMap extends StatelessWidget {
                       // 올레·자전거 코스 번호(도장 자리)는 명소보다 위에, 크게
                       Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _TrailMarks(controller, marks, markAt)))),
                       // 도장판을 다 채웠을 때: 나타났다가 5초 뒤 사라지는 축하 표시
-                      if (controller.congrats && trailOf(controller.topic) != null)
+                      if (showMapCongrats)
                         Positioned.fill(
                           child: IgnorePointer(
                             child: Center(
@@ -1042,6 +1046,11 @@ class _TrailStamps extends StatelessWidget {
                   Text(k == 'bike' ? Brand.stampCompleteBike : Brand.stampCompleteOlle, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 2),
                   Text(Brand.stampComplete, style: TextStyle(fontWeight: FontWeight.w800, color: color)),
+                  TextButton(
+                    key: const ValueKey('congrats-toggle'),
+                    onPressed: c.toggleCongrats,
+                    child: Text(c.congratsOn ? Brand.stampMapCongratsOff : Brand.stampMapCongratsOn, style: const TextStyle(fontSize: 12)),
+                  ),
                 ]),
               ),
             ],

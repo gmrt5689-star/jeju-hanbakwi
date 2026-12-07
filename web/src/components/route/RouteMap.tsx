@@ -91,8 +91,8 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
   const stampTrail = trailsFor(topic)[0];
   // 꾹 눌러 찍기(지도 번호·칩 둘 다). 방금 찍은 칸은 도장이 번쩍 나타나고 선이 칠해집니다.
   const [fresh, setFresh] = useState<string | null>(null);
-  // 마지막 칸을 찍어 도장판이 다 차면 지도 위에 축하 글씨가 나왔다가 사라집니다(오른쪽 카드는 계속 남음).
-  const [congrats, setCongrats] = useState(false);
+  // 도장판이 다 차면 지도 위에 축하 글씨를 계속 띄워 둡니다(오른쪽 카드의 단추로 끄고 켤 수 있음).
+  const [showCongrats, setShowCongrats] = useState(true);
   const hold = useHoldPress((id) => {
     if (!stampTrail) return;
     const was = stampBook.stamps[stampTrail].includes(id);
@@ -100,10 +100,8 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
     if (!was) {
       setFresh(id);
       setTimeout(() => setFresh((f) => (f === id ? null : f)), 1200);
-      if (stampBook.stamps[stampTrail].length + 1 === stampBook.cellsOf(stampTrail).length) {
-        setCongrats(true);
-        setTimeout(() => setCongrats(false), 5000);
-      }
+      // 다 채운 순간에는 켜서 보여 줍니다(전에 껐더라도 새로 완주하면 다시 축하)
+      if (stampBook.stamps[stampTrail].length + 1 === stampBook.cellsOf(stampTrail).length) setShowCongrats(true);
     }
   });
   const orderOf = (id: string) => route.findIndex((s) => s.id === id);
@@ -289,8 +287,7 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
                   <path
                     key={id}
                     d={toPath(stampPath(k, id), id === t.loopLabel?.label)}
-                    pathLength={1}
-                    className={id === fresh ? "stamp-draw" : undefined}
+                    // 누르는 동안 이미 차오른 선이 그대로 남도록, 찍힌 뒤 다시 그리는 효과는 쓰지 않습니다
                     fill="none"
                     stroke={t.color}
                     strokeWidth={7}
@@ -459,9 +456,9 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
               );
             })}
           </g>
-          {/* 도장판을 다 채웠을 때: 나타났다가 5초 뒤 사라지는 축하 글씨 */}
-          {congrats && stampTrail && (
-            <g transform={`translate(${MAP_W / 2},${MAP_H / 2})`} className="congrats-fade" role="status" aria-label={C.stamps.congrats}>
+          {/* 도장판을 다 채웠을 때: 축하 글씨를 지도에 고정(끄고 켜기는 오른쪽 카드) */}
+          {showCongrats && stampTrail && stampBook.progressOf(stampTrail).count === stampBook.progressOf(stampTrail).total && (
+            <g transform={`translate(${MAP_W / 2},${MAP_H / 2})`} role="status" aria-label={C.stamps.congrats} style={{ pointerEvents: "none" }}>
               <g className="stamp-pop">
                 <rect x={-190} y={-44} width={380} height={88} rx={22} fill="white" stroke={TRAILS[stampTrail].color} strokeWidth={5} />
                 <text y={4} textAnchor="middle" fontSize={34} fontWeight={800} fill={TRAILS[stampTrail].color}>🎉 {C.stamps.congrats} 🎉</text>
@@ -484,6 +481,8 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
             onToggle={(id) => stampBook.toggle(stampTrail, id)}
             hold={hold}
             fresh={fresh}
+            mapCongrats={showCongrats}
+            onToggleMapCongrats={() => setShowCongrats((v) => !v)}
             onClear={() => stampBook.clear(stampTrail)}
           />
         )}

@@ -23,9 +23,12 @@ type Props = {
   hold: ReturnType<typeof useHoldPress>;
   /** 방금 찍은 칸(번쩍 효과) */
   fresh: string | null;
+  /** 지도 위 축하 표시를 보이는지, 끄고 켜는 함수 */
+  mapCongrats: boolean;
+  onToggleMapCongrats: () => void;
 };
 
-export function TrailStamps({ lang, k, cells, done, progress: p, onToggle, onClear, hold, fresh }: Props) {
+export function TrailStamps({ lang, k, cells, done, progress: p, onToggle, onClear, hold, fresh, mapCongrats, onToggleMapCongrats }: Props) {
   const COPY = routeCopy(lang).stamps;
   // 한국어는 기존 표기(4~5시간), 영어는 "4–5 h"
   const hrs = (h: [number, number]) => (lang === "ko" ? hoursText(h) : hoursRange(h, lang));
@@ -51,6 +54,9 @@ export function TrailStamps({ lang, k, cells, done, progress: p, onToggle, onCle
           <p className="text-lg font-extrabold" style={{ color }}>🎉 {COPY.congrats} 🎉</p>
           <p className="mt-0.5 text-xs font-semibold">{COPY.completeBody[k]}</p>
           <p className="mt-0.5 text-[11px] font-bold" style={{ color }}>{COPY.complete}</p>
+          <button type="button" onClick={onToggleMapCongrats} aria-pressed={mapCongrats} className="mt-1 rounded-pill border border-line bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-muted hover:text-ink">
+            {mapCongrats ? COPY.mapCongratsOff : COPY.mapCongratsOn}
+          </button>
         </div>
       )}
       <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] tabular-nums">

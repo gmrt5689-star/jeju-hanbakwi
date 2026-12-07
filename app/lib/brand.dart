@@ -18,6 +18,8 @@ class Brand {
   static const String trailLeftTime = '남은 시간';
   static const String stampComplete = '한 바퀴 완주! 🎉';
   static const String stampCongrats = '🎉 축하합니다! 🎉';
+  static const String stampMapCongratsOff = '지도의 축하 표시 끄기';
+  static const String stampMapCongratsOn = '지도에 축하 표시 켜기';
   static const String stampCompleteOlle = '올레길 모든 코스를 걸어서 완주했어요. 제주를 두 발로 한 바퀴 돌았어요!';
   static const String stampCompleteBike = '자전거 섬 일주 모든 구간을 완주했어요. 제주를 자전거로 한 바퀴 돌았어요!';
   static const String stampReset = '도장 모두 지우기';

@@ -455,6 +455,25 @@ void main() {
     c.dispose();
   });
 
+  testWidgets('RouteController: 마지막 칸을 꾹 눌러 다 채우면 축하 표시가 켜지고, 단추로 끄고 켤 수 있다', (tester) async {
+    final c = RouteController(api: ContentApi());
+    await tester.runAsync(c.load);
+    final ids = [for (final x in c.stampCellsOf('bike')) x.id];
+    for (final id in ids.take(ids.length - 1)) {
+      c.toggleStampOf('bike', id);
+    }
+    c.toggleCongrats(); // 미리 꺼 둠
+    expect(c.congratsOn, isFalse);
+    c.startHold('bike', ids.last);
+    await tester.pump(const Duration(milliseconds: 1300));
+    expect(c.stampProgressOf('bike').count, ids.length);
+    expect(c.congratsOn, isTrue); // 새로 완주하면 다시 켜짐
+    c.toggleCongrats();
+    expect(c.congratsOn, isFalse);
+    c.endHold();
+    c.dispose();
+  });
+
   test('RouteController: 도장을 찍고 지우면 저장소에 남고, 다시 켜면 읽어 온다', () async {
     final store = MemoryStampStore();
     final c = RouteController(api: ContentApi(), stampStore: store);
