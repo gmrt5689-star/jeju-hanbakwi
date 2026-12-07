@@ -42,7 +42,7 @@ const toDateInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${
 
 // mapOnly: 첫 화면 "권역별 지도" 용. 같은 지도에서 권역을 누르면 솟아오르는 것만 남기고, 제목·언어·취향 단추·오른쪽 패널·명소 고르기는 뺍니다.
 export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean; onRegionPick?: (id: RegionId, raised: boolean) => void } = {}) {
-  const { picked, toggle, clear, fromAirport, setFromAirport, optimize, setOptimize, returnHome, setReturnHome, when, setWhen, group, setGroup, topic, setTopic, region, pickRegion, move, route, legs, returnLeg, km, minutes, saved } = useRoutePlanner();
+  const { picked, toggle, clear, fromAirport, setFromAirport, optimize, setOptimize, returnHome, setReturnHome, when, setWhen, group, setGroup, topic, setTopic, region, pickRegion, move, setMoveChoice, route, legs, returnLeg, km, minutes, saved } = useRoutePlanner();
   // 권역을 누르면 솟아오르고(켜짐/꺼짐), 첫 화면에서는 켜질 때 그 권역 소개로 넘어가도록 알려 줍니다.
   const pick = (id: RegionId) => {
     pickRegion(id);
@@ -473,6 +473,18 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
             ))}
           </ul>
         </div>}
+        {/* 이동 수단: 고르면 구간 시간이 그에 맞게 다시 계산됩니다(공항에서 첫 장소까지와 돌아오는 길은 늘 차). */}
+        <div role="group" aria-label={C.moveTitle} className="space-y-1">
+          <p className="text-xs font-semibold text-muted">{C.moveTitle}</p>
+          <div className="grid grid-cols-3 gap-1">
+            {(["car", "walk", "bike"] as const).map((k) => (
+              <button key={k} type="button" aria-pressed={move === k} onClick={() => setMoveChoice(k)}
+                className={`rounded-pill border px-2 py-1.5 text-sm font-semibold ${move === k ? "border-primary bg-primary text-white" : "border-line bg-surface hover:bg-sand"}`}>
+                {C.moveNames[k]}
+              </button>
+            ))}
+          </div>
+        </div>
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" checked={fromAirport} onChange={(e) => setFromAirport(e.target.checked)} className="size-4 accent-primary" />
           <Plane size={15} className="text-primary" aria-hidden="true" />

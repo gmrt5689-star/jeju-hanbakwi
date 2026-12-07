@@ -241,6 +241,15 @@ void main() {
       expect(c.topic, isNull);
       expect(c.shown.every((s) => !s.extra || c.picked.contains(s.id)), isTrue);
     });
+
+  test('이동 수단을 고르면 그것으로, 주제를 바꾸면 주제 기준으로 돌아간다', () async {
+    final c = await loaded();
+    expect(c.move, 'car');
+    c.pickMove('bike');
+    expect(c.move, 'bike');
+    c.pickTopic('올레길');
+    expect(c.move, 'walk');
+  });
   });
 
   testWidgets('홈: 세 기능만 — 동선 짜기 → 음식 찾기 단추 → 육해공 먹거리 → 언어 걱정 없이, 예전 홈(날씨·추천·AI 카드)은 없다', (tester) async {

@@ -601,6 +601,12 @@ class _Options extends StatelessWidget {
       spacing: 8,
       runSpacing: 4,
       children: [
+        for (final m in const ['car', 'walk', 'bike'])
+          ChoiceChip(
+            label: Text(content.text('moveNames.$m')),
+            selected: c.move == m,
+            onSelected: (_) => c.pickMove(m),
+          ),
         FilterChip(
           label: Text(content.text('fromAirport')),
           selected: c.fromAirport,

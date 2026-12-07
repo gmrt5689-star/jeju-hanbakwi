@@ -66,7 +66,7 @@ export const ROADS: { name: string; points: LatLng[]; labelAt: number; label?: L
       [33.505, 126.535], [33.46, 126.57], [33.42, 126.6], [33.385, 126.62], [33.33, 126.6], [33.28, 126.575], [33.25, 126.565],
     ].map(([lat, lng]) => ({ lat, lng })),
     labelAt: 2,
-    label: { lat: 33.3849, lng: 126.6196, dy: 48, anchor: "middle" }, // 한라산(성판악) 이름 바로 밑
+    label: { lat: 33.3849, lng: 126.6196, dx: 24, dy: 64, anchor: "start" }, // 한라산(성판악) 이름과 안 겹치게 남동쪽
   },
   {
     name: "평화로",

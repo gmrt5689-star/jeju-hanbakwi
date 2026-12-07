@@ -34,7 +34,9 @@ export function useRoutePlanner() {
   // 지도에서 누른 권역: 그 권역이 솟아오르고 나머지는 흐려집니다. 취향 주제와는 하나만(둘 다 지도를 좁히니까).
   const [region, setRegion] = useState<RegionId | null>(null);
   // 올레길은 걷기, 자전거 섬 일주는 자전거 시간으로(공항에서 첫 장소까지와 돌아오는 길은 차)
-  const move = moveOf(topic);
+  // 이동 수단을 직접 고르면 그것으로, 안 골랐으면 주제에 맞게(주제를 바꾸면 다시 주제 기준으로)
+  const [moveChoice, setMoveChoice] = useState<Move | null>(null);
+  const move = moveChoice ?? moveOf(topic);
 
   const result = useMemo(() => {
     const spots = picked.map((id) => ROUTE_SPOTS.find((s) => s.id === id)).filter((s): s is RouteSpot => Boolean(s));
@@ -74,8 +76,11 @@ export function useRoutePlanner() {
     group,
     setGroup,
     topic,
+    moveChoice,
+    setMoveChoice,
     setTopic: (t: string | null) => {
       setTopic(t);
+      setMoveChoice(null);
       if (t) setRegion(null);
     },
     region,

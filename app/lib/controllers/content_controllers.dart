@@ -203,6 +203,7 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   /// 묶음을 다시 누르면 닫습니다. 묶음을 바꾸면 주제는 풀립니다.
   void pickGroup(String title) {
     group = group == title ? null : title;
+    moveChoice = null;
     topic = null;
     region = null;
     notifyListeners();
@@ -210,6 +211,7 @@ class RouteController extends ChangeNotifier with SafeNotifier {
 
   void pickTopic(String name) {
     topic = topic == name ? null : name;
+    moveChoice = null;
     region = null;
     notifyListeners();
   }
@@ -217,12 +219,21 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   /// 권역을 다시 누르면 닫습니다. 권역과 취향 주제는 한 번에 하나만(둘 다 지도를 좁히니까).
   void pickRegion(String id) {
     region = region == id ? null : id;
+    moveChoice = null;
     group = null;
     topic = null;
     notifyListeners();
   }
 
-  String get move => moveOf(topic);
+  /// 이동 수단을 직접 고르면 그것으로, 안 골랐으면 주제에 맞게(주제를 바꾸면 다시 주제 기준).
+  String? moveChoice;
+
+  String get move => moveChoice ?? moveOf(topic);
+
+  void pickMove(String m) {
+    moveChoice = m;
+    notifyListeners();
+  }
 
   /// 주제를 눌렀을 때 지도에 띄울 장소 id.
   /// 권역은 지도를 좁히지 않고, 다른 권역을 흐리게만 합니다(RouteMap 이 regionLook 으로).
