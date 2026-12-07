@@ -66,7 +66,7 @@ export const ROADS: { name: string; points: LatLng[]; labelAt: number; label?: L
       [33.505, 126.535], [33.46, 126.57], [33.42, 126.6], [33.385, 126.62], [33.33, 126.6], [33.28, 126.575], [33.25, 126.565],
     ].map(([lat, lng]) => ({ lat, lng })),
     labelAt: 2,
-    label: { lat: 33.3849, lng: 126.6196, dx: 24, dy: 64, anchor: "start" }, // 한라산(성판악) 이름과 안 겹치게 남동쪽
+    label: { lat: 33.3849, lng: 126.6196, dx: 0, dy: 55, anchor: "start" }, // 한라산(성판악) 이름의 "(성판악)" 바로 밑에서 시작(글씨·아이콘과 안 겹치게)
   },
   {
     name: "평화로",
@@ -292,10 +292,10 @@ export const SPOT_SCHEDULES: Record<string, Schedule> = {
   iho: { always: true, crowd: BEACH },
   dongmun: { open: "08:00", lastEntry: "21:00", crowd: crowdShape("attraction").map((c, h) => (h >= 18 && h <= 20 ? 3 : c)), note: "저녁 야시장 때 가장 붐벼요" },
   manjanggul: { open: "09:00", lastEntry: "17:00", closedNth: { nth: 1, weekday: 3 }, crowd: ATTR, note: "매월 첫째 수요일 쉬어요(예시)" },
-  // 아침 일찍 오를수록 붐빔(정상까지 왕복 8~9시간). 입산 마감은 계절마다 달라 동절기 기준 예시입니다.
-  hallasan: { open: "06:00", lastEntry: "12:00", crowd: ATTR.map((c, h) => (h >= 6 && h <= 9 ? 3 : h >= 10 && h <= 12 ? 2 : Math.min(c, 1))), note: "백록담 정상 코스는 탐방 예약이 필요해요(예시: 동절기 입산 마감)" },
+  // 아침 일찍 오를수록 붐빔(정상까지 왕복 8~9시간). 입산 마감은 계절마다 달라 하절기(4~9월)·동절기(10~3월)로 나눠 적은 예시입니다(한라산국립공원 안내 보도 기준, 방문 전 공식 확인).
+  hallasan: { open: "05:00", lastEntry: "12:30", winter: { lastEntry: "11:30" }, crowd: ATTR.map((c, h) => (h >= 6 && h <= 9 ? 3 : h >= 10 && h <= 12 ? 2 : Math.min(c, 1))), note: "백록담 정상 코스는 탐방 예약이 필요해요(예시: 하절기 4~9월 12:30 · 동절기 10~3월 11:30 입산 마감)" },
   // 관음사 코스: 성판악보다 가파르고 사람이 조금 적어요. 입산 마감은 같은 예시를 씁니다.
-  gwaneumsa: { open: "06:00", lastEntry: "12:00", crowd: ATTR.map((c, h) => (h >= 6 && h <= 9 ? 2 : Math.min(c, 1))), note: "백록담 정상 코스는 탐방 예약이 필요해요(예시: 동절기 입산 마감)" },
+  gwaneumsa: { open: "05:00", lastEntry: "12:30", winter: { lastEntry: "11:30" }, crowd: ATTR.map((c, h) => (h >= 6 && h <= 9 ? 2 : Math.min(c, 1))), note: "백록담 정상 코스는 탐방 예약이 필요해요(예시: 하절기 4~9월 12:30 · 동절기 10~3월 11:30 입산 마감)" },
   // 정상: 동절기 예시로 13:30 까지는 내려가기 시작해야 합니다(그 뒤엔 정상에 머물 수 없음).
   beophwan: { open: "08:00", lastEntry: "15:00", crowd: ATTR, note: "자격증 없이 체험 다이빙도 돼요. 파도가 높으면 쉬어요(예시)" },
   park981: { open: "09:00", lastEntry: "18:00", crowd: ATTR },
@@ -334,5 +334,5 @@ export const SPOT_SCHEDULES: Record<string, Schedule> = {
   bonte: { open: "10:00", lastEntry: "17:00", crowd: ATTR, note: "실내라 비 오는 날 가기 좋아요" },
   hellokitty: { open: "09:00", lastEntry: "17:00", crowd: ATTR, note: "실내라 비 오는 날 가기 좋아요" },
   snoopy: { open: "09:00", lastEntry: "17:00", crowd: ATTR },
-  baengnokdam: { open: "06:00", lastEntry: "13:30", crowd: ATTR.map((c, h) => (h >= 10 && h <= 13 ? 3 : Math.min(c, 1))), note: "탐방 예약 필요. 정상에서는 13:30(동절기 예시)부터 내려가야 해요" },
+  baengnokdam: { open: "05:00", lastEntry: "14:30", winter: { lastEntry: "13:30" }, crowd: ATTR.map((c, h) => (h >= 10 && h <= 13 ? 3 : Math.min(c, 1))), note: "탐방 예약 필요. 정상에서는 하절기 14:30 · 동절기 13:30(예시)부터 내려가야 해요" },
 };

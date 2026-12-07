@@ -538,6 +538,7 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
                           <span className="rounded-pill px-1.5 py-0.5 font-bold text-white" style={{ background: STATE_COLOR[st.state] }}>
                             {lang === "ko" ? st.message : statusText(st, SPOT_SCHEDULES[s.id], lang)}
                           </span>
+                          <span className="text-muted">{lang === "ko" ? "(예시)" : "(sample)"}</span>
                           {st.crowd !== null && <span className="text-muted">· {crowdLabel(st.crowd, lang)}</span>}
                           {note && <span className="w-full text-muted">※ {tr(note, lang)}</span>}
                         </p>

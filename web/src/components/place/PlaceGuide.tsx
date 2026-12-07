@@ -116,6 +116,7 @@ export function PlaceGuide({ id, initialLang }: { id: string; initialLang?: stri
           ) : (
             <p className="font-semibold">
               {schedule.open} ~ · {ui.lastEntry} {schedule.lastEntry}
+              {schedule.winter && ` (☀ 4–9 · ${schedule.lastEntry} / ❄ 10–3 · ${schedule.winter.lastEntry ?? schedule.lastEntry})`}
             </p>
           )}
           {schedule.closedNth && <p className="text-alert">{ui.dayoffRule(schedule.closedNth.nth, schedule.closedNth.weekday)}</p>}

@@ -6,6 +6,7 @@ export type Schedule = {
   always?: boolean; // 언제든 갈 수 있는 곳(해변·포구 등)
   open?: string; // "09:00"
   lastEntry?: string; // 마지막 입장 "17:00"
+  winter?: { open?: string; lastEntry?: string }; // 동절기(10~3월)에만 다른 시간
   closedWeekdays?: number[]; // 0=일 ~ 6=토, 매주 쉬는 요일
   closedNth?: { nth: number; weekday: number }; // 예) 매월 첫째(1) 월요일(1)
   crowd: number[]; // 0~23시 붐빔 정도 0 한산 · 1 보통 · 2 붐빔 · 3 매우 붐빔
@@ -19,6 +20,14 @@ const toMin = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
   return h * 60 + m;
 };
+
+/** 동절기(10~3월) 여부. 한라산처럼 계절마다 입산 시간이 다른 곳에 씁니다. */
+export const isWinter = (date: Date) => date.getMonth() >= 9 || date.getMonth() <= 2;
+
+/** 그 날짜에 적용되는 운영 시간(동절기 값이 있으면 덮어씀). */
+export function hoursOf(s: Schedule, date: Date): { open?: string; lastEntry?: string } {
+  return isWinter(date) && s.winter ? { open: s.winter.open ?? s.open, lastEntry: s.winter.lastEntry ?? s.lastEntry } : { open: s.open, lastEntry: s.lastEntry };
+}
 
 /** 그날이 휴무일인지: 매주 쉬는 요일이거나, "매월 n번째 ○요일" 에 해당하면 휴무. */
 export function isDayOff(s: Schedule, date: Date): boolean {
@@ -40,12 +49,13 @@ export function statusAt(s: Schedule, date: Date): Status {
   if (s.always) return { state: "open", crowd, message: "언제든 갈 수 있어요" };
   if (isDayOff(s, date)) return { state: "dayoff", crowd: null, message: "휴무일이에요" };
   const now = date.getHours() * 60 + date.getMinutes();
-  const open = toMin(s.open ?? "00:00");
-  const last = toMin(s.lastEntry ?? "23:59");
-  if (now < open) return { state: "before", crowd: null, message: `${s.open}에 열어요` };
-  if (now > last) return { state: "after", crowd: null, message: `입장 마감 (${s.lastEntry})` };
-  if (last - now <= CLOSING_SOON_MIN) return { state: "closing", crowd, message: `곧 입장 마감 (${s.lastEntry})` };
-  return { state: "open", crowd, message: `입장 가능 (마지막 입장 ${s.lastEntry})` };
+  const h = hoursOf(s, date);
+  const open = toMin(h.open ?? "00:00");
+  const last = toMin(h.lastEntry ?? "23:59");
+  if (now < open) return { state: "before", crowd: null, message: `${h.open}에 열어요` };
+  if (now > last) return { state: "after", crowd: null, message: `입장 마감 (${h.lastEntry})` };
+  if (last - now <= CLOSING_SOON_MIN) return { state: "closing", crowd, message: `곧 입장 마감 (${h.lastEntry})` };
+  return { state: "open", crowd, message: `입장 가능 (마지막 입장 ${h.lastEntry})` };
 }
 
 export const CROWD_LABEL = ["한산", "보통", "붐빔", "매우 붐빔"];

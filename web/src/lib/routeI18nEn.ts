@@ -149,7 +149,7 @@ export const ROUTE_EN: Record<string, string> = {
   "봄(3월) 들불축제 때 아주 붐벼요": "Very crowded during the Fire Festival in spring (March)",
   "저녁 야시장 때 가장 붐벼요": "Busiest during the evening night market",
   "매월 첫째 수요일 쉬어요(예시)": "Closed on the first Wednesday of every month (example)",
-  "백록담 정상 코스는 탐방 예약이 필요해요(예시: 동절기 입산 마감)": "The Baengnokdam summit trail requires a hiking reservation (example: winter entry cut-off)",
+  "백록담 정상 코스는 탐방 예약이 필요해요(예시: 하절기 4~9월 12:30 · 동절기 10~3월 11:30 입산 마감)": "The Baengnokdam summit trail requires a hiking reservation (example: entry cut-off 12:30 in summer Apr–Sep, 11:30 in winter Oct–Mar)",
   "자격증 없이 체험 다이빙도 돼요. 파도가 높으면 쉬어요(예시)": "Try-dives are possible without a license. Closed when the waves are high (example).",
   "철마다 꽃이 바뀌어요: 봄 매화, 여름 수국, 가을 핑크뮬리(예시)": "Flowers change with the seasons: plum blossoms in spring, hydrangeas in summer, pink muhly in autumn (example)",
   "3~4월 유채꽃이 필 때 축제와 걷기대회가 열려요(예시)": "A festival and walking event are held when the canola flowers bloom in March–April (example)",
@@ -164,7 +164,7 @@ export const ROUTE_EN: Record<string, string> = {
   "3월 말~4월 초 벚꽃 축제가 열려요(예시)": "A cherry blossom festival is held from late March to early April (example)",
   "3~4월 유채꽃이 펴요(예시)": "Canola flowers bloom in March–April (example)",
   "감귤 따기는 겨울(11~1월)에만 해요(예시)": "Tangerine picking is only in winter (November–January) (example)",
-  "탐방 예약 필요. 정상에서는 13:30(동절기 예시)부터 내려가야 해요": "Hiking reservation required. You must start heading down from the summit by 13:30 (winter example).",
+  "탐방 예약 필요. 정상에서는 하절기 14:30 · 동절기 13:30(예시)부터 내려가야 해요": "Hiking reservation required. You must start heading down from the summit by 14:30 in summer and 13:30 in winter (example).",
   "QR 길 안내 보기 · 5개 언어": "View QR trail guide · 5 languages",
   "QR 안내 보기": "View QR guide",
   "코스별 거리·시간은 안내 자료의 보통 값(3·15코스는 A 기준)이에요. 실제는 걸음과 날씨에 따라 달라요.":

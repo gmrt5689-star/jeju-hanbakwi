@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crowdShape, isDayOff, statusAt, type Schedule } from "./openStatus";
+import { crowdShape, hoursOf, isDayOff, statusAt, type Schedule } from "./openStatus";
 
 // 2026-12-07 은 월요일(첫째 월요일), 2026-12-14 는 둘째 월요일
 const at = (d: string, hm: string) => new Date(`${d}T${hm}:00`);
@@ -48,5 +48,19 @@ describe("붐빔 모양", () => {
       expect(c).toHaveLength(24);
       expect(c.every((x) => x >= 0 && x <= 3)).toBe(true);
     }
+  });
+});
+
+describe("동절기·하절기 입산 시간", () => {
+  const halla: Schedule = { open: "05:00", lastEntry: "12:30", winter: { lastEntry: "11:30" }, crowd: crowdShape("attraction") };
+  it("하절기(7월) 12:00 에는 입산할 수 있다", () => {
+    expect(statusAt(halla, new Date("2026-07-15T12:00:00")).state).toBe("closing");
+  });
+  it("동절기(12월) 12:00 에는 이미 마감이다", () => {
+    expect(statusAt(halla, new Date("2026-12-15T12:00:00")).state).toBe("after");
+  });
+  it("경계: 3월은 동절기, 4월은 하절기", () => {
+    expect(hoursOf(halla, new Date("2026-03-31T10:00:00")).lastEntry).toBe("11:30");
+    expect(hoursOf(halla, new Date("2026-04-01T10:00:00")).lastEntry).toBe("12:30");
   });
 });
