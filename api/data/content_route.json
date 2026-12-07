@@ -1413,7 +1413,7 @@
    "id": "osulloc",
    "name": "오설록 녹차밭",
    "region": "west",
-   "emoji": "🍵",
+   "emoji": "🌱",
    "lat": 33.3058,
    "lng": 126.2895
   },
@@ -1429,7 +1429,7 @@
    "id": "cheonjiyeon",
    "name": "천지연폭포",
    "region": "south",
-   "emoji": "💦",
+   "emoji": "🌊",
    "lat": 33.2447,
    "lng": 126.5594,
    "label": "left"
@@ -1495,7 +1495,7 @@
    "id": "iho",
    "name": "이호테우 해변",
    "region": "city",
-   "emoji": "🐴",
+   "emoji": "🏖️",
    "lat": 33.4977,
    "lng": 126.4527
   },

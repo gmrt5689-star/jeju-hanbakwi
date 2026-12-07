@@ -193,9 +193,9 @@ export const ROUTE_SPOTS: RouteSpot[] = [
   { id: "bijarim", name: "비자림", region: "east", emoji: "🌲", lat: 33.4887, lng: 126.8095 },
   { id: "suwolbong", name: "수월봉", region: "west", emoji: "🌅", lat: 33.2952, lng: 126.1638 },
   { id: "sanbangsan", name: "산방산", region: "west", emoji: "⛰️", lat: 33.2389, lng: 126.311 },
-  { id: "osulloc", name: "오설록 녹차밭", region: "west", emoji: "🍵", lat: 33.3058, lng: 126.2895 },
+  { id: "osulloc", name: "오설록 녹차밭", region: "west", emoji: "🌱", lat: 33.3058, lng: 126.2895 },
   { id: "panpo", name: "판포포구", region: "west", emoji: "🤿", lat: 33.3667, lng: 126.203 },
-  { id: "cheonjiyeon", name: "천지연폭포", region: "south", emoji: "💦", lat: 33.2447, lng: 126.5594, label: "left" },
+  { id: "cheonjiyeon", name: "천지연폭포", region: "south", emoji: "🌊", lat: 33.2447, lng: 126.5594, label: "left" },
   { id: "jusangjeolli", name: "주상절리", region: "south", emoji: "🪨", lat: 33.2378, lng: 126.4253 },
   { id: "saeyeongyo", name: "새연교", region: "south", emoji: "🌉", lat: 33.2387, lng: 126.5604 },
   { id: "soesokkak", name: "쇠소깍", region: "south", emoji: "🛶", lat: 33.2522, lng: 126.6228 },
@@ -204,7 +204,7 @@ export const ROUTE_SPOTS: RouteSpot[] = [
   // 금오름(한림)·새별오름(애월)은 행정구역으로는 제주시지만, 위치가 서쪽이라 서부 권역에 넣습니다.
   { id: "geumoreum", name: "금오름", region: "west", emoji: "🌿", lat: 33.355, lng: 126.307 },
   { id: "saebyeol", name: "새별오름", region: "west", emoji: "🌄", lat: 33.366, lng: 126.357, label: "top" },
-  { id: "iho", name: "이호테우 해변", region: "city", emoji: "🐴", lat: 33.4977, lng: 126.4527 },
+  { id: "iho", name: "이호테우 해변", region: "city", emoji: "🏖️", lat: 33.4977, lng: 126.4527 },
   { id: "dongmun", name: "동문재래시장", region: "city", emoji: "🛍️", lat: 33.5127, lng: 126.5283 },
   { id: "manjanggul", name: "만장굴", region: "city", emoji: "🕳️", lat: 33.5283, lng: 126.7714, label: "top" },
   // 한라산은 정상(백록담) 대신 차로 가는 들머리인 성판악 탐방안내소에 점을 찍습니다.
