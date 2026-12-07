@@ -116,5 +116,5 @@
 | `web/public/photos/jeju-path-riders.jpg` | 돌담 옆 길을 걷고 자전거 타는 사람들 | Korea.net / KOCIS | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:KOCIS_Trip_to_Jeju_Island_and_Seoul_(6278677939).jpg) · 너비 700px 미리보기 |
 | `web/public/photos/jeju-coast-kocis.jpg` | 제주 바닷가 검은 바위와 바다 | Korea.net / KOCIS | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:KOCIS_Trip_to_Jeju_Island_and_Seoul_(6278636399).jpg) · 너비 700px 미리보기 |
 | `web/public/photos/halla-gwaneumsa.jpg` | 눈 덮인 한라산 탐방로(관음사 권역 소개) | Emilynoh | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Halla_mountain_winter_trail.jpg) · 너비 960px 미리보기 |
-| `web/public/photos/halla-seongpanak.jpg` | 한라산 북쪽 야영장 풍경(성판악 권역 소개) | gary4now | CC BY 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Hallasan_northern_campground_-_panoramio.jpg) · 너비 960px 미리보기 |
+| `web/public/photos/halla-seongpanak-stairs.jpg` | 한라산 숲 속 나무 계단 탐방로(성판악 권역 소개, 사용자가 고른 사진) | Basile Morin | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Wooden_staircase_along_Yeongsil_Trail_with_the_mountains_of_Hallasan_Park_Jeju_Island_South_Korea.jpg) · 너비 960px 미리보기 |
 | `web/public/photos/halla-baengnokdam.jpg` | 백록담 | Sadopaul | CC BY 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Baengnokdam_(2025-01)_3.jpg) · 너비 960px 미리보기 |

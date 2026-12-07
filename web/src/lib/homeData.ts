@@ -375,10 +375,10 @@ export const HALLASAN_SPOTS: WestSpot[] = [
     title: "성판악 탐방로",
     place: "1131번 도로변 (동쪽 코스)",
     photo: {
-      src: "/photos/halla-seongpanak.jpg",
-      alt: "한라산 북쪽 야영장 일대의 숲과 하늘 풍경",
-      credit: "gary4now · CC BY 3.0",
-      sourceUrl: "https://commons.wikimedia.org/wiki/File:Hallasan_northern_campground_-_panoramio.jpg",
+      src: "/photos/halla-seongpanak-stairs.jpg",
+      alt: "한라산 국립공원의 산봉우리를 배경으로 숲 사이로 이어진 나무 계단 탐방로",
+      credit: "Basile Morin · CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Wooden_staircase_along_Yeongsil_Trail_with_the_mountains_of_Hallasan_Park_Jeju_Island_South_Korea.jpg",
     },
     scenery:
       "백록담까지 9.6km로 가장 긴 대신 경사가 완만해 가장 많이들 오르는 길이에요. 숲길을 지나 정상 가까이에서야 탁 트인 풍경이 열려요. 정상은 사전 예약이 필요해요.",
