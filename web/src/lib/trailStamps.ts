@@ -20,6 +20,22 @@ export function stampPath(k: TrailKey, id: string): LatLng[] {
   const i = t.marks.findIndex((m) => m.label === id);
   return i < 0 ? [] : [t.marks[i], t.marks[(i + 1) % t.marks.length]];
 }
+/**
+ * 지도 번호 밑에 작게 붙이는 장소 줄임말: 괄호 안은 빼고, 한국어는 앞 3글자, 영어는 첫 낱말.
+ * 공식 이름이 길어 지도에서 겹치므로 앞부분만 보여 줍니다.
+ */
+export function shortPlace(name: string, lang: "ko" | "en"): string {
+  const base = name.replace(/\(.*?\)/g, "").trim();
+  return lang === "en" ? base.split(/\s+/)[0] : Array.from(base).slice(0, 3).join("");
+}
+
+/** 지도 글씨: 출발→도착 줄임말 한 줄. 출발=도착(우도 1-1코스)이면 이름 하나만. */
+export function legCaption(from: string, to: string, lang: "ko" | "en"): string {
+  const a = shortPlace(from, lang);
+  const b = shortPlace(to, lang);
+  return a === b ? a : `${a}→${b}`;
+}
+
 /** 도장 칸: id 는 시작 도장의 번호(올레 "1"…"21", "1-1" / 자전거 "①"…"⑩"). */
 export type StampCell = { id: string; label: string; from: string; to: string } & TrailLeg;
 

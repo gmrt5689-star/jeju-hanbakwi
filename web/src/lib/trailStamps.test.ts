@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { holdRatio, hoursText, parseStamps, STAMP_HOLD_MS, stampCells, stampPath, stampProgress, toggleStamp } from "./trailStamps";
+import { holdRatio, hoursText, legCaption, parseStamps, shortPlace, STAMP_HOLD_MS, stampCells, stampPath, stampProgress, toggleStamp } from "./trailStamps";
 
 describe("도장 칸", () => {
   it("올레는 21코스(339.3km) + 우도 1-1(13.2km) = 352.5km(공식 거리)", () => {
@@ -95,5 +95,20 @@ describe("코스 난이도(제주올레 공식 ★)", () => {
     expect(bike.every((c) => c.level && c.level >= 1 && c.level <= 3)).toBe(true);
     expect(bike.find((c) => c.id === "④")?.level).toBe(3); // 송악산 → 법환(중문 언덕)
     expect(bike.filter((c) => c.level === 2).map((c) => c.id)).toEqual(["⑤", "⑥"]);
+  });
+});
+
+describe("지도 글씨(출발→도착 줄임말)", () => {
+  it("한국어는 앞 3글자, 괄호 안은 뺌", () => {
+    expect(shortPlace("시흥초등학교", "ko")).toBe("시흥초");
+    expect(shortPlace("다락쉼터(애월)", "ko")).toBe("다락쉼");
+    expect(legCaption("시흥초등학교", "광치기해변", "ko")).toBe("시흥초→광치기");
+  });
+  it("영어는 첫 낱말, 출발=도착(우도 1-1)이면 하나만", () => {
+    expect(legCaption("Siheung Elementary School", "Gwangchigi Beach", "en")).toBe("Siheung→Gwangchigi");
+    expect(legCaption("우도", "우도", "ko")).toBe("우도");
+  });
+  it("올레 21코스까지 모든 칸에 글씨가 만들어진다", () => {
+    for (const c of stampCells("olle")) expect(legCaption(c.from, c.to, "ko").length).toBeGreaterThan(0);
   });
 });

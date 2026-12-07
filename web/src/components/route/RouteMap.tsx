@@ -12,7 +12,7 @@ import { ThemePicker } from "@/components/route/ThemePicker";
 import { TrailStamps } from "@/components/route/TrailStamps";
 import { useTrailStamps } from "@/hooks/useTrailStamps";
 import { useHoldPress } from "@/hooks/useHoldPress";
-import { stampPath } from "@/lib/trailStamps";
+import { legCaption, stampPath } from "@/lib/trailStamps";
 import { focusIds, regionLook, roadsFor, shownSpots, trailsFor } from "@/lib/routeTheme";
 import { aboutMinutes, crowdLabel, pickRouteLang, routeCopy, spotName, tr, type RouteLang } from "@/lib/routeI18n";
 import { statusText } from "@/lib/placeI18n";
@@ -91,6 +91,8 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
   const stampTrail = trailsFor(topic)[0];
   // 꾹 눌러 찍기(지도 번호·칩 둘 다). 방금 찍은 칸은 도장이 번쩍 나타나고 선이 칠해집니다.
   const [fresh, setFresh] = useState<string | null>(null);
+  // 마지막 칸을 찍어 도장판이 다 차면 지도 위에 축하 글씨가 나왔다가 사라집니다(오른쪽 카드는 계속 남음).
+  const [congrats, setCongrats] = useState(false);
   const hold = useHoldPress((id) => {
     if (!stampTrail) return;
     const was = stampBook.stamps[stampTrail].includes(id);
@@ -98,6 +100,10 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
     if (!was) {
       setFresh(id);
       setTimeout(() => setFresh((f) => (f === id ? null : f)), 1200);
+      if (stampBook.stamps[stampTrail].length + 1 === stampBook.cellsOf(stampTrail).length) {
+        setCongrats(true);
+        setTimeout(() => setCongrats(false), 5000);
+      }
     }
   });
   const orderOf = (id: string) => route.findIndex((s) => s.id === id);
@@ -423,10 +429,31 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
                   <text y={5} textAnchor="middle" fontSize={14} fontWeight={800} fill={stamped ? "white" : color}>
                     {m.label}
                   </text>
+                  {/* 이 번호에서 시작하는 코스·구간: 출발→도착 줄임말과 길이(공식 거리) */}
+                  {(() => {
+                    const cell = stampBook.cellsOf(k).find((c) => c.id === m.label);
+                    if (!cell) return null;
+                    return (
+                      <text textAnchor="middle" fontSize={8.5} fontWeight={700} fill="var(--color-ink)" stroke="white" strokeWidth={2.5} paintOrder="stroke" style={{ pointerEvents: "none" }} aria-hidden="true">
+                        <tspan x={0} y={r + 12}>{legCaption(tr(cell.from, lang), tr(cell.to, lang), lang)}</tspan>
+                        <tspan x={0} y={r + 22} fill={color}>{cell.km}km</tspan>
+                      </text>
+                    );
+                  })()}
                 </g>
               );
             })}
           </g>
+          {/* 도장판을 다 채웠을 때: 나타났다가 5초 뒤 사라지는 축하 글씨 */}
+          {congrats && stampTrail && (
+            <g transform={`translate(${MAP_W / 2},${MAP_H / 2})`} className="congrats-fade" role="status" aria-label={C.stamps.congrats}>
+              <g className="stamp-pop">
+                <rect x={-190} y={-44} width={380} height={88} rx={22} fill="white" stroke={TRAILS[stampTrail].color} strokeWidth={5} />
+                <text y={4} textAnchor="middle" fontSize={34} fontWeight={800} fill={TRAILS[stampTrail].color}>🎉 {C.stamps.congrats} 🎉</text>
+                <text y={30} textAnchor="middle" fontSize={14} fontWeight={700} fill="var(--color-ink)">{C.stamps.complete}</text>
+              </g>
+            </g>
+          )}
         </svg>
       </div>
 
