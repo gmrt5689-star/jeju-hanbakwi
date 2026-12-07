@@ -56,8 +56,8 @@ void markTests() {
 }
 
 void legColorTests() {
-  test('구간이 2개 이하면 기본색, 3개 이상이면 구간마다 다른 색(6개 뒤에는 처음부터)', () {
-    expect([0, 1].map((i) => legColorIndex(i, 2)), [0, 0]);
+  test('구간이 하나뿐이면 기본색, 2개 이상이면 구간마다 다른 색(6개 뒤에는 처음부터)', () {
+    expect([0].map((i) => legColorIndex(i, 1)), [0]);
     expect([for (var i = 0; i < 7; i++) legColorIndex(i, 7)], [0, 1, 2, 3, 4, 5, 0]);
   });
 

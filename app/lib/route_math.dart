@@ -398,9 +398,9 @@ String? trailGuideUrl(String webUrl, String? topic) {
   return key == null ? null : '$webUrl/trail/$key';
 }
 
-/// 동선에 구간이 많으면(3개 이상) 구간마다 색을 바꿉니다. 색 번호(0부터), 구간이 적으면 늘 0(기본색). 웹 route.ts 의 legColorIndex 와 같게.
+/// 동선 순서(구간)마다 색을 바꿉니다. 색 번호(0부터), 구간이 하나뿐이면 0(기본색). 웹 route.ts 의 legColorIndex 와 같게.
 const legColors = 6;
-int legColorIndex(int leg, int totalLegs) => totalLegs >= 3 ? leg % legColors : 0;
+int legColorIndex(int leg, int totalLegs) => totalLegs >= 2 ? leg % legColors : 0;
 
 /// 점들을 가는 방향의 오른쪽으로 d 만큼 옮긴 점들(화면 좌표). 같은 길을 다시 지나는 점선을 실선 곁에 나란히 그리려고. 웹 route.ts 의 offsetRight 와 같게.
 List<Offset> offsetRight(List<Offset> points, double d) {

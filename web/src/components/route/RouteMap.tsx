@@ -18,7 +18,7 @@ import { aboutMinutes, crowdLabel, pickRouteLang, routeCopy, spotName, tr, type 
 import { statusText } from "@/lib/placeI18n";
 import { statusAt, type OpenState } from "@/lib/openStatus";
 import { markOverlaps, RING, roadPath } from "@/lib/roadRoute";
-import { legArrows, project, splitMinutes, spreadApart, type LatLng, type Leg } from "@/lib/route";
+import { legArrows, legColorIndex, project, splitMinutes, spreadApart, type LatLng, type Leg } from "@/lib/route";
 import { AIRPORT, COASTLINE, FERRY, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, REGION_SHAPE, RING_ROAD_NAME, type RegionId, ROADS, ROUTE_REGIONS, SPOT_SCHEDULES, TRAILS } from "@/lib/routeData";
 
 const xy = (p: LatLng) => project(p, MAP_BOUNDS, MAP_W, MAP_H);
@@ -63,6 +63,8 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
   // 지도에 그을 선 조각: 차(주황)와 배(파랑). 섬으로 가는 구간은 항구에서 차 → 배로 나뉩니다.
   // 한라산 정상은 들머리(성판악)에서 차 → 걷기(초록 점선)로 나뉩니다.
   const segments: { a: LatLng; b: LatLng; ferry: boolean; hike?: boolean }[] = [];
+  const legOfSeg: number[] = []; // segments[k] 가 몇 번째 구간(누른 곳에서 다음 곳까지)인지
+  let legNo = 0;
   route.forEach((s, i) => {
     const prev = i ? route[i - 1] : start;
     const leg = legTo(i);
@@ -74,6 +76,8 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
       if (s.ferry) segments.push({ a: prev, b: leg.via, ferry: false }, { a: leg.via, b: s, ferry: true });
       else segments.push({ a: prev, b: leg.via, ferry: true }, { a: leg.via, b: s, ferry: false });
     } else segments.push({ a: prev, b: s, ferry: false });
+    while (legOfSeg.length < segments.length) legOfSeg.push(legNo);
+    legNo++;
   });
   // 공항으로 돌아오는 구간
   const lastStop = route[route.length - 1];
@@ -81,7 +85,14 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
     if (returnLeg.hike && returnLeg.via) segments.push({ a: lastStop, b: returnLeg.via, ferry: false, hike: true }, { a: returnLeg.via, b: AIRPORT, ferry: false });
     else if (returnLeg.ferry && returnLeg.via) segments.push({ a: lastStop, b: returnLeg.via, ferry: true }, { a: returnLeg.via, b: AIRPORT, ferry: false });
     else segments.push({ a: lastStop, b: AIRPORT, ferry: false });
+    while (legOfSeg.length < segments.length) legOfSeg.push(legNo);
+    legNo++;
   }
+  // 구간이 3개 이상이면 동선 순서마다 선 색을 바꿉니다(0번은 기본 주황).
+  const legStroke = (k: number) => {
+    const n = legColorIndex(legOfSeg[k], legNo);
+    return n === 0 ? "var(--color-primary)" : `var(--route-${n + 1})`;
+  };
   const usesFerry = segments.some((g) => g.ferry);
   // 차·자전거로 가는 땅 구간은 그려 둔 큰길을 따라(배·한라산 걷기는 곧장). 앞서 지난 길을 다시 지나는 부분은 따로 표시합니다.
   const alongPaths = segments.map((g) => (g.ferry || g.hike ? [g.a, g.b] : roadPath(g.a, g.b)));
@@ -330,7 +341,7 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
               <g key={`${i}-${j}`} fill="none" strokeLinejoin="round" strokeLinecap="round">
                 <path
                   d={toPath(run.pts)}
-                  stroke={g.hike ? "var(--color-secondary)" : g.ferry ? "var(--chart-domestic)" : "var(--color-primary)"}
+                  stroke={g.hike ? "var(--color-secondary)" : g.ferry ? "var(--chart-domestic)" : legStroke(i)}
                   strokeWidth={4}
                   strokeDasharray={g.hike ? "2 6" : g.ferry ? "4 7" : run.overlap ? undefined : "10 8"}
                 />

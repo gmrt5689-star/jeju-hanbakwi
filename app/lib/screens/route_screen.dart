@@ -606,7 +606,7 @@ class _MapPainter extends CustomPainter {
     final drawn = routeRuns(c, content);
     for (var k = 0; k < drawn.runs.length; k++) {
       final routePaint = Paint()
-        ..color = AppColors.primary
+        ..color = AppColors.routeLegs[legColorIndex(drawn.legOf[k], drawn.legs)]
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeJoin = StrokeJoin.round;

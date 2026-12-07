@@ -208,10 +208,10 @@ export function legArrows(points: { x: number; y: number }[], closed: boolean): 
   return out;
 }
 
-/** 동선에 구간이 많으면(3개 이상) 구간마다 색을 바꿉니다. 색 번호(0부터)를 돌려줍니다. 구간이 적으면 늘 0(기본색). */
+/** 동선 순서(구간)마다 색을 바꿉니다. 색 번호(0부터)를 돌려줍니다. 구간이 하나뿐이면 0(기본색). */
 export const LEG_COLORS = 6;
 export function legColorIndex(leg: number, totalLegs: number): number {
-  return totalLegs >= 3 ? leg % LEG_COLORS : 0;
+  return totalLegs >= 2 ? leg % LEG_COLORS : 0;
 }
 
 /**

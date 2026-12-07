@@ -233,10 +233,10 @@ describe("길 방향 화살표", () => {
 
 import { legColorIndex } from "./route";
 describe("legColorIndex: 구간이 많으면 구간마다 색을 바꾼다", () => {
-  it("구간이 2개 이하면 늘 기본색(0)", () => {
-    expect([0, 1].map((i) => legColorIndex(i, 2))).toEqual([0, 0]);
+  it("구간이 하나뿐이면 기본색(0)", () => {
+    expect([0].map((i) => legColorIndex(i, 1))).toEqual([0]);
   });
-  it("3개 이상이면 구간마다 다른 색, 6개를 넘으면 처음부터 다시", () => {
+  it("2개 이상이면 구간마다 다른 색, 6개를 넘으면 처음부터 다시", () => {
     expect([0, 1, 2, 3, 4, 5, 6].map((i) => legColorIndex(i, 7))).toEqual([0, 1, 2, 3, 4, 5, 0]);
   });
 });
