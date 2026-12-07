@@ -1364,7 +1364,7 @@
    "id": "seopjikoji",
    "name": "섭지코지",
    "region": "east",
-   "emoji": "🌊",
+   "emoji": "🏞️",
    "lat": 33.424,
    "lng": 126.9306
   },
@@ -1429,7 +1429,7 @@
    "id": "cheonjiyeon",
    "name": "천지연폭포",
    "region": "south",
-   "emoji": "💧",
+   "emoji": "💦",
    "lat": 33.2447,
    "lng": 126.5594,
    "label": "left"
@@ -1478,7 +1478,7 @@
    "id": "geumoreum",
    "name": "금오름",
    "region": "west",
-   "emoji": "⛰️",
+   "emoji": "🌿",
    "lat": 33.355,
    "lng": 126.307
   },
@@ -1511,7 +1511,7 @@
    "id": "manjanggul",
    "name": "만장굴",
    "region": "city",
-   "emoji": "🦇",
+   "emoji": "🕳️",
    "lat": 33.5283,
    "lng": 126.7714,
    "label": "top"

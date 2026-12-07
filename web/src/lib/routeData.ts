@@ -187,7 +187,7 @@ export const TRAIL = { trailhead: { lat: 33.3849, lng: 126.6196 }, upMinutes: 27
 export const ROUTE_SPOTS: RouteSpot[] = [
   { id: "seongsan", name: "성산일출봉", region: "east", emoji: "🌋", lat: 33.4581, lng: 126.9425, label: "left" },
   { id: "udo", name: "우도", region: "east", emoji: "🏝️", lat: 33.5003, lng: 126.955, ferry: true },
-  { id: "seopjikoji", name: "섭지코지", region: "east", emoji: "🌊", lat: 33.424, lng: 126.9306 },
+  { id: "seopjikoji", name: "섭지코지", region: "east", emoji: "🏞️", lat: 33.424, lng: 126.9306 },
   { id: "aquaplanet", name: "아쿠아플라넷", region: "east", emoji: "🐠", lat: 33.433, lng: 126.9273, label: "left" },
   { id: "pyoseon", name: "표선해수욕장", region: "east", emoji: "🏖️", lat: 33.3266, lng: 126.8389 },
   { id: "bijarim", name: "비자림", region: "east", emoji: "🌲", lat: 33.4887, lng: 126.8095 },
@@ -195,18 +195,18 @@ export const ROUTE_SPOTS: RouteSpot[] = [
   { id: "sanbangsan", name: "산방산", region: "west", emoji: "⛰️", lat: 33.2389, lng: 126.311 },
   { id: "osulloc", name: "오설록 녹차밭", region: "west", emoji: "🍵", lat: 33.3058, lng: 126.2895 },
   { id: "panpo", name: "판포포구", region: "west", emoji: "🤿", lat: 33.3667, lng: 126.203 },
-  { id: "cheonjiyeon", name: "천지연폭포", region: "south", emoji: "💧", lat: 33.2447, lng: 126.5594, label: "left" },
+  { id: "cheonjiyeon", name: "천지연폭포", region: "south", emoji: "💦", lat: 33.2447, lng: 126.5594, label: "left" },
   { id: "jusangjeolli", name: "주상절리", region: "south", emoji: "🪨", lat: 33.2378, lng: 126.4253 },
   { id: "saeyeongyo", name: "새연교", region: "south", emoji: "🌉", lat: 33.2387, lng: 126.5604 },
   { id: "soesokkak", name: "쇠소깍", region: "south", emoji: "🛶", lat: 33.2522, lng: 126.6228 },
   { id: "sangumburi", name: "산굼부리", region: "city", emoji: "🌾", lat: 33.4344, lng: 126.6847 },
   { id: "hamdeok", name: "함덕해수욕장", region: "city", emoji: "🏖️", lat: 33.5432, lng: 126.6692 },
   // 금오름(한림)·새별오름(애월)은 행정구역으로는 제주시지만, 위치가 서쪽이라 서부 권역에 넣습니다.
-  { id: "geumoreum", name: "금오름", region: "west", emoji: "⛰️", lat: 33.355, lng: 126.307 },
+  { id: "geumoreum", name: "금오름", region: "west", emoji: "🌿", lat: 33.355, lng: 126.307 },
   { id: "saebyeol", name: "새별오름", region: "west", emoji: "🌄", lat: 33.366, lng: 126.357, label: "top" },
   { id: "iho", name: "이호테우 해변", region: "city", emoji: "🐴", lat: 33.4977, lng: 126.4527 },
   { id: "dongmun", name: "동문재래시장", region: "city", emoji: "🛍️", lat: 33.5127, lng: 126.5283 },
-  { id: "manjanggul", name: "만장굴", region: "city", emoji: "🦇", lat: 33.5283, lng: 126.7714, label: "top" },
+  { id: "manjanggul", name: "만장굴", region: "city", emoji: "🕳️", lat: 33.5283, lng: 126.7714, label: "top" },
   // 한라산은 정상(백록담) 대신 차로 가는 들머리인 성판악 탐방안내소에 점을 찍습니다.
   { id: "hallasan", name: "한라산(성판악)", region: "hallasan", emoji: "🏔️", lat: 33.3849, lng: 126.6196 },
   // 취향 따라 고르는 여행의 액티비티 몇 곳(다이빙·카트·꽃 축제·감귤 따기)
