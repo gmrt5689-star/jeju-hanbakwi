@@ -207,3 +207,27 @@ export function legArrows(points: { x: number; y: number }[], closed: boolean): 
   }
   return out;
 }
+
+/** 동선에 구간이 많으면(3개 이상) 구간마다 색을 바꿉니다. 색 번호(0부터)를 돌려줍니다. 구간이 적으면 늘 0(기본색). */
+export const LEG_COLORS = 6;
+export function legColorIndex(leg: number, totalLegs: number): number {
+  return totalLegs >= 3 ? leg % LEG_COLORS : 0;
+}
+
+/**
+ * 꺾은선을 가는 방향의 오른쪽으로 d(화면 점) 만큼 비켜 놓습니다. 같은 길을 다시 지날 때 점선이 먼저 그은 실선 옆에 나란히 보이게 하려는 것
+ * (오던 길을 되돌아가면 방향이 반대라 반대쪽 옆으로 비켜서 왕복이 두 줄로 보입니다).
+ */
+export function offsetRight(points: { x: number; y: number }[], d: number): { x: number; y: number }[] {
+  const unit = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    return { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+  };
+  return points.map((p, i) => {
+    const before = i > 0 ? unit(points[i - 1], p) : null;
+    const after = i + 1 < points.length ? unit(p, points[i + 1]) : null;
+    const dir = before && after ? { x: before.x + after.x, y: before.y + after.y } : (before ?? after ?? { x: 0, y: 0 });
+    const len = Math.hypot(dir.x, dir.y) || 1;
+    return { x: Math.round((p.x - (dir.y / len) * d) * 10) / 10, y: Math.round((p.y + (dir.x / len) * d) * 10) / 10 };
+  });
+}

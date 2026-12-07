@@ -298,11 +298,13 @@ class RouteMap extends StatelessWidget {
 final _roadNets = Expando<RoadNetwork>();
 
 /// 고른 동선을 큰길을 따라 그린 구간들로(구간마다 겹침 표시 포함). 웹 RouteMap 과 같은 규칙.
-List<List<PathRun>> routeRuns(RouteController c, RouteContent content) {
-  if (c.route.isEmpty) return const [];
+({List<List<PathRun>> runs, List<int> legOf, int legs}) routeRuns(RouteController c, RouteContent content) {
+  if (c.route.isEmpty) return (runs: const [], legOf: const [], legs: 0);
   final net = _roadNets[content] ??= RoadNetwork(content.coastline, [for (final r in content.roads) r.points]);
   final paths = <List<LatLng>>[];
   final eligible = <bool>[];
+  final legOf = <int>[]; // paths[k] 가 몇 번째 구간(누른 곳에서 다음 곳까지)인지
+  var legNo = 0;
   LatLng? last = c.fromAirport ? content.airport.at : null;
   // 땅 구간(road)은 큰길을 따라, 배·한라산 걷기 구간은 곧장
   void go(LatLng to, {bool road = false}) {
@@ -310,6 +312,7 @@ List<List<PathRun>> routeRuns(RouteController c, RouteContent content) {
     if (from != null) {
       paths.add(road ? net.path(from, to) : [from, to]);
       eligible.add(road);
+      legOf.add(legNo);
     }
     last = to;
   }
@@ -332,6 +335,7 @@ List<List<PathRun>> routeRuns(RouteController c, RouteContent content) {
       go(s.at);
     }
     prevStop = (at: s.at, ferry: s.ferry, hike: s.hike);
+    if (legOf.isNotEmpty && legOf.last == legNo) legNo++; // 이 곳까지 그린 길이 있으면 다음 구간으로
   }
   if (c.returnHome && li < legs.length) {
     final via = legs[li].via;
@@ -343,11 +347,12 @@ List<List<PathRun>> routeRuns(RouteController c, RouteContent content) {
       go(content.airport.at, road: true);
     }
   }
-  return markOverlaps(paths, eligible);
+  if (legOf.isNotEmpty && legOf.last == legNo) legNo++;
+  return (runs: markOverlaps(paths, eligible), legOf: legOf, legs: legNo);
 }
 
 /// 겹치는 구간이 하나라도 있는지(안내 문구·반짝임을 켤지).
-bool routeHasOverlap(RouteController c, RouteContent content) => routeRuns(c, content).any((leg) => leg.any((r) => r.overlap));
+bool routeHasOverlap(RouteController c, RouteContent content) => routeRuns(c, content).runs.any((leg) => leg.any((r) => r.overlap));
 
 
 
@@ -598,22 +603,24 @@ class _MapPainter extends CustomPainter {
       }
     }
     // 고른 길: 공항 → 명소들 → (공항). 땅 구간은 큰길을 따라 실선, 같은 길을 다시 지나는 부분은 점선.
-    final routePaint = Paint()
-      ..color = AppColors.primary
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..strokeJoin = StrokeJoin.round;
-    for (final leg in routeRuns(c, content)) {
-      for (final run in leg) {
+    final drawn = routeRuns(c, content);
+    for (var k = 0; k < drawn.runs.length; k++) {
+      // 구간이 3개 이상이면 구간마다 선 색을 바꿉니다
+      final routePaint = Paint()
+        ..color = AppColors.routeLegs[legColorIndex(drawn.legOf[k], drawn.legs)]
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeJoin = StrokeJoin.round;
+      for (final run in drawn.runs[k]) {
         final path = line(run.pts);
         if (run.overlap) {
-          // 먼저 지난 실선이 비쳐 점선처럼 안 보이므로, 흰 받침으로 가린 뒤 점선을 얹습니다.
-          canvas.drawPath(path, Paint()
-            ..color = Colors.white
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 5
-            ..strokeJoin = StrokeJoin.round);
-          canvas.drawPath(_dashed(path, 9, 7), routePaint);
+          // 먼저 지난 실선 위에 겹치면 점선이 안 보이므로, 가는 방향 오른쪽으로 비켜서 나란히 긋습니다.
+          final shifted = offsetRight([for (final p in run.pts) o(p)], 5);
+          final side = Path()..moveTo(shifted.first.dx, shifted.first.dy);
+          for (final q in shifted.skip(1)) {
+            side.lineTo(q.dx, q.dy);
+          }
+          canvas.drawPath(_dashed(side, 9, 7), routePaint);
         } else {
           canvas.drawPath(path, routePaint);
         }

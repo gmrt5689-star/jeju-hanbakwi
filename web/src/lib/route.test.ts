@@ -230,3 +230,21 @@ describe("길 방향 화살표", () => {
     expect(turn("bike")).toBeLessThan(0);
   });
 });
+
+import { legColorIndex } from "./route";
+describe("legColorIndex: 구간이 많으면 구간마다 색을 바꾼다", () => {
+  it("구간이 2개 이하면 늘 기본색(0)", () => {
+    expect([0, 1].map((i) => legColorIndex(i, 2))).toEqual([0, 0]);
+  });
+  it("3개 이상이면 구간마다 다른 색, 6개를 넘으면 처음부터 다시", () => {
+    expect([0, 1, 2, 3, 4, 5, 6].map((i) => legColorIndex(i, 7))).toEqual([0, 1, 2, 3, 4, 5, 0]);
+  });
+});
+
+import { offsetRight } from "./route";
+describe("offsetRight: 가는 방향의 오른쪽으로 비켜 놓기", () => {
+  it("동쪽으로 가면 남쪽(화면 아래)으로, 서쪽으로 가면 북쪽(화면 위)으로 비킨다", () => {
+    expect(offsetRight([{ x: 0, y: 0 }, { x: 10, y: 0 }], 4)).toEqual([{ x: 0, y: 4 }, { x: 10, y: 4 }]);
+    expect(offsetRight([{ x: 10, y: 0 }, { x: 0, y: 0 }], 4)).toEqual([{ x: 10, y: -4 }, { x: 0, y: -4 }]);
+  });
+});

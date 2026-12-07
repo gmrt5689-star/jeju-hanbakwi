@@ -31,6 +31,12 @@
   --chart-domestic: #2f5d8c; /* 내국인 (짙은 파랑) */
   --chart-western: #6d4bc3; /* 서구권 (보라) */
   --map-olle: #2b8fd6; /* 동선 지도의 올레길 (파랑) */
+  /* 동선이 3구간 이상일 때 구간마다 바뀌는 선 색(1번은 --color-primary) */
+  --route-2: #1b9aaa;
+  --route-3: #8e44ad;
+  --route-4: #d9467a;
+  --route-5: #7a8f1f;
+  --route-6: #a0522d;
   --level-easy: #16a34a; /* 길 난이도 쉬움 (초록) */
   --level-mid: #d97706; /* 길 난이도 보통 (주황) */
   --level-hard: #dc2626; /* 길 난이도 어려움 (빨강) */

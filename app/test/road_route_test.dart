@@ -8,6 +8,7 @@ import 'package:jeju_hanbakwi/route_math.dart';
 
 void main() {
   markTests();
+  legColorTests();
   final json = jsonDecode(File('../api/data/content_route.json').readAsStringSync()) as Map<String, dynamic>;
   final c = RouteContent.fromJson(json);
   final net = RoadNetwork(c.coastline, [for (final r in c.roads) r.points]);
@@ -51,5 +52,20 @@ void markTests() {
   test('eligible=false 구간은 그대로', () {
     final r = markOverlaps([[a, b], [b, a]], [true, false]);
     expect(r[1].single.overlap, isFalse);
+  });
+}
+
+void legColorTests() {
+  test('구간이 2개 이하면 기본색, 3개 이상이면 구간마다 다른 색(6개 뒤에는 처음부터)', () {
+    expect([0, 1].map((i) => legColorIndex(i, 2)), [0, 0]);
+    expect([for (var i = 0; i < 7; i++) legColorIndex(i, 7)], [0, 1, 2, 3, 4, 5, 0]);
+  });
+
+  test('offsetRight: 오른쪽(화면 아래쪽)으로 d 만큼 비킨다', () {
+    // 동쪽(+x)으로 가는 선은 화면에서 아래(+y)가 오른쪽
+    final r = offsetRight(const [Offset(0, 0), Offset(10, 0)], 5);
+    expect(r[0].dy, closeTo(5, 1e-9));
+    expect(r[1].dy, closeTo(5, 1e-9));
+    expect(r[1].dx, closeTo(10, 1e-9));
   });
 }

@@ -78,3 +78,18 @@ describe("markOverlaps: 왕복·겹치는 길", () => {
     expect(r[1]).toEqual([{ pts: [B, A], overlap: false }]);
   });
 });
+
+describe("markOverlaps: 근처가 아니라 실제로 같은 길을 다시 지날 때만", () => {
+  const A = { lat: 33.5, lng: 126.5 }, B = { lat: 33.5, lng: 126.6 }, C = { lat: 33.5, lng: 126.7 };
+  it("같은 길을 이어서 계속 가는 것(A→B, B→C)은 겹침이 아니다", () => {
+    expect(markOverlaps([[A, B], [B, C]]).flat().some((x) => x.overlap)).toBe(false);
+  });
+  it("나란히 있어도 0.5km 떨어진 다른 길은 겹침이 아니다", () => {
+    const off = (p: { lat: number; lng: number }) => ({ lat: p.lat + 0.005, lng: p.lng });
+    expect(markOverlaps([[A, B], [off(B), off(A)]]).flat().some((x) => x.overlap)).toBe(false);
+  });
+  it("A→C 다음 B→A 는 B~A 만 겹치고 시작 부분부터 겹침이다", () => {
+    const r = markOverlaps([[A, C], [B, A]]);
+    expect(r[1].every((x) => x.overlap)).toBe(true);
+  });
+});

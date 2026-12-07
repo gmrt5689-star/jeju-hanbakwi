@@ -153,8 +153,8 @@ class RoadNetwork {
   }
 }
 
-const _pieceKm = 2.0; // 겹침을 볼 때 길을 이 길이 안팎의 조각으로 쪼갭니다.
-const _nearKm = 0.9; // 이 거리 안이면 같은 길을 지나는 것으로 봅니다.
+const _pieceKm = 0.5; // 겹침을 볼 때 길을 이 길이 안팎의 짧은 조각으로 쪼갭니다.
+const _nearKm = 0.1; // 앞서 지난 길 위(오차 0.1km 안)에 있어야 같은 길을 다시 지나는 것으로 봅니다(웹과 같게).
 
 typedef PathRun = ({List<LatLng> pts, bool overlap});
 
@@ -193,11 +193,10 @@ List<List<PathRun>> markOverlaps(List<List<LatLng>> paths, [List<bool>? eligible
         final path = paths[idx];
         if (!ok[idx]) return <PathRun>[(pts: path, overlap: false)];
         final before = [for (var j = 0; j < idx; j++) if (ok[j]) paths[j]];
-        final joint = idx > 0 ? path.first : null;
         final runs = <({List<LatLng> pts, bool overlap})>[];
         for (final (a, b) in _pieces(path)) {
           final mid = (lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2);
-          final overlap = before.any((line) => _distToLine(mid, line) < _nearKm) && !(joint != null && distanceKm(mid, joint) < _nearKm);
+          final overlap = before.any((line) => _distToLine(mid, line) < _nearKm);
           if (runs.isNotEmpty && runs.last.overlap == overlap) {
             runs.last.pts.add(b);
           } else {
