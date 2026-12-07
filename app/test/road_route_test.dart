@@ -1,0 +1,32 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/models/route_content.dart';
+import 'package:jeju_hanbakwi/road_route.dart';
+import 'package:jeju_hanbakwi/route_math.dart';
+
+void main() {
+  final json = jsonDecode(File('../api/data/content_route.json').readAsStringSync()) as Map<String, dynamic>;
+  final c = RouteContent.fromJson(json);
+  final net = RoadNetwork(c.coastline, [for (final r in c.roads) r.points]);
+  const saeyeon = (lat: 33.2453, lng: 126.5603);
+  double len(List<LatLng> p) => [for (var i = 1; i < p.length; i++) distanceKm(p[i - 1], p[i])].fold(0.0, (a, b) => a + b);
+
+  test('처음과 끝은 그 장소 그대로', () {
+    final p = net.path(c.airport.at, saeyeon);
+    expect(p.first, c.airport.at);
+    expect(p.last, saeyeon);
+  });
+
+  test('공항 → 새연교는 큰길을 타고(점이 여러 개) 엉뚱하게 돌지 않는다', () {
+    final p = net.path(c.airport.at, saeyeon);
+    expect(p.length, greaterThan(3));
+    expect(len(p), lessThan(distanceKm(c.airport.at, saeyeon) * 2));
+  });
+
+  test('가까운 두 곳은 곧장', () {
+    final near = (lat: c.airport.at.lat + 0.01, lng: c.airport.at.lng + 0.01);
+    expect(net.path(c.airport.at, near).length, 2);
+  });
+}

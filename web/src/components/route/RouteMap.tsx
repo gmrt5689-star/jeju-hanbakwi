@@ -17,6 +17,7 @@ import { focusIds, regionLook, roadsFor, shownSpots, trailsFor } from "@/lib/rou
 import { aboutMinutes, crowdLabel, pickRouteLang, routeCopy, spotName, tr, type RouteLang } from "@/lib/routeI18n";
 import { statusText } from "@/lib/placeI18n";
 import { statusAt, type OpenState } from "@/lib/openStatus";
+import { RING, roadPath } from "@/lib/roadRoute";
 import { legArrows, project, splitMinutes, spreadApart, type LatLng, type Leg } from "@/lib/route";
 import { AIRPORT, COASTLINE, FERRY, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, REGION_SHAPE, RING_ROAD_NAME, type RegionId, ROADS, ROUTE_REGIONS, SPOT_SCHEDULES, TRAILS } from "@/lib/routeData";
 
@@ -24,8 +25,7 @@ const xy = (p: LatLng) => project(p, MAP_BOUNDS, MAP_W, MAP_H);
 const toPath = (pts: LatLng[], close = false) => pts.map((p, i) => `${i ? "L" : "M"}${xy(p).x},${xy(p).y}`).join(" ") + (close ? " Z" : "");
 const coastPath = toPath(COASTLINE, true);
 // 일주도로: 해안선을 섬 가운데 쪽으로 조금(4.5%) 당겨서 그립니다.
-const MID = { lat: 33.38, lng: 126.55 };
-const ringPath = toPath(COASTLINE.map((p) => ({ lat: MID.lat + (p.lat - MID.lat) * 0.955, lng: MID.lng + (p.lng - MID.lng) * 0.955 })), true);
+const ringPath = toPath(RING, true);
 // 권역 모양 → 그림 경로. 절벽이 솟는 높이(지도 픽셀)
 const shapePath = (id: RegionId) => toPath(REGION_SHAPE[id], true);
 const CLIFF = 24;
@@ -320,12 +320,13 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
           })}
 
           {segments.map((g, i) => {
-            const a = xy(g.a);
-            const b = xy(g.b);
+            // 차·자전거로 가는 땅 구간은 그려 둔 큰길을 따라(배·한라산 걷기는 곧장)
+            const along = g.ferry || g.hike ? [g.a, g.b] : roadPath(g.a, g.b);
             return (
               <path
                 key={i}
-                d={`M${a.x},${a.y} L${b.x},${b.y}`}
+                d={toPath(along)}
+                strokeLinejoin="round"
                 fill="none"
                 stroke={g.hike ? "var(--color-secondary)" : g.ferry ? "var(--chart-domestic)" : "var(--color-primary)"}
                 strokeWidth={4}

@@ -1,0 +1,134 @@
+// 동선 구간을 지도에 그린 큰길(일주도로·5·16·1100·평화로·번영로)을 따라가는 최단 경로로 바꿉니다.
+// 지도 위 그림만 바꾸는 것이라 거리·시간 계산은 그대로 둡니다(route.ts). 화면 없이 테스트하는 순수 함수입니다.
+import { distanceKm, type LatLng } from "./route";
+import { COASTLINE, ROADS } from "./routeData";
+
+// 일주도로: 해안선을 섬 가운데 쪽으로 4.5% 당긴 닫힌 선(지도에 그리는 것과 같은 모양).
+const MID = { lat: 33.38, lng: 126.55 };
+export const RING: LatLng[] = COASTLINE.map((p) => ({ lat: MID.lat + (p.lat - MID.lat) * 0.955, lng: MID.lng + (p.lng - MID.lng) * 0.955 }));
+
+const OFF_ROAD = 1.8; // 길 밖(명소 → 가장 가까운 길)은 이만큼 더 먼 것으로 쳐서, 되도록 길을 타게 합니다.
+const JOIN_KM = 9; // 큰길의 끝이 다른 길에서 이 거리 안이면 이어진 것으로 봅니다.
+
+type Seg = { poly: number; a: number; b: number }; // 길 조각: 점 번호 a → b
+type Graph = { nodes: LatLng[]; segs: Seg[]; links: [number, number][] };
+
+/** 점 p 에서 선분 a-b 위의 가장 가까운 점과 그 위치(0~1). 위경도를 km 로 맞춰 계산합니다. */
+function nearestOnSegment(p: LatLng, a: LatLng, b: LatLng): { at: LatLng; t: number; km: number } {
+  const k = Math.cos((p.lat * Math.PI) / 180);
+  const ax = a.lng * k, ay = a.lat, bx = b.lng * k, by = b.lat, px = p.lng * k, py = p.lat;
+  const dx = bx - ax, dy = by - ay;
+  const len2 = dx * dx + dy * dy;
+  const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
+  const at = { lat: a.lat + (b.lat - a.lat) * t, lng: a.lng + (b.lng - a.lng) * t };
+  return { at, t, km: distanceKm(p, at) };
+}
+
+function nearestSeg(g: Graph, p: LatLng, skipPoly = -1) {
+  let best: { seg: number; at: LatLng; km: number } | null = null;
+  g.segs.forEach((s, i) => {
+    if (s.poly === skipPoly) return;
+    const r = nearestOnSegment(p, g.nodes[s.a], g.nodes[s.b]);
+    if (!best || r.km < best.km) best = { seg: i, at: r.at, km: r.km };
+  });
+  return best as { seg: number; at: LatLng; km: number } | null;
+}
+
+/** 큰길 그래프: 점 = 길의 꺾이는 곳, 이음 = 길 조각. 길의 끝이 다른 길 가까이 있으면 그 길을 둘로 쪼개 이어 줍니다. */
+function buildGraph(): Graph {
+  const polys: LatLng[][] = [RING, ...ROADS.map((r) => r.points)];
+  const g: Graph = { nodes: [], segs: [], links: [] };
+  const ends: number[][] = [];
+  polys.forEach((pts, pi) => {
+    const first = g.nodes.length;
+    g.nodes.push(...pts);
+    for (let i = 0; i < pts.length - 1; i++) g.segs.push({ poly: pi, a: first + i, b: first + i + 1 });
+    if (pi === 0) g.segs.push({ poly: 0, a: first + pts.length - 1, b: first }); // 일주도로는 한 바퀴
+    ends.push([first, first + pts.length - 1]);
+  });
+  for (let pi = 1; pi < polys.length; pi++) {
+    for (const e of ends[pi]) {
+      const hit = nearestSeg(g, g.nodes[e], pi);
+      if (!hit || hit.km > JOIN_KM) continue;
+      g.links.push([e, splitAt(g, hit.seg, hit.at)]);
+    }
+  }
+  return g;
+}
+
+/** 길 조각 하나를 at 에서 둘로 쪼개고 새 점 번호를 돌려줍니다. */
+function splitAt(g: Graph, segIndex: number, at: LatLng): number {
+  const s = g.segs[segIndex];
+  const n = g.nodes.length;
+  g.nodes.push(at);
+  g.segs.splice(segIndex, 1, { poly: s.poly, a: s.a, b: n }, { poly: s.poly, a: n, b: s.b });
+  return n;
+}
+
+let graph: Graph | null = null;
+const cache = new Map<string, LatLng[]>();
+
+/**
+ * a → b 로 가는 길을 큰길을 따라 가는 점들로 돌려줍니다(a, b 포함).
+ * 길 타는 길이 바로 가는 것(길 밖 가중치 적용)보다 낫지 않으면 곧장 가는 선(두 점)을 돌려줍니다.
+ */
+export function roadPath(a: LatLng, b: LatLng): LatLng[] {
+  const key = `${a.lat},${a.lng}|${b.lat},${b.lng}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const out = compute(a, b);
+  cache.set(key, out);
+  return out;
+}
+
+function compute(a: LatLng, b: LatLng): LatLng[] {
+  const direct = [a, b];
+  const straight = distanceKm(a, b);
+  if (straight < 4) return direct; // 가까우면 그냥 곧장
+  // 이 질의만 쓰는 사본(원본 그래프는 그대로)
+  graph ??= buildGraph();
+  const g: Graph = { nodes: [...graph.nodes], segs: graph.segs.map((s) => ({ ...s })), links: [...graph.links] };
+  const ha = nearestSeg(g, a);
+  if (!ha) return direct;
+  const na = splitAt(g, ha.seg, ha.at);
+  const hb = nearestSeg(g, b);
+  if (!hb) return direct;
+  const nb = splitAt(g, hb.seg, hb.at);
+  // 길 밖 구간(명소 ↔ 길)은 점으로 따로 달아 둡니다.
+  const start = g.nodes.length;
+  g.nodes.push(a, b);
+  const off = [
+    [start, na, ha.km],
+    [start + 1, nb, hb.km],
+  ] as const;
+  // 인접 목록
+  const adj: { to: number; w: number }[][] = g.nodes.map(() => []);
+  const join = (x: number, y: number, w: number) => {
+    adj[x].push({ to: y, w });
+    adj[y].push({ to: x, w });
+  };
+  for (const s of g.segs) join(s.a, s.b, distanceKm(g.nodes[s.a], g.nodes[s.b]));
+  for (const [x, y] of g.links) join(x, y, distanceKm(g.nodes[x], g.nodes[y]) * OFF_ROAD);
+  for (const [x, y, km] of off) join(x, y, km * OFF_ROAD);
+  // 다익스트라(점이 100개 안팎이라 배열로 충분)
+  const dist = g.nodes.map(() => Infinity);
+  const prev = g.nodes.map(() => -1);
+  const done = g.nodes.map(() => false);
+  dist[start] = 0;
+  for (;;) {
+    let u = -1;
+    for (let i = 0; i < dist.length; i++) if (!done[i] && dist[i] < Infinity && (u < 0 || dist[i] < dist[u])) u = i;
+    if (u < 0 || u === start + 1) break;
+    done[u] = true;
+    for (const { to, w } of adj[u]) {
+      if (dist[u] + w < dist[to]) {
+        dist[to] = dist[u] + w;
+        prev[to] = u;
+      }
+    }
+  }
+  if (!isFinite(dist[start + 1]) || dist[start + 1] >= straight * OFF_ROAD) return direct;
+  const path: LatLng[] = [];
+  for (let u = start + 1; u >= 0; u = prev[u]) path.push(g.nodes[u]);
+  return path.reverse();
+}

@@ -10,6 +10,7 @@ import '../controllers/content_controllers.dart';
 import '../controllers/stamp_store.dart';
 import '../models/content.dart';
 import '../models/route_content.dart';
+import '../road_route.dart';
 import '../route_math.dart';
 import '../theme.dart';
 import '../widgets/state_views.dart';
@@ -293,6 +294,9 @@ class RouteMap extends StatelessWidget {
 }
 
 /// 길 색: 자전거길은 분홍, 올레는 바다 틸(지도 번호와 도장판이 같은 색).
+// 지도 그림마다 큰길 그래프를 다시 만들지 않게 내용(content)마다 한 번만 만들어 둡니다.
+final _roadNets = Expando<RoadNetwork>();
+
 Color trailColor(String key) => key == 'bike' ? AppColors.bike : AppColors.secondary;
 
 /// 올레·자전거 코스 번호(코스 시작점 / 인증센터 = 도장 자리). 명소 위에 크게 그립니다.
@@ -542,20 +546,47 @@ class _MapPainter extends CustomPainter {
     // 고른 길: 공항 → 명소들 → (공항). 배·들머리를 거치는 구간은 그 점을 지나게.
     final route = c.route;
     if (route.isNotEmpty) {
+      // 땅 구간은 그려 둔 큰길을 따라(배·한라산 걷기 구간은 곧장). 웹과 같은 규칙.
+      final net = _roadNets[content] ??= RoadNetwork(content.coastline, [for (final r in content.roads) r.points]);
       final pts = <LatLng>[if (c.fromAirport) content.airport.at];
+      void go(LatLng to, {bool road = false}) {
+        if (pts.isEmpty) {
+          pts.add(to);
+        } else if (road) {
+          pts.addAll(net.path(pts.last, to).skip(1));
+        } else {
+          pts.add(to);
+        }
+      }
+
       final legs = c.legs;
       var li = 0;
+      var prevStop = c.fromAirport ? (at: content.airport.at, ferry: false, hike: false) : null;
       for (final s in route) {
         if (pts.isNotEmpty && li < legs.length) {
           final via = legs[li++].via;
-          if (via != null) pts.add(via);
+          if (via != null && prevStop != null) {
+            // via 가 항구면 섬 쪽이, 들머리면 정상 쪽이 곧장 가는 구간이고 나머지는 큰길
+            final special = s.ferry || s.hike;
+            go(via, road: !(prevStop.ferry || prevStop.hike) || special);
+            go(s.at, road: !special);
+          } else {
+            go(s.at, road: true);
+          }
+        } else {
+          go(s.at);
         }
-        pts.add(s.at);
+        prevStop = (at: s.at, ferry: s.ferry, hike: s.hike);
       }
       if (c.returnHome && li < legs.length) {
         final via = legs[li].via;
-        if (via != null) pts.add(via);
-        pts.add(content.airport.at);
+        if (via != null && prevStop != null) {
+          final special = prevStop.ferry || prevStop.hike;
+          go(via, road: special ? false : true);
+          go(content.airport.at, road: special);
+        } else {
+          go(content.airport.at, road: true);
+        }
       }
       canvas.drawPath(
         line(pts),
