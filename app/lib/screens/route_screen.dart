@@ -550,6 +550,10 @@ class _MapPainter extends CustomPainter {
     // 주제에 따라 숨길 큰길은 빼고 그립니다(일주도로는 위에서 따로 그려 늘 남음).
     for (final r in roadsFor(c.topic, content.roads)) {
       final p = line(r.points);
+      if (minorRoads.contains(r.name)) {
+        canvas.drawPath(p, stroke(AppColors.road.withValues(alpha: 0.7), 3));
+        continue;
+      }
       canvas.drawPath(p, stroke(AppColors.roadEdge, 9));
       canvas.drawPath(p, stroke(AppColors.road, 6.5));
       canvas.drawPath(_dashed(p, 9 * k, 6 * k), stroke(AppColors.roadLine, 1.5));

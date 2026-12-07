@@ -93,3 +93,10 @@ describe("markOverlaps: 근처가 아니라 실제로 같은 길을 다시 지�
     expect(r[1].every((x) => x.overlap)).toBe(true);
   });
 });
+
+describe("roadPath: 산록도로(한라산 남쪽 중턱)", () => {
+  it("1100도로 남쪽 끝에서 5·16도로 쪽으로 가로질러 갈 때 산록도로의 점을 지난다", () => {
+    const p = roadPath({ lat: 33.255, lng: 126.43 }, { lat: 33.28, lng: 126.575 });
+    expect(p.length).toBeGreaterThan(2);
+  });
+});

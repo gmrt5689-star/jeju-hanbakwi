@@ -157,9 +157,12 @@ String? trailOf(String? topic) => switch (topic) {
       _ => null,
     };
 
+/// 길 찾기에만 크게 쓰이는 작은 길: 가늘게 그립니다. 웹 routeData.ts 의 MINOR_ROADS 와 같게.
+const minorRoads = ['산록도로'];
+
 // 주제마다 숨길 큰길(일주도로는 roads 에 없고 따로 그려서 늘 남습니다). 웹 routeTheme.ts 의 HIDE_ROADS 와 같게.
 // 한라산 등반은 산을 가로지르는 1100도로·5·16도로만, 올레길·자전거는 해안을 도니까 큰길을 모두 숨깁니다.
-const _hideRoads = <String, List<String>?>{'한라산 등반': ['평화로', '번영로', '비자림로'], '올레길': null, '자전거 섬 일주': null};
+const _hideRoads = <String, List<String>?>{'한라산 등반': ['평화로', '번영로', '비자림로', '산록도로'], '올레길': null, '자전거 섬 일주': null};
 
 /// 지도에 그릴 큰길: 주제에 따라 몇 개를 숨깁니다(null 이면 모두 숨김).
 List<T> roadsFor<T extends ({String name, List<LatLng> points})>(String? topic, List<T> roads) {

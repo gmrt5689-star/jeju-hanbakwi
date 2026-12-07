@@ -19,7 +19,7 @@ import { statusText } from "@/lib/placeI18n";
 import { statusAt, type OpenState } from "@/lib/openStatus";
 import { markOverlaps, RING, roadPath } from "@/lib/roadRoute";
 import { legArrows, legColorIndex, project, splitMinutes, spreadApart, type LatLng, type Leg } from "@/lib/route";
-import { AIRPORT, COASTLINE, FERRY, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, REGION_SHAPE, RING_ROAD_NAME, type RegionId, ROADS, ROUTE_REGIONS, SPOT_SCHEDULES, TRAILS } from "@/lib/routeData";
+import { AIRPORT, COASTLINE, FERRY, MAP_BOUNDS, MAP_H, MAP_W, MINOR_ROADS, REGION_GLOW, REGION_SHAPE, RING_ROAD_NAME, type RegionId, ROADS, ROUTE_REGIONS, SPOT_SCHEDULES, TRAILS } from "@/lib/routeData";
 
 const xy = (p: LatLng) => project(p, MAP_BOUNDS, MAP_W, MAP_H);
 const toPath = (pts: LatLng[], close = false) => pts.map((p, i) => `${i ? "L" : "M"}${xy(p).x},${xy(p).y}`).join(" ") + (close ? " Z" : "");
@@ -188,9 +188,15 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
             <path d={ringPath} stroke="white" strokeWidth={4} />
             {roads.map((r) => (
               <g key={r.name}>
-                <path d={toPath(r.points)} stroke="var(--map-road-edge)" strokeWidth={9} />
-                <path d={toPath(r.points)} stroke="var(--map-road)" strokeWidth={6.5} />
-                <path d={toPath(r.points)} stroke="var(--map-road-line)" strokeWidth={1.5} strokeDasharray="9 6" />
+                {MINOR_ROADS.includes(r.name) ? (
+                  <path d={toPath(r.points)} stroke="var(--map-road)" strokeWidth={3} strokeOpacity={0.7} />
+                ) : (
+                  <>
+                    <path d={toPath(r.points)} stroke="var(--map-road-edge)" strokeWidth={9} />
+                    <path d={toPath(r.points)} stroke="var(--map-road)" strokeWidth={6.5} />
+                    <path d={toPath(r.points)} stroke="var(--map-road-line)" strokeWidth={1.5} strokeDasharray="9 6" />
+                  </>
+                )}
               </g>
             ))}
           </g>
@@ -219,7 +225,7 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
               );
             })}
           {/* 큰길 이름: 길의 노란 가운데 선과 같은 색, 짙은 테두리로 또렷하게 */}
-          {roads.map((r) => {
+          {roads.filter((r) => !MINOR_ROADS.includes(r.name)).map((r) => {
             // 길 오른쪽에 쓰고, 아이콘에 걸리면 왼쪽에 씁니다. 정해 둔 자리가 양쪽 다 걸리면(5·16도로는 한라산 아이콘이 가까움)
             // 길을 따라 다른 점으로 옮겨 가며 빈 자리를 찾고, 어디에도 없으면 숨깁니다.
             const w = tr(r.name, lang).length * (lang === "en" ? 8 : 13);

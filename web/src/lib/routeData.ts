@@ -93,7 +93,15 @@ export const ROADS: { name: string; points: LatLng[]; labelAt: number; label?: L
     labelAt: 1,
     label: { lat: 33.4887, lng: 126.8095, dx: 12, dy: -10, anchor: "start" },
   },
+  {
+    // 한라산 남쪽 중턱에서 1100도로와 5·16도로를 잇는 길(대강의 선). 지도를 어지럽히지 않게 가늘게 그리고 이름은 달지 않습니다(MINOR_ROADS).
+    name: "산록도로",
+    points: [[33.3, 126.445], [33.305, 126.5], [33.31, 126.555], [33.33, 126.6]].map(([lat, lng]) => ({ lat, lng })),
+    labelAt: 1,
+  },
 ];
+/** 길 찾기에만 크게 쓰이는 작은 길: 가늘게 그리고 이름은 달지 않습니다. */
+export const MINOR_ROADS = ["산록도로"];
 export const RING_ROAD_NAME = "일주도로";
 
 // 섬을 도는 길 두 가지(대강의 위치). 주제(올레길 · 자전거 섬 일주)를 고르면 지도에 그립니다.

@@ -113,6 +113,7 @@ export const ROUTE_EN: Record<string, string> = {
   "1100도로": "Route 1100",
   "번영로": "Beonyeong-ro",
   "비자림로": "Bijarim-ro",
+  "산록도로": "Sanrok-doro",
   "일주도로": "Coastal Ring Road",
   "제주공항": "Jeju Airport",
   "성산항": "Seongsan Port",
