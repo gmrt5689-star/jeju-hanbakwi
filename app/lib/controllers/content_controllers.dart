@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
 import '../dish_search.dart';
+import '../ime.dart';
 import '../models/content.dart';
 import '../models/dishes.dart';
 import '../models/route_content.dart';
@@ -322,6 +323,24 @@ class DishesController extends ChangeNotifier with SafeNotifier {
 
   String get query => _query;
 
+  // 입력기(IME) 흉내: 일본어(あ)는 로마자를 가나로, 중국어(中)는 병음으로 한자 후보를 보여 줍니다.
+  ImeMode imeMode = ImeMode.abc;
+
+  void setImeMode(ImeMode m) {
+    imeMode = m;
+    notifyListeners();
+  }
+
+  /// 지금 입력 중인 글에 맞는 후보.
+  List<String> get candidates => content == null ? const [] : imeCandidates(imeMode, _query, content!);
+
+  /// 찾는 데 쓰는 말: 중국어는 병음을 치는 동안 첫 후보, 일본어는 끝의 n 을 ん 으로 확정한 글.
+  String get _searchQuery {
+    if (imeMode == ImeMode.zh && candidates.isNotEmpty) return candidates.first;
+    if (imeMode == ImeMode.ja) return finalizeKana(_query);
+    return _query;
+  }
+
   /// 손으로 친 검색어.
   set query(String value) {
     _query = value;
@@ -344,7 +363,7 @@ class DishesController extends ChangeNotifier with SafeNotifier {
   }
 
   /// 검색 결과(사전을 아직 못 받았으면 null).
-  DishResult? get result => content == null ? null : searchDishes(_query, content!);
+  DishResult? get result => content == null ? null : searchDishes(_searchQuery, content!);
 
   /// 화면에 쓰는 언어: 언어 단추를 눌렀으면 그 언어, 아니면 칩으로 찾은 언어 → 검색어 글자로 알아낸 언어.
   String get lang {

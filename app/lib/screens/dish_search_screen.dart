@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../controllers/content_controllers.dart';
 import '../dish_search.dart';
+import '../ime.dart';
 import '../models/dishes.dart';
 import '../theme.dart';
 import '../widgets/state_views.dart';
@@ -54,6 +55,26 @@ class _DishSearchScreenState extends State<DishSearchScreen> {
     if (mounted) _focus.requestFocus();
   }
 
+  /// 손으로 칠 때: 일본어(あ) 모드면 로마자를 가나로 바꿔 입력칸에 되돌려 넣습니다(입력기처럼).
+  void _onTyped(String v) {
+    final c = _controller!;
+    if (c.imeMode == ImeMode.ja) {
+      final kana = romajiToKana(v);
+      if (kana != v) {
+        _input.value = TextEditingValue(text: kana, selection: TextSelection.collapsed(offset: kana.length));
+      }
+      c.query = kana;
+    } else {
+      c.query = v;
+    }
+  }
+
+  /// 후보를 누르면 그 말로 찾습니다.
+  void _pickCandidate(String w) {
+    _input.value = TextEditingValue(text: w, selection: TextSelection.collapsed(offset: w.length));
+    _controller!.query = w;
+  }
+
   /// 예시 검색어: 손으로 친 것처럼 글자 모양으로 언어를 알아냅니다(ウニ → 일본어).
   void _type(String text) {
     _input.text = text;
@@ -89,7 +110,7 @@ class _DishSearchScreenState extends State<DishSearchScreen> {
                   focusNode: _focus,
                   // 고른 언어의 키보드로 바꿔 달라고 알립니다(일본어를 고르면 일본어 자판).
                   hintLocales: [_keyboardLocale(c.lang)],
-                  onChanged: (v) => c.query = v,
+                  onChanged: _onTyped,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     hintText: content.text('placeholder'),
@@ -99,6 +120,19 @@ class _DishSearchScreenState extends State<DishSearchScreen> {
                         : IconButton(tooltip: '지우기', icon: const Icon(Icons.close), onPressed: () => _search('')),
                   ),
                 ),
+                const SizedBox(height: 8),
+                // 입력기: ABC(그대로) · あ(영문→일본어 가나) · 中(병음→한자). 후보를 누르면 그 말로 찾습니다.
+                Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  for (final (m, label) in const [(ImeMode.abc, 'ABC'), (ImeMode.ja, 'あ'), (ImeMode.zh, '中')])
+                    ChoiceChip(
+                      key: ValueKey('ime-${m.name}'),
+                      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
+                      selected: c.imeMode == m,
+                      onSelected: (_) => c.setImeMode(m),
+                    ),
+                  for (final (i, w) in c.candidates.indexed)
+                    ActionChip(key: ValueKey('cand-$i'), label: Text('${i + 1} $w'), onPressed: () => _pickCandidate(w)),
+                ]),
                 const SizedBox(height: 12),
                 // 다섯 언어 고르기(웹과 같음). 고른 언어로 둘러보기 이름과 결과가 바뀝니다.
                 Wrap(spacing: 6, runSpacing: 4, children: [
@@ -233,6 +267,9 @@ class _DishCard extends StatelessWidget {
                   Text('${dish.name[lang]} ${spiceMarks(dish.spice)}', style: const TextStyle(fontWeight: FontWeight.w800)),
                   // 가게에서 그대로 보여 줄 수 있게 한국어 이름을 늘 함께.
                   if (lang != 'ko') Text('$koLabel: ${dish.name['ko']}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  // 다른 나라 말 이름도 작게: 영어로 찾아도 일본어·중국어 이름이 함께 보입니다(같은 글자는 한 번만)
+                  if (lang != 'ko' && otherDishNames(dish.name, lang).isNotEmpty)
+                    Text(otherDishNames(dish.name, lang).join('  '), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
                   const SizedBox(height: 4),
                   Text(dish.desc[lang] ?? ''),
                 ],

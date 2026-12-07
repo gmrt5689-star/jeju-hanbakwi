@@ -5,7 +5,37 @@
 import 'models/dishes.dart';
 
 /// 비교용으로 다듬기: 소문자, 띄어쓰기·문장부호 없애기.
-String normalizeDish(String text) => text.toLowerCase().replaceAll(RegExp(r"[\s()（）·,.'’\-]"), '');
+String normalizeDish(String text) {
+  // 히라가나는 가타카나로 맞춥니다(えび = エビ). 일본어 키보드로 한자 변환 전에 친 글자도 찾으려고.
+  final folded = String.fromCharCodes(text.runes.map((r) => r >= 0x3041 && r <= 0x3096 ? r + 0x60 : r));
+  return folded.toLowerCase().replaceAll(RegExp(r"[\s()（）·,.'’\-]"), '');
+}
+
+/// 한자가 든 일본어 말의 읽는 법(히라가나). 웹 dishSearch.ts 의 READINGS 와 같은 표.
+/// 긴 말부터 바꿔서, 한자 말이 모두 가나로 바뀐 읽기만 검색 말로 더합니다.
+const _readings = <(String, String)>[
+  ('参鶏湯', 'サムゲタン'), ('太刀魚', 'たちうお'), ('黒豚', 'くろぶた'), ('海鮮', 'かいせん'), ('海女', 'あま'), ('雲丹', 'うに'),
+  ('刺身', 'さしみ'), ('牛肉', 'ぎゅうにく'), ('豚肉', 'ぶたにく'), ('鶏肉', 'とりにく'), ('料理', 'りょうり'), ('新鮮', 'しんせん'),
+  ('濃厚', 'のうこう'), ('甘味', 'かんみ'), ('焼き物', 'やきもの'), ('人参', 'にんじん'), ('蕎麦', 'そば'),
+  ('甘', 'あま'), ('辛', 'から'), ('口', 'くち'), ('味', 'あじ'), ('肉', 'にく'), ('魚', 'さかな'), ('麺', 'めん'), ('餅', 'もち'),
+  ('貝', 'かい'), ('鍋', 'なべ'), ('湯', 'ゆ'), ('飯', 'はん'), ('粥', 'かゆ'), ('汁', 'しる'), ('豚', 'ぶた'), ('鶏', 'とり'),
+  ('類', 'るい'), ('焼', 'や'), ('物', 'もの'), ('香', 'こう'), ('鮑', 'あわび'), ('鯖', 'さば'), ('海', 'うみ'), ('牛', 'ぎゅう'),
+];
+
+final _kanji = RegExp('[一-鿿]');
+
+/// 한자 말의 읽기(가나). 모르는 한자가 남으면 null(중국어 말 등).
+String? readingOf(String word) {
+  if (!_kanji.hasMatch(word)) return null;
+  var out = word;
+  for (final (k, r) in _readings) {
+    out = out.split(k).join(r);
+  }
+  return _kanji.hasMatch(out) ? null : out;
+}
+
+/// 말 목록에 읽기(가나)를 더합니다.
+List<String> withReadings(List<String> list) => [...list, for (final w in list) if (readingOf(w) case final r?) r];
 
 final _hangul = RegExp('[가-힣]');
 final _kana = RegExp('[぀-ヿ]');
@@ -27,7 +57,7 @@ String detectDishLang(String query, DishesContent c) {
 }
 
 List<String> _terms(Map<String, String> name, List<String> aliases) =>
-    [...dishLangs.map((l) => name[l] ?? ''), ...aliases].map(normalizeDish).where((t) => t.isNotEmpty).toList();
+    withReadings([...dishLangs.map((l) => name[l] ?? ''), ...aliases]).map(normalizeDish).where((t) => t.isNotEmpty).toList();
 
 /// 이름 일부를 쳐도("갈치조" → 갈치조림), 이름이 들어간 긴 말을 쳐도("갈치요리" → 갈치) 걸립니다.
 bool _matches(String q, List<String> list) =>
@@ -35,7 +65,7 @@ bool _matches(String q, List<String> list) =>
 
 typedef DishGroup = ({DishFamily family, List<Dish> dishes, bool wholeFamily});
 
-List<String> _wordsOf(DishCategory c) => [...c.terms, ...c.label.values];
+List<String> _wordsOf(DishCategory c) => withReadings([...c.terms, ...c.label.values]);
 
 /// 비슷한 말 묶음: 먼저 똑같은 말("국" → 국물), 없으면 묶음 말이 들어간 긴 말("생선요리" → 생선).
 DishCategory? findDishCategory(String query, DishesContent c) {
@@ -45,7 +75,7 @@ DishCategory? findDishCategory(String query, DishesContent c) {
     if (_wordsOf(cat).any((t) => normalizeDish(t) == q)) return cat;
   }
   for (final cat in c.categories) {
-    final hit = cat.terms.any((t) {
+    final hit = withReadings(cat.terms).any((t) {
       final n = normalizeDish(t);
       return n.length >= 2 && q.contains(n) && q.length <= n.length + 3;
     });
@@ -122,6 +152,18 @@ List<({String groupId, List<DishGroup> families})> dishSections(List<DishGroup> 
       for (final g in c.groups)
         if (groups.where((x) => x.family.group == g.id).toList() case final fs when fs.isNotEmpty) (groupId: g.id, families: fs),
     ];
+
+/// 지금 보는 언어와 한국어를 뺀 다른 언어 이름들(같은 글자는 하나만).
+List<String> otherDishNames(Map<String, String> name, String lang) {
+  final seen = <String>{name[lang] ?? '', name['ko'] ?? ''};
+  final out = <String>[];
+  for (final l in const ['en', 'ja', 'zh', 'zh-Hant']) {
+    final n = name[l] ?? '';
+    if (l == lang || n.isEmpty || !seen.add(n)) continue;
+    out.add(n);
+  }
+  return out;
+}
 
 /// 맵기 → 고추 그림(0 이면 빈 글).
 String spiceMarks(int spice) => '🌶️' * spice.clamp(0, 4);

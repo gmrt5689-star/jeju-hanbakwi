@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/controllers/content_controllers.dart';
 import 'package:jeju_hanbakwi/dish_search.dart';
+import 'package:jeju_hanbakwi/ime.dart';
 import 'package:jeju_hanbakwi/models/dishes.dart';
 import 'package:jeju_hanbakwi/screens/dish_search_screen.dart';
 
@@ -134,6 +135,22 @@ void main() {
     expect(find.text(dict.ui['en']!['noResult']!), findsOneWidget);
   });
 
+  testWidgets('화면: あ 모드에서 amai 를 치면 あまい 로 바뀌고 후보를 누르면 그 말로 찾는다', (tester) async {
+    await pumpApp(tester, DishApi());
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(MaterialPageRoute<void>(builder: (_) => const DishSearchScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('ime-ja')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'amai');
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'あまい');
+    expect(find.byKey(const ValueKey('cand-0')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('cand-0')));
+    await tester.pumpAndSettle();
+    expect(find.text(dict.ui['ja']!['showing']!), findsOneWidget);
+  });
+
   testWidgets('화면: 첫 화면의 제주 사투리 예시가 고른 언어로 뜻을 보여 준다', (tester) async {
     await pumpApp(tester, DishApi());
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
@@ -146,5 +163,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining(first.meaning['ja']!, findRichText: true), findsOneWidget);
     expect(find.textContaining(first.roman, findRichText: true), findsOneWidget);
+  });
+
+  group('일본어 가나로 쳐도 찾는다(웹과 같음)', () {
+    for (final (kana, kanji) in const [('あまい', '甘い'), ('えび', 'エビ'), ('かいせん', '海鮮'), ('からい', '辛い'), ('ぶた', '豚'), ('くろぶた', '黒豚'), ('らーめん', 'ラーメン'), ('さしみ', '刺身')]) {
+      test('$kana == $kanji', () {
+        expect(ids(kana), ids(kanji));
+      });
+    }
+    test('가타카나·히라가나는 같은 글자로 본다', () => expect(normalizeDish('えび'), normalizeDish('エビ')));
+  });
+
+  group('입력기(IME) 흉내', () {
+    test('로마자 → 가나', () {
+      expect(romajiToKana('amai'), 'あまい');
+      expect(romajiToKana('kaisenn'), 'かいせん');
+      expect(romajiToKana('ra-menn'), 'らーめん');
+      expect(romajiToKana('konnichiha'), 'こんにちは');
+      expect(romajiToKana('ippai'), 'いっぱい');
+      expect(romajiToKana('amak'), 'あまk'); // 끝나지 않은 로마자는 기다림
+      expect(finalizeKana('かいせn'), 'かいせん');
+    });
+    test('일본어 후보: あま → 甘い 계열', () {
+      expect(imeCandidates(ImeMode.ja, 'あま', dict).any((w) => w.contains('甘')), isTrue);
+      expect(imeCandidates(ImeMode.ja, 'あmk', dict), isEmpty);
+    });
+    test('중국어 후보: tian → 甜, hai → 海', () {
+      expect(imeCandidates(ImeMode.zh, 'tian', dict).any((w) => w.contains('甜')), isTrue);
+      expect(imeCandidates(ImeMode.zh, 'hai', dict).any((w) => w.contains('海')), isTrue);
+      expect(imeCandidates(ImeMode.abc, 'amai', dict), isEmpty);
+    });
+    test('다른 나라 말 이름은 지금 언어와 한국어를 빼고 같은 글자는 한 번만', () {
+      final d = dict.dishes.first;
+      final others = otherDishNames(d.name, 'en');
+      expect(others, isNot(contains(d.name['en'])));
+      expect(others, isNot(contains(d.name['ko'])));
+      expect(others.toSet().length, others.length);
+    });
   });
 }
