@@ -602,28 +602,18 @@ class _MapPainter extends CustomPainter {
         canvas.drawPath(line(stampPath(trail, id), close: id == trail.loopLabel?.label), ink);
       }
     }
-    // 고른 길: 공항 → 명소들 → (공항). 땅 구간은 큰길을 따라 실선, 같은 길을 다시 지나는 부분은 점선.
+    // 고른 길: 공항 → 명소들 → (공항). 땅 구간은 큰길을 따라 점선, 같은 길을 다시 지나는 부분은 실선.
     final drawn = routeRuns(c, content);
     for (var k = 0; k < drawn.runs.length; k++) {
-      // 구간이 3개 이상이면 구간마다 선 색을 바꿉니다
       final routePaint = Paint()
-        ..color = AppColors.routeLegs[legColorIndex(drawn.legOf[k], drawn.legs)]
+        ..color = AppColors.primary
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeJoin = StrokeJoin.round;
       for (final run in drawn.runs[k]) {
         final path = line(run.pts);
-        if (run.overlap) {
-          // 먼저 지난 실선 위에 겹치면 점선이 안 보이므로, 가는 방향 오른쪽으로 비켜서 나란히 긋습니다.
-          final shifted = offsetRight([for (final p in run.pts) o(p)], 5);
-          final side = Path()..moveTo(shifted.first.dx, shifted.first.dy);
-          for (final q in shifted.skip(1)) {
-            side.lineTo(q.dx, q.dy);
-          }
-          canvas.drawPath(_dashed(side, 9, 7), routePaint);
-        } else {
-          canvas.drawPath(path, routePaint);
-        }
+        // 한 줄 점선으로 이어 가고, 같은 길을 다시 지나는 부분만 실선으로 덧그립니다.
+        canvas.drawPath(run.overlap ? path : _dashed(path, 9, 7), routePaint);
       }
     }
     // 공항(검은 점)
