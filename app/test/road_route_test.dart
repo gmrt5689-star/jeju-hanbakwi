@@ -7,6 +7,7 @@ import 'package:jeju_hanbakwi/road_route.dart';
 import 'package:jeju_hanbakwi/route_math.dart';
 
 void main() {
+  markTests();
   final json = jsonDecode(File('../api/data/content_route.json').readAsStringSync()) as Map<String, dynamic>;
   final c = RouteContent.fromJson(json);
   final net = RoadNetwork(c.coastline, [for (final r in c.roads) r.points]);
@@ -28,5 +29,27 @@ void main() {
   test('가까운 두 곳은 곧장', () {
     final near = (lat: c.airport.at.lat + 0.01, lng: c.airport.at.lng + 0.01);
     expect(net.path(c.airport.at, near).length, 2);
+  });
+}
+
+void markTests() {
+  const a = (lat: 33.5, lng: 126.5), b = (lat: 33.5, lng: 126.7), c = (lat: 33.4, lng: 126.7);
+  test('처음 지나는 길은 겹침이 아니다', () {
+    final r = markOverlaps([[a, b], [b, c]]);
+    expect(r.expand((x) => x).any((x) => x.overlap), isFalse);
+  });
+  test('A→B 다음 B→A 는 통째로 겹침', () {
+    final r = markOverlaps([[a, b], [b, a]]);
+    expect(r[0].every((x) => !x.overlap), isTrue);
+    expect(r[1].every((x) => x.overlap), isTrue);
+  });
+  test('B→C 는 새 길, 돌아오는 C→B 가 겹침', () {
+    final r = markOverlaps([[a, b], [b, c], [c, b]]);
+    expect(r[1].any((x) => x.overlap), isFalse);
+    expect(r[2].every((x) => x.overlap), isTrue);
+  });
+  test('eligible=false 구간은 그대로', () {
+    final r = markOverlaps([[a, b], [b, a]], [true, false]);
+    expect(r[1].single.overlap, isFalse);
   });
 }

@@ -6,6 +6,7 @@ export const ROUTE_COPY_EN: typeof ROUTE_PAGE_COPY = {
   intro: "Tap the places you want to visit on the map and we will draw your route in that order. You can also switch to the shortest order.",
   mapLabel: "Jeju map: colors by region and places you can pick",
   fromAirport: "Start from Jeju Airport",
+  overlapNote: "Stretches you drive again are shown in blinking purple",
   returnHome: "Return to the airport at the end",
   returnRow: "Jeju Airport (return)",
   optimize: "Switch to the shortest order",

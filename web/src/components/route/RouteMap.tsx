@@ -17,7 +17,7 @@ import { focusIds, regionLook, roadsFor, shownSpots, trailsFor } from "@/lib/rou
 import { aboutMinutes, crowdLabel, pickRouteLang, routeCopy, spotName, tr, type RouteLang } from "@/lib/routeI18n";
 import { statusText } from "@/lib/placeI18n";
 import { statusAt, type OpenState } from "@/lib/openStatus";
-import { RING, roadPath } from "@/lib/roadRoute";
+import { markOverlaps, RING, roadPath } from "@/lib/roadRoute";
 import { legArrows, project, splitMinutes, spreadApart, type LatLng, type Leg } from "@/lib/route";
 import { AIRPORT, COASTLINE, FERRY, MAP_BOUNDS, MAP_H, MAP_W, REGION_GLOW, REGION_SHAPE, RING_ROAD_NAME, type RegionId, ROADS, ROUTE_REGIONS, SPOT_SCHEDULES, TRAILS } from "@/lib/routeData";
 
@@ -83,6 +83,10 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
     else segments.push({ a: lastStop, b: AIRPORT, ferry: false });
   }
   const usesFerry = segments.some((g) => g.ferry);
+  // 차·자전거로 가는 땅 구간은 그려 둔 큰길을 따라(배·한라산 걷기는 곧장). 앞서 지난 길을 다시 지나는 부분은 따로 표시합니다.
+  const alongPaths = segments.map((g) => (g.ferry || g.hike ? [g.a, g.b] : roadPath(g.a, g.b)));
+  const alongSegments = markOverlaps(alongPaths, segments.map((g) => !g.ferry && !g.hike));
+  const hasOverlap = alongSegments.some((runs) => runs.some((r) => r.overlap));
   const onTrail = trailsFor(topic).length > 0;
   // 주제에 따라 숨길 큰길은 빼고 그립니다(길과 이름 모두).
   const roads = roadsFor(topic, ROADS);
@@ -319,23 +323,23 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
             );
           })}
 
-          {segments.map((g, i) => {
-            // 차·자전거로 가는 땅 구간은 그려 둔 큰길을 따라(배·한라산 걷기는 곧장)
-            const along = g.ferry || g.hike ? [g.a, g.b] : roadPath(g.a, g.b);
-            return (
+          {alongSegments.flatMap((runs, i) => {
+            const g = segments[i];
+            return runs.map((run, j) => (
               <path
-                key={i}
-                d={toPath(along)}
+                key={`${i}-${j}`}
+                d={toPath(run.pts)}
                 strokeLinejoin="round"
                 fill="none"
-                stroke={g.hike ? "var(--color-secondary)" : g.ferry ? "var(--chart-domestic)" : "var(--color-primary)"}
-                strokeWidth={4}
+                stroke={run.overlap ? "var(--map-overlap)" : g.hike ? "var(--color-secondary)" : g.ferry ? "var(--chart-domestic)" : "var(--color-primary)"}
+                strokeWidth={run.overlap ? 5 : 4}
                 strokeLinecap="round"
                 strokeDasharray={g.hike ? "2 6" : g.ferry ? "4 7" : "10 8"}
               >
                 <animate attributeName="stroke-dashoffset" from="36" to="0" dur="1s" repeatCount="indefinite" />
+                {run.overlap && <animate attributeName="opacity" values="1;0.35;1" dur="0.9s" repeatCount="indefinite" />}
               </path>
-            );
+            ));
           })}
           {/* 성산항(배 타는 곳): 배 구간이 있을 때만 */}
           {usesFerry && (
@@ -537,6 +541,12 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
           <PlaneLanding size={15} className="text-primary" aria-hidden="true" />
           {C.returnHome}
         </label>
+        {hasOverlap && (
+          <p role="status" className="flex items-center gap-2 text-xs font-semibold" style={{ color: "var(--map-overlap)" }}>
+            <span aria-hidden="true" className="inline-block h-1 w-5 rounded-pill" style={{ background: "var(--map-overlap)" }} />
+            {C.overlapNote}
+          </p>
+        )}
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" checked={optimize} onChange={(e) => setOptimize(e.target.checked)} className="size-4 accent-primary" />
           <Sparkles size={15} className="text-primary" aria-hidden="true" />

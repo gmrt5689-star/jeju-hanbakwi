@@ -136,3 +136,54 @@ function compute(a: LatLng, b: LatLng): LatLng[] {
   const real = path.slice(1).reduce((n, q, i) => n + distanceKm(path[i], q), 0);
   return real > straight * MAX_DETOUR ? direct : path;
 }
+
+const PIECE_KM = 2; // 겹침을 볼 때 길을 이 길이 안팎의 조각으로 쪼갭니다.
+const NEAR_KM = 0.9; // 이 거리 안이면 같은 길을 지나는 것으로 봅니다.
+
+/** 점 p 에서 꺾은선 line 까지의 가장 가까운 거리(km). */
+function distToLine(p: LatLng, line: LatLng[]): number {
+  let best = Infinity;
+  for (let i = 0; i + 1 < line.length; i++) best = Math.min(best, nearestOnSegment(p, line[i], line[i + 1]).km);
+  return best;
+}
+
+/** 꺾은선을 약 PIECE_KM 길이의 짧은 선분 조각들로 쪼갭니다. */
+function pieces(line: LatLng[]): [LatLng, LatLng][] {
+  const out: [LatLng, LatLng][] = [];
+  for (let i = 0; i + 1 < line.length; i++) {
+    const a = line[i], b = line[i + 1];
+    const n = Math.max(1, Math.ceil(distanceKm(a, b) / PIECE_KM));
+    for (let k = 0; k < n; k++) {
+      const f0 = k / n, f1 = (k + 1) / n;
+      out.push([
+        { lat: a.lat + (b.lat - a.lat) * f0, lng: a.lng + (b.lng - a.lng) * f0 },
+        { lat: a.lat + (b.lat - a.lat) * f1, lng: a.lng + (b.lng - a.lng) * f1 },
+      ]);
+    }
+  }
+  return out;
+}
+
+export type PathRun = { pts: LatLng[]; overlap: boolean };
+
+/**
+ * 구간(paths)을 순서대로 보며, 앞서 지난 길과 겹치는 부분(왕복·되돌아오기)을 따로 나눕니다.
+ * eligible[i] 가 false 인 구간(배·한라산 걷기)은 겹침을 따지지 않고 통째로 한 덩이로 돌려줍니다.
+ * 같은 길을 지나는지는 조각의 한가운데가 앞선 구간의 길에서 NEAR_KM 안인지로 봅니다. 바로 앞 구간과 이어지는 끝점 근처는 겹침으로 치지 않습니다.
+ */
+export function markOverlaps(paths: LatLng[][], eligible: boolean[] = paths.map(() => true)): PathRun[][] {
+  return paths.map((path, idx) => {
+    if (!eligible[idx]) return [{ pts: path, overlap: false }];
+    const before = paths.slice(0, idx).filter((_, j) => eligible[j]);
+    const joint = idx > 0 ? path[0] : null; // 앞 구간 끝과 맞닿는 점
+    const runs: PathRun[] = [];
+    for (const [a, b] of pieces(path)) {
+      const mid = { lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2 };
+      const overlap = before.some((line) => distToLine(mid, line) < NEAR_KM) && !(joint && distanceKm(mid, joint) < NEAR_KM);
+      const last = runs[runs.length - 1];
+      if (last && last.overlap === overlap) last.pts.push(b);
+      else runs.push({ pts: [a, b], overlap });
+    }
+    return runs.length ? runs : [{ pts: path, overlap: false }];
+  });
+}

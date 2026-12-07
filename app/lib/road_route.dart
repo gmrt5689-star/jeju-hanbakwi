@@ -152,3 +152,59 @@ class RoadNetwork {
     return real > straight * _maxDetour ? direct : path;
   }
 }
+
+const _pieceKm = 2.0; // 겹침을 볼 때 길을 이 길이 안팎의 조각으로 쪼갭니다.
+const _nearKm = 0.9; // 이 거리 안이면 같은 길을 지나는 것으로 봅니다.
+
+typedef PathRun = ({List<LatLng> pts, bool overlap});
+
+double _distToLine(LatLng p, List<LatLng> line) {
+  var best = double.infinity;
+  for (var i = 0; i + 1 < line.length; i++) {
+    final d = _nearestOnSegment(p, line[i], line[i + 1]).km;
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+List<(LatLng, LatLng)> _pieces(List<LatLng> line) {
+  final out = <(LatLng, LatLng)>[];
+  for (var i = 0; i + 1 < line.length; i++) {
+    final a = line[i], b = line[i + 1];
+    final n = math.max(1, (distanceKm(a, b) / _pieceKm).ceil());
+    for (var k = 0; k < n; k++) {
+      final f0 = k / n, f1 = (k + 1) / n;
+      out.add((
+        (lat: a.lat + (b.lat - a.lat) * f0, lng: a.lng + (b.lng - a.lng) * f0),
+        (lat: a.lat + (b.lat - a.lat) * f1, lng: a.lng + (b.lng - a.lng) * f1),
+      ));
+    }
+  }
+  return out;
+}
+
+/// 구간을 순서대로 보며 앞서 지난 길과 겹치는 부분(왕복·되돌아오기)을 따로 나눕니다. 웹 roadRoute.ts 의 markOverlaps 와 같은 규칙.
+/// eligible[i] 가 false 인 구간(배·한라산 걷기)은 겹침을 따지지 않고 한 덩이로 돌려줍니다.
+List<List<PathRun>> markOverlaps(List<List<LatLng>> paths, [List<bool>? eligible]) {
+  final ok = eligible ?? [for (final _ in paths) true];
+  return [
+    for (var idx = 0; idx < paths.length; idx++)
+      () {
+        final path = paths[idx];
+        if (!ok[idx]) return <PathRun>[(pts: path, overlap: false)];
+        final before = [for (var j = 0; j < idx; j++) if (ok[j]) paths[j]];
+        final joint = idx > 0 ? path.first : null;
+        final runs = <({List<LatLng> pts, bool overlap})>[];
+        for (final (a, b) in _pieces(path)) {
+          final mid = (lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2);
+          final overlap = before.any((line) => _distToLine(mid, line) < _nearKm) && !(joint != null && distanceKm(mid, joint) < _nearKm);
+          if (runs.isNotEmpty && runs.last.overlap == overlap) {
+            runs.last.pts.add(b);
+          } else {
+            runs.add((pts: [a, b], overlap: overlap));
+          }
+        }
+        return runs.isEmpty ? <PathRun>[(pts: path, overlap: false)] : runs;
+      }(),
+  ];
+}

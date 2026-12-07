@@ -92,6 +92,43 @@ class _RouteScreenState extends State<RouteScreen> {
 
 /// 지도: 해안선·권역·(주제의) 길·명소 점·고른 길. 점을 누르면 고르기/빼기.
 /// 홈에서는 미리 보기로 쓰고, [onTap] 을 주면 점을 고르지 않고 그 동작(동선 짜기 열기)을 합니다.
+/// 같은 길을 다시 지나는 구간이 있을 때만 0↔1 로 반짝이는 값을 돌려줍니다(계속 도는 애니메이션이 화면 테스트를 막지 않게).
+class _BlinkHost extends StatefulWidget {
+  const _BlinkHost({required this.active, required this.builder});
+  final bool active;
+  final Widget Function(Animation<double> anim) builder;
+
+  @override
+  State<_BlinkHost> createState() => _BlinkHostState();
+}
+
+class _BlinkHostState extends State<_BlinkHost> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.active) _c.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(_BlinkHost old) {
+    super.didUpdateWidget(old);
+    if (widget.active && !_c.isAnimating) _c.repeat(reverse: true);
+    if (!widget.active && _c.isAnimating) _c.value = 1;
+    if (!widget.active) _c.stop();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_c);
+}
+
 class RouteMap extends StatelessWidget {
   const RouteMap({super.key, required this.controller, this.onTap});
   final RouteController controller;
@@ -103,6 +140,7 @@ class RouteMap extends StatelessWidget {
   Widget build(BuildContext context) {
     final content = controller.content!;
     final b = content.bounds;
+    final hasOverlap = routeHasOverlap(controller, content);
     // 도장판을 다 채웠고 끄지 않았으면 지도에 축하 표시를 계속 띄웁니다.
     final trailKey = trailOf(controller.topic);
     final p = trailKey == null ? null : controller.stampProgressOf(trailKey);
@@ -186,7 +224,7 @@ class RouteMap extends StatelessWidget {
                   curve: Curves.easeOut,
                   builder: (context, t, _) => Stack(
                     children: [
-                      Positioned.fill(child: CustomPaint(painter: _MapPainter(controller, t))),
+                      Positioned.fill(child: _BlinkHost(active: hasOverlap, builder: (anim) => CustomPaint(painter: _MapPainter(controller, t, anim)))),
                       for (var i = 0; i < spots.length; i++) _label(spots[i], spotAt[i], t),
                       // 올레·자전거 코스 번호(도장 자리)는 명소보다 위에, 크게
                       Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _TrailMarks(controller, marks, markAt)))),
@@ -296,6 +334,60 @@ class RouteMap extends StatelessWidget {
 /// 길 색: 자전거길은 분홍, 올레는 바다 틸(지도 번호와 도장판이 같은 색).
 // 지도 그림마다 큰길 그래프를 다시 만들지 않게 내용(content)마다 한 번만 만들어 둡니다.
 final _roadNets = Expando<RoadNetwork>();
+
+/// 고른 동선을 큰길을 따라 그린 구간들로(구간마다 겹침 표시 포함). 웹 RouteMap 과 같은 규칙.
+List<List<PathRun>> routeRuns(RouteController c, RouteContent content) {
+  if (c.route.isEmpty) return const [];
+  final net = _roadNets[content] ??= RoadNetwork(content.coastline, [for (final r in content.roads) r.points]);
+  final paths = <List<LatLng>>[];
+  final eligible = <bool>[];
+  LatLng? last = c.fromAirport ? content.airport.at : null;
+  // 땅 구간(road)은 큰길을 따라, 배·한라산 걷기 구간은 곧장
+  void go(LatLng to, {bool road = false}) {
+    final from = last;
+    if (from != null) {
+      paths.add(road ? net.path(from, to) : [from, to]);
+      eligible.add(road);
+    }
+    last = to;
+  }
+
+  final legs = c.legs;
+  var li = 0;
+  var prevStop = c.fromAirport ? (at: content.airport.at, ferry: false, hike: false) : null;
+  for (final s in c.route) {
+    if (last != null && li < legs.length) {
+      final via = legs[li++].via;
+      if (via != null && prevStop != null) {
+        // via 가 항구면 섬 쪽이, 들머리면 정상 쪽이 곧장 가는 구간이고 나머지는 큰길
+        final special = s.ferry || s.hike;
+        go(via, road: !(prevStop.ferry || prevStop.hike) || special);
+        go(s.at, road: !special);
+      } else {
+        go(s.at, road: true);
+      }
+    } else {
+      go(s.at);
+    }
+    prevStop = (at: s.at, ferry: s.ferry, hike: s.hike);
+  }
+  if (c.returnHome && li < legs.length) {
+    final via = legs[li].via;
+    if (via != null && prevStop != null) {
+      final special = prevStop.ferry || prevStop.hike;
+      go(via, road: !special);
+      go(content.airport.at, road: special);
+    } else {
+      go(content.airport.at, road: true);
+    }
+  }
+  return markOverlaps(paths, eligible);
+}
+
+/// 겹치는 구간이 하나라도 있는지(안내 문구·반짝임을 켤지).
+bool routeHasOverlap(RouteController c, RouteContent content) => routeRuns(c, content).any((leg) => leg.any((r) => r.overlap));
+
+
 
 Color trailColor(String key) => key == 'bike' ? AppColors.bike : AppColors.secondary;
 
@@ -440,9 +532,11 @@ class _StampPop extends CustomPainter {
 }
 
 class _MapPainter extends CustomPainter {
-  _MapPainter(this.c, [this.t = 1]);
+  _MapPainter(this.c, [this.t = 1, this.blinkAnim]) : super(repaint: blinkAnim);
   final RouteController c;
   final double t; // 권역 띄우기 진행(0→1)
+  final Animation<double>? blinkAnim; // 겹친 길 반짝임(0→1)
+  double get blink => blinkAnim?.value ?? 1;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -543,59 +637,19 @@ class _MapPainter extends CustomPainter {
         canvas.drawPath(line(stampPath(trail, id), close: id == trail.loopLabel?.label), ink);
       }
     }
-    // 고른 길: 공항 → 명소들 → (공항). 배·들머리를 거치는 구간은 그 점을 지나게.
-    final route = c.route;
-    if (route.isNotEmpty) {
-      // 땅 구간은 그려 둔 큰길을 따라(배·한라산 걷기 구간은 곧장). 웹과 같은 규칙.
-      final net = _roadNets[content] ??= RoadNetwork(content.coastline, [for (final r in content.roads) r.points]);
-      final pts = <LatLng>[if (c.fromAirport) content.airport.at];
-      void go(LatLng to, {bool road = false}) {
-        if (pts.isEmpty) {
-          pts.add(to);
-        } else if (road) {
-          pts.addAll(net.path(pts.last, to).skip(1));
-        } else {
-          pts.add(to);
-        }
+    // 고른 길: 공항 → 명소들 → (공항). 땅 구간은 큰길을 따라, 같은 길을 다시 지나는 부분은 보라색으로 반짝입니다.
+    final runs = routeRuns(c, content);
+    for (final leg in runs) {
+      for (final run in leg) {
+        canvas.drawPath(
+          line(run.pts),
+          Paint()
+            ..color = run.overlap ? AppColors.overlap.withValues(alpha: 0.35 + 0.65 * blink) : AppColors.primary
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = run.overlap ? 4 : 3
+            ..strokeJoin = StrokeJoin.round,
+        );
       }
-
-      final legs = c.legs;
-      var li = 0;
-      var prevStop = c.fromAirport ? (at: content.airport.at, ferry: false, hike: false) : null;
-      for (final s in route) {
-        if (pts.isNotEmpty && li < legs.length) {
-          final via = legs[li++].via;
-          if (via != null && prevStop != null) {
-            // via 가 항구면 섬 쪽이, 들머리면 정상 쪽이 곧장 가는 구간이고 나머지는 큰길
-            final special = s.ferry || s.hike;
-            go(via, road: !(prevStop.ferry || prevStop.hike) || special);
-            go(s.at, road: !special);
-          } else {
-            go(s.at, road: true);
-          }
-        } else {
-          go(s.at);
-        }
-        prevStop = (at: s.at, ferry: s.ferry, hike: s.hike);
-      }
-      if (c.returnHome && li < legs.length) {
-        final via = legs[li].via;
-        if (via != null && prevStop != null) {
-          final special = prevStop.ferry || prevStop.hike;
-          go(via, road: special ? false : true);
-          go(content.airport.at, road: special);
-        } else {
-          go(content.airport.at, road: true);
-        }
-      }
-      canvas.drawPath(
-        line(pts),
-        Paint()
-          ..color = AppColors.primary
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..strokeJoin = StrokeJoin.round,
-      );
     }
     // 공항(검은 점)
     canvas.drawCircle(o(content.airport.at), 7, Paint()..color = AppColors.ink);
@@ -757,6 +811,11 @@ class _Summary extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(content.text('totalBy.${c.move}'), style: const TextStyle(color: AppColors.muted)),
+            if (routeHasOverlap(c, content))
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(content.text('overlapNote'), style: const TextStyle(color: AppColors.overlap, fontWeight: FontWeight.w700, fontSize: 12)),
+              ),
             Text(_hm(c.minutes), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.primary)),
             Text('${c.km} km', style: const TextStyle(color: AppColors.muted)),
             const SizedBox(height: 6),

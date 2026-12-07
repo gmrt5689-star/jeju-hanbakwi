@@ -55,3 +55,26 @@ describe("roadPath: 성산 → 비자림(중산간)", () => {
     expect(p.some((q) => Math.abs(q.lat - 33.523) < 0.01 && Math.abs(q.lng - 126.846) < 0.01)).toBe(true);
   });
 });
+
+import { markOverlaps } from "./roadRoute";
+describe("markOverlaps: 왕복·겹치는 길", () => {
+  const A = { lat: 33.5, lng: 126.5 }, B = { lat: 33.5, lng: 126.7 }, C = { lat: 33.4, lng: 126.7 };
+  it("처음 지나는 길은 겹침이 아니다", () => {
+    const r = markOverlaps([[A, B], [B, C]]);
+    expect(r.flat().some((x) => x.overlap)).toBe(false);
+  });
+  it("A→B 다음 B→A 는 통째로 겹침", () => {
+    const r = markOverlaps([[A, B], [B, A]]);
+    expect(r[0].every((x) => !x.overlap)).toBe(true);
+    expect(r[1].every((x) => x.overlap)).toBe(true);
+  });
+  it("A→B 다음 B→C→B 는 B→C 는 새 길, 돌아오는 C→B 가 겹침", () => {
+    const r = markOverlaps([[A, B], [B, C], [C, B]]);
+    expect(r[1].some((x) => x.overlap)).toBe(false);
+    expect(r[2].every((x) => x.overlap)).toBe(true);
+  });
+  it("겹치지 않게 eligible=false 인 구간(배·걷기)은 그대로", () => {
+    const r = markOverlaps([[A, B], [B, A]], [true, false]);
+    expect(r[1]).toEqual([{ pts: [B, A], overlap: false }]);
+  });
+});

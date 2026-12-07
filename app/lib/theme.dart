@@ -31,6 +31,7 @@ class AppColors {
   static const road = Color(0xFF8D929B);
   static const roadEdge = Color(0xFF5C616B);
   static const roadLine = Color(0xFFF2C230);
+  static const overlap = Color(0xFF8E44AD); // 같은 길을 다시 지나는 동선(웹 --map-overlap)
 }
 
 class AppRadius {
