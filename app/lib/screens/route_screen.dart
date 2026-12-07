@@ -190,7 +190,7 @@ class RouteMap extends StatelessWidget {
                       Positioned(
                         left: 12,
                         top: 8,
-                        child: IgnorePointer(child: Text(content.text('mapTitle'), style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w900, fontSize: 18))),
+                        child: IgnorePointer(child: Text(content.text('mapTitle'), style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w900, fontSize: 14))),
                       ),
                       for (var i = 0; i < spots.length; i++) _label(spots[i], spotAt[i], t),
                       // 올레·자전거 코스 번호(도장 자리)는 명소보다 위에, 크게

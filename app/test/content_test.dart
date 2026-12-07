@@ -476,6 +476,23 @@ void main() {
     c.dispose();
   });
 
+  testWidgets('앱 지도: 자전거 도장판을 다 채우면 지도 가운데 축하 표시가 나온다', (tester) async {
+    final c = RouteController(api: ContentApi());
+    await tester.runAsync(c.load);
+    c.pickTopic('자전거 섬 일주');
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: ListenableBuilder(listenable: c, builder: (_, __) => RouteMap(controller: c))),
+    ));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byKey(const ValueKey('map-congrats')), findsNothing); // 아직 안 채움
+    for (final x in c.stampCellsOf('bike')) {
+      c.toggleStampOf('bike', x.id);
+    }
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byKey(const ValueKey('map-congrats')), findsOneWidget);
+    c.dispose();
+  });
+
   test('RouteController: 도장을 찍고 지우면 저장소에 남고, 다시 켜면 읽어 온다', () async {
     final store = MemoryStampStore();
     final c = RouteController(api: ContentApi(), stampStore: store);
