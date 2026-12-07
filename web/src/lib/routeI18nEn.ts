@@ -30,6 +30,21 @@ export const ROUTE_COPY_EN: typeof ROUTE_PAGE_COPY = {
     body: "Walking alone? Share your plan before you set off, and they will call you every hour to check that you are safe. You can also ask about courses, detours, transport and places to stay.",
     hours: "Weekdays 08:00–18:30 · Weekends & holidays 09:00–18:00 (recorded safety guide at other times)",
   },
+  olleCallJa: {
+    title: "済州オルレ 安心コールセンター ☎ +82-64-762-2190",
+    body: "一人で歩くなら、出発前に予定を伝えてください。歩いている間、1時間ごとに安否確認の電話をくれます。コースのおすすめ・迂回路・交通・宿の情報も聞けます。",
+    hours: "平日 08:00〜18:30・土日祝 09:00〜18:00（それ以外の時間は安全案内の音声）",
+  },
+  olleCallZh: {
+    title: "济州偶来安心呼叫中心 ☎ +82-64-762-2190",
+    body: "独自徒步请在出发前告知行程。徒步期间每小时会打电话确认您的安全。也可以咨询路线推荐、绕行路线、交通和住宿信息。",
+    hours: "工作日 08:00~18:30 · 周末和节假日 09:00~18:00（其他时间为安全须知语音）",
+  },
+  olleCallZhHant: {
+    title: "濟州偶來安心客服中心 ☎ +82-64-762-2190",
+    body: "獨自健行請在出發前告知行程。健行期間每小時會打電話確認您的安全。也可以諮詢路線推薦、繞行路線、交通和住宿資訊。",
+    hours: "平日 08:00~18:30 · 週末和假日 09:00~18:00（其他時間為安全須知語音）",
+  },
   hikeNote: "You drive to the Seongpanak Visitor Center. We added about 4h 30min to walk up to the summit and about 3h 30min to come back down. A hiking reservation is required.",
   ferryNote: "You can't go by car. It is about 15 minutes by boat from Seongsan Port, and we added about 30 minutes for buying a ticket and waiting for the boat. Rental cars are generally not allowed on the island (exceptions with proof: travelers with limited mobility or infants, guests staying 1+ nights on Udo, long-term rentals of 6+ months in Udo-myeon, etc.).",
   canSave: (min: number) => `Switching to the shortest order saves about ${min} min.`,

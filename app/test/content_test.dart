@@ -57,6 +57,15 @@ void main() {
       expect(h.legend.expand((g) => g.spots).every((s) => s.photo!.src.startsWith('/photos/content/')), isTrue);
     });
 
+    test('올레 안심 콜센터 안내는 영어·일본어·중국어(간체·번체)까지 5개 언어로 들어 있다', () {
+      final r = RouteContent.fromJson(routeJson);
+      for (final k in ['olleCallEn', 'olleCallJa', 'olleCallZh', 'olleCallZhHant']) {
+        expect(r.text('$k.title'), contains('762-2190'));
+        expect(r.text('$k.body'), isNotEmpty);
+        expect(r.text('$k.hours'), contains('18:30'));
+      }
+    });
+
     test('동선: 명소·배·산길과 중첩 문구', () {
       final r = RouteContent.fromJson(routeJson);
       expect(r.spots.firstWhere((s) => s.id == 'udo').ferry, isTrue);

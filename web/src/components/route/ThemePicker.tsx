@@ -94,12 +94,16 @@ export function ThemePicker({ lang, group, setGroup, topic, setTopic }: Props) {
               </p>
               <p>{C.olleCall}</p>
               <p className="text-muted">{C.olleCallHours}</p>
-              {/* 같은 안내를 영어로: 혼자 걷는 외국인 손님도 알 수 있게(영어 화면에서는 위가 이미 영어라 뺍니다) */}
-              {lang === "ko" && <div lang="en" className="mt-1.5 space-y-0.5 border-t border-secondary/20 pt-1.5">
-                <p className="font-bold text-secondary">{C.olleCallEn.title}</p>
-                <p>{C.olleCallEn.body}</p>
-                <p className="text-muted">{C.olleCallEn.hours}</p>
-              </div>}
+              {/* 같은 안내를 5개 언어로: 혼자 걷는 외국인 손님도 알 수 있게(지금 화면 언어와 같은 칸은 뺍니다) */}
+              {([["ko", null], ["en", C.olleCallEn], ["ja", C.olleCallJa], ["zh-Hans", C.olleCallZh], ["zh-Hant", C.olleCallZhHant]] as const)
+                .filter(([code, v]) => v && code !== lang)
+                .map(([code, v]) => (
+                  <div key={code} lang={code} className="mt-1.5 space-y-0.5 border-t border-secondary/20 pt-1.5">
+                    <p className="font-bold text-secondary">{v!.title}</p>
+                    <p>{v!.body}</p>
+                    <p className="text-muted">{v!.hours}</p>
+                  </div>
+                ))}
             </div>
           )}
           {/* 길 번호가 어디인지: 올레 코스 시작점 / 자전거 인증센터 */}
