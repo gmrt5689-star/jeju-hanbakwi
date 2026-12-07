@@ -216,12 +216,14 @@ class RouteMap extends StatelessWidget {
     final small = trailOf(controller.topic) != null && order < 0;
     final d = small ? 16.0 : 24.0;
     return Positioned(
-      left: p.x - d / 2,
+      left: p.x - 36,
       top: p.y - d / 2,
+      width: 72,
       child: Opacity(
         opacity: dim ? 1 - 0.7 * t : small ? 0.4 : 1,
         child: IgnorePointer(
-        child: Container(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
           width: d,
           height: d,
           alignment: Alignment.center,
@@ -235,6 +237,21 @@ class RouteMap extends StatelessWidget {
             style: TextStyle(fontSize: order >= 0 ? 11 : small ? 8 : 12, color: Colors.white, fontWeight: FontWeight.w800),
           ),
         ),
+        // 명소 이름: 작게나마 모두 보이게. 흰 테두리 그림자로 지도 위에서도 읽힙니다.
+        Text(
+          s.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 8,
+            height: 1.1,
+            color: AppColors.ink,
+            fontWeight: FontWeight.w700,
+            shadows: [for (final o in const [Offset(-1, 0), Offset(1, 0), Offset(0, -1), Offset(0, 1)]) Shadow(color: Colors.white, offset: o)],
+          ),
+        ),
+        ]),
       ),
       ),
     );

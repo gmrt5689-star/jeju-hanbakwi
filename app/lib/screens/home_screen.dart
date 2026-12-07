@@ -36,6 +36,11 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  // 홈 내용과 지도를 같이 다시 불러옵니다. (서버가 꺼진 채 켜졌다면 지도도 못 불러왔기 때문)
+  Future<void> _reload() async {
+    await Future.wait([_content!.load(), if (_route != null) _route!.load()]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = _content!;
@@ -45,9 +50,9 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, _) {
           if (c.loading) return const LoadingView();
           // 서버가 꺼져 있어도 화면이 죽지 않고 "다시 시도" 를 보여 줍니다.
-          if (c.content == null) return ErrorView(message: c.error ?? '', onRetry: c.load);
+          if (c.content == null) return ErrorView(message: c.error ?? '', onRetry: _reload);
           return RefreshIndicator(
-            onRefresh: c.load,
+            onRefresh: _reload,
             child: CenteredBody(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
