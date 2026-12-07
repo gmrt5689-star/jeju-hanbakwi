@@ -27,7 +27,7 @@ class Brand {
     'bike': '자전거길은 공식 등급이 없어요. 같은 해안을 지나는 올레길 난이도와 비슷하게 맞췄어요.',
   };
   static const String regionBody = '권역을 누르면 소개와 그곳 관광지가 나와요. 관광지를 누르면 동선에 담겨요.';
-  static const String dishSearchOpen = '음식 이름으로 찾아보기 (여러 언어)';
+  static const String dishSearchOpen = '음식 이름, 원하는 맛으로 찾아보기 (여러 언어)';
   static const String loginNeedTitle = '로그인이 필요해요';
   static const String loginNeedBody = '찜하기는 로그인 후에 쓸 수 있어요.\n"내 여행" 탭에서 구글로 로그인해 주세요.';
   static const String loginNotReady = '로그인 설정이 아직 없어요';
