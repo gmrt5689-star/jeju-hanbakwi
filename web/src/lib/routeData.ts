@@ -173,7 +173,7 @@ export const AIRPORT: LatLng & { name: string } = { name: "제주공항", lat: 3
 // ferry: 차로 못 가고 배를 타야 하는 섬(우도). 길을 계산할 때 FERRY 의 항구를 거칩니다.
 // extra: 평소엔 지도에 숨기고, 그 주제(액티비티)를 골랐을 때만 보여 주는 곳.
 // hike: 차로 못 가고 걸어서만 가는 곳(한라산 정상). 길을 계산할 때 TRAIL 의 들머리를 거칩니다.
-export type RouteSpot = LatLng & { id: string; name: string; region: RegionId; emoji: string; label?: "top" | "left"; ferry?: boolean; hike?: boolean; extra?: boolean };
+export type RouteSpot = LatLng & { id: string; name: string; region: RegionId; emoji: string; icon?: string; label?: "top" | "left"; ferry?: boolean; hike?: boolean; extra?: boolean };
 
 // 우도 가는 배: 성산항에서 약 15분. 표 사기·배 기다리기·타고 내리기에 약 30분을 더합니다.
 // 우도는 렌터카 반입이 원칙적으로 금지(예외: 교통약자·영유아 동반, 1박 이상 숙박, 장기렌트 등 증빙 시)라,
@@ -202,7 +202,7 @@ export const ROUTE_SPOTS: RouteSpot[] = [
   { id: "sangumburi", name: "산굼부리", region: "city", emoji: "🌾", lat: 33.4344, lng: 126.6847 },
   { id: "hamdeok", name: "함덕해수욕장", region: "city", emoji: "🏖️", lat: 33.5432, lng: 126.6692 },
   // 금오름(한림)·새별오름(애월)은 행정구역으로는 제주시지만, 위치가 서쪽이라 서부 권역에 넣습니다.
-  { id: "geumoreum", name: "금오름", region: "west", emoji: "🌿", lat: 33.355, lng: 126.307 },
+  { id: "geumoreum", name: "금오름", region: "west", emoji: "🌄", icon: "icons/geumoreum.png", lat: 33.355, lng: 126.307 },
   { id: "saebyeol", name: "새별오름", region: "west", emoji: "🌄", lat: 33.366, lng: 126.357, label: "top" },
   { id: "iho", name: "이호테우 해변", region: "city", emoji: "🏖️", lat: 33.4977, lng: 126.4527 },
   { id: "dongmun", name: "동문재래시장", region: "city", emoji: "🛍️", lat: 33.5127, lng: 126.5283 },

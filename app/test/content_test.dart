@@ -349,7 +349,7 @@ void main() {
     await tester.pumpAndSettle();
     final intro = regionIntro(HomeContent.fromJson(homeJson).legend, 'west')!;
     expect(find.text(intro.title), findsOneWidget);
-    final osulloc = find.widgetWithText(FilterChip, '🍵 오설록 녹차밭');
+    final osulloc = find.widgetWithText(FilterChip, '🌱 오설록 녹차밭');
     await tester.scrollUntilVisible(osulloc, 200, scrollable: scroll);
     await tester.tap(osulloc);
     await tester.pumpAndSettle();

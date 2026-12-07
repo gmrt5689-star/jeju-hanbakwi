@@ -1478,7 +1478,8 @@
    "id": "geumoreum",
    "name": "금오름",
    "region": "west",
-   "emoji": "🌿",
+   "emoji": "🌄",
+   "icon": "icons/geumoreum.png",
    "lat": 33.355,
    "lng": 126.307
   },

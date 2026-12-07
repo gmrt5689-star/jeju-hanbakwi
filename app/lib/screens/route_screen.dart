@@ -232,7 +232,9 @@ class RouteMap extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(color: order >= 0 ? Colors.white : AppColors.line, width: 2),
           ),
-          child: Text(
+          child: order < 0 && s.icon != null
+              ? Image.asset('assets/${s.icon}', width: d - 6, height: d - 6)
+              : Text(
             order >= 0 ? '${order + 1}' : s.emoji,
             style: TextStyle(fontSize: order >= 0 ? 11 : small ? 8 : 12, color: Colors.white, fontWeight: FontWeight.w800),
           ),

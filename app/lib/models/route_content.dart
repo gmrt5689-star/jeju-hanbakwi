@@ -21,6 +21,7 @@ class RouteSpot {
   final String name;
   final String region;
   final String emoji;
+  final String? icon; // 이모티콘 대신 쓰는 그림(assets/ 아래 경로). 없으면 emoji
   final LatLng at;
   final bool ferry;
   final bool hike;
@@ -31,6 +32,7 @@ class RouteSpot {
     required this.name,
     required this.region,
     required this.emoji,
+    this.icon,
     required this.at,
     this.ferry = false,
     this.hike = false,
@@ -42,6 +44,7 @@ class RouteSpot {
         name: j['name'] as String,
         region: j['region'] as String,
         emoji: (j['emoji'] ?? '📍') as String,
+        icon: j['icon'] as String?,
         at: _pt(j),
         ferry: j['ferry'] == true,
         hike: j['hike'] == true,

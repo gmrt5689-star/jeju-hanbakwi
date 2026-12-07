@@ -367,9 +367,14 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
                     ⛴
                   </text>
                 )}
-                <text y={6} textAnchor="middle" fontSize={on ? 16 : 15} fontWeight={800} fill={on ? "white" : "var(--color-ink)"}>
-                  {on ? n + 1 : s.emoji}
-                </text>
+                {!on && s.icon ? (
+                  // 이모티콘에 없는 그림(예: 흰 하늘의 오름)은 작은 그림 파일로 대신합니다.
+                  <image href={`/${s.icon}`} x={-11} y={-11} width={22} height={22} aria-hidden="true" />
+                ) : (
+                  <text y={6} textAnchor="middle" fontSize={on ? 16 : 15} fontWeight={800} fill={on ? "white" : "var(--color-ink)"}>
+                    {on ? n + 1 : s.emoji}
+                  </text>
+                )}
                 {!small && <text
                   x={s.label === "left" ? -24 : 0}
                   y={s.label === "top" ? -26 : s.label === "left" ? 5 : 34}
