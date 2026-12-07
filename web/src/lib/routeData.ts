@@ -58,13 +58,15 @@ export const REGION_GLOW: Record<RegionId, { center: LatLng; rx: number; ry: num
 };
 
 // 큰길(대강의 선). 실제 도로를 점 몇 개로만 줄였습니다. ring 은 해안선을 조금 안쪽으로 당겨 그리는 일주도로.
-export const ROADS: { name: string; points: LatLng[]; labelAt: number }[] = [
+// label: 이름을 놓을 자리를 직접 정할 때(없으면 labelAt 점 옆에서 빈 자리를 찾습니다). dx·dy 는 화면 점 단위 이동, anchor 는 글자 맞춤.
+export const ROADS: { name: string; points: LatLng[]; labelAt: number; label?: LatLng & { dx?: number; dy?: number; anchor?: "start" | "middle" | "end" } }[] = [
   {
     name: "5·16도로",
     points: [
       [33.505, 126.535], [33.46, 126.57], [33.42, 126.6], [33.385, 126.62], [33.33, 126.6], [33.28, 126.575], [33.25, 126.565],
     ].map(([lat, lng]) => ({ lat, lng })),
     labelAt: 2,
+    label: { lat: 33.3849, lng: 126.6196, dy: 48, anchor: "middle" }, // 한라산(성판악) 이름 바로 밑
   },
   {
     name: "평화로",
@@ -77,6 +79,7 @@ export const ROADS: { name: string; points: LatLng[]; labelAt: number }[] = [
     name: "1100도로",
     points: [[33.48, 126.49], [33.42, 126.47], [33.357, 126.462], [33.3, 126.445], [33.255, 126.43]].map(([lat, lng]) => ({ lat, lng })),
     labelAt: 2,
+    label: { lat: 33.392, lng: 126.4664, dx: 10, anchor: "start" }, // 한라산(관음사)와 한라산 정상(백록담) 사이, 길 오른쪽
   },
   {
     name: "번영로",

@@ -206,6 +206,16 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
             const w = tr(r.name, lang).length * (lang === "en" ? 8 : 13);
             const order = [r.labelAt, ...r.points.map((_, i) => i).filter((i) => i !== r.labelAt)];
             let spot: { p: { x: number; y: number }; right: boolean } | null = null;
+            // 자리를 직접 정한 길은 그대로 씁니다(아이콘 이름 바로 밑 등).
+            if (r.label) {
+              const q = xy(r.label);
+              const a = r.label.anchor ?? "start";
+              return (
+                <text key={r.name} x={q.x + (r.label.dx ?? 0)} y={q.y + (r.label.dy ?? 0)} textAnchor={a} fontSize={13} fontWeight={800} fill="var(--map-road-line)" paintOrder="stroke" stroke="var(--map-road-edge)" strokeWidth={4} strokeLinejoin="round">
+                  {tr(r.name, lang)}
+                </text>
+              );
+            }
             for (const i of order) {
               const q = xy(r.points[i]);
               if (!blocked(q.x + 10, q.y, w)) { spot = { p: q, right: true }; break; }

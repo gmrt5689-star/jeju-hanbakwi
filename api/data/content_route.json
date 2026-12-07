@@ -714,7 +714,13 @@
      "lng": 126.565
     }
    ],
-   "labelAt": 2
+   "labelAt": 2,
+   "label": {
+    "lat": 33.3849,
+    "lng": 126.6196,
+    "dy": 48,
+    "anchor": "middle"
+   }
   },
   {
    "name": "평화로",
@@ -770,7 +776,13 @@
      "lng": 126.43
     }
    ],
-   "labelAt": 2
+   "labelAt": 2,
+   "label": {
+    "lat": 33.392,
+    "lng": 126.4664,
+    "dx": 10,
+    "anchor": "start"
+   }
   },
   {
    "name": "번영로",
