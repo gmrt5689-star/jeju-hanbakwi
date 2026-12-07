@@ -1513,6 +1513,7 @@
    "name": "만장굴",
    "region": "city",
    "emoji": "🕳️",
+   "icon": "icons/manjanggul.png",
    "lat": 33.5283,
    "lng": 126.7714,
    "label": "top"

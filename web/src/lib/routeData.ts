@@ -206,7 +206,7 @@ export const ROUTE_SPOTS: RouteSpot[] = [
   { id: "saebyeol", name: "새별오름", region: "west", emoji: "🌄", lat: 33.366, lng: 126.357, label: "top" },
   { id: "iho", name: "이호테우 해변", region: "city", emoji: "🏖️", lat: 33.4977, lng: 126.4527 },
   { id: "dongmun", name: "동문재래시장", region: "city", emoji: "🛍️", lat: 33.5127, lng: 126.5283 },
-  { id: "manjanggul", name: "만장굴", region: "city", emoji: "🕳️", lat: 33.5283, lng: 126.7714, label: "top" },
+  { id: "manjanggul", name: "만장굴", region: "city", emoji: "🕳️", icon: "icons/manjanggul.png", lat: 33.5283, lng: 126.7714, label: "top" },
   // 한라산은 정상(백록담) 대신 차로 가는 들머리인 성판악 탐방안내소에 점을 찍습니다.
   { id: "hallasan", name: "한라산(성판악)", region: "hallasan", emoji: "🏔️", lat: 33.3849, lng: 126.6196 },
   // 취향 따라 고르는 여행의 액티비티 몇 곳(다이빙·카트·꽃 축제·감귤 따기)
