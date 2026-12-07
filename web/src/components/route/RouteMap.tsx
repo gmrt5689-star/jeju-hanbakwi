@@ -327,16 +327,16 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
             const g = segments[i];
             // 기본은 실선(차 · 자전거 · 걷기), 배와 산 걷기는 점선, 같은 길을 다시 지나는 부분은 점선으로 바꿉니다.
             return runs.map((run, j) => (
-              <path
-                key={`${i}-${j}`}
-                d={toPath(run.pts)}
-                strokeLinejoin="round"
-                fill="none"
-                stroke={g.hike ? "var(--color-secondary)" : g.ferry ? "var(--chart-domestic)" : "var(--color-primary)"}
-                strokeWidth={4}
-                strokeLinecap="round"
-                strokeDasharray={g.hike ? "2 6" : g.ferry ? "4 7" : run.overlap ? "10 8" : undefined}
-              />
+              <g key={`${i}-${j}`} fill="none" strokeLinejoin="round" strokeLinecap="round">
+                {/* 겹친 길은 먼저 지난 실선이 비쳐 점선처럼 안 보이므로, 흰 받침으로 가린 뒤 점선을 얹습니다 */}
+                {run.overlap && <path d={toPath(run.pts)} stroke="white" strokeWidth={6} />}
+                <path
+                  d={toPath(run.pts)}
+                  stroke={g.hike ? "var(--color-secondary)" : g.ferry ? "var(--chart-domestic)" : "var(--color-primary)"}
+                  strokeWidth={4}
+                  strokeDasharray={g.hike ? "2 6" : g.ferry ? "4 7" : run.overlap ? "10 8" : undefined}
+                />
+              </g>
             ));
           })}
           {/* 성산항(배 타는 곳): 배 구간이 있을 때만 */}

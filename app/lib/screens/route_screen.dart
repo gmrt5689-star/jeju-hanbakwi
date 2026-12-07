@@ -606,7 +606,17 @@ class _MapPainter extends CustomPainter {
     for (final leg in routeRuns(c, content)) {
       for (final run in leg) {
         final path = line(run.pts);
-        canvas.drawPath(run.overlap ? _dashed(path, 9, 7) : path, routePaint);
+        if (run.overlap) {
+          // 먼저 지난 실선이 비쳐 점선처럼 안 보이므로, 흰 받침으로 가린 뒤 점선을 얹습니다.
+          canvas.drawPath(path, Paint()
+            ..color = Colors.white
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 5
+            ..strokeJoin = StrokeJoin.round);
+          canvas.drawPath(_dashed(path, 9, 7), routePaint);
+        } else {
+          canvas.drawPath(path, routePaint);
+        }
       }
     }
     // 공항(검은 점)
