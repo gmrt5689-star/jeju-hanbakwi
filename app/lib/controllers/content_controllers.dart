@@ -53,7 +53,7 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   RouteContent? content;
 
   final List<String> picked = [];
-  bool fromAirport = true;
+  bool fromAirport = false; // 기본: 표시한 첫 곳부터 길을 그음(공항 출발은 켜서 쓰기)
   bool optimize = false;
   bool returnHome = false;
   String? group;

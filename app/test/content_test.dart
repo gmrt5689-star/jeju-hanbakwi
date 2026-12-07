@@ -207,6 +207,7 @@ void main() {
 
     test('우도: 공항 → 성산항까지 차 + 배(15 + 30분)', () async {
       final c = await loaded();
+      c.set(fromAirport: true);
       c.toggle('udo');
       expect(c.legs.single.ferryMin, 45);
       expect(c.legs.single.via, isNotNull);
@@ -214,6 +215,7 @@ void main() {
 
     test('백록담: 들머리까지 차 + 오르기 4시간 30분, 돌아올 땐 내려오기 3시간 30분', () async {
       final c = await loaded();
+      c.set(fromAirport: true);
       c.toggle('baengnokdam');
       c.set(returnHome: true);
       expect(c.legs.map((l) => l.hikeMin), [270, 210]);
@@ -412,11 +414,11 @@ void main() {
     expect(parseStamps('["①","①","x",3,"⑤"]', ['①', '⑤']), ['①', '⑤']);
   });
 
-  test('주제별 큰길: 한라산 등반은 평화로·번영로를 숨기고, 올레·자전거는 모두 숨긴다', () {
+  test('주제별 큰길: 한라산 등반은 평화로·번영로·비자림로를 숨기고, 올레·자전거는 모두 숨긴다', () {
     final roads = RouteContent.fromJson(routeJson).roads;
     List<String> names(String? t) => [for (final r in roadsFor(t, roads)) r.name];
-    expect(names(null), hasLength(4));
-    expect(names('승마'), hasLength(4));
+    expect(names(null), hasLength(5));
+    expect(names('승마'), hasLength(5));
     expect(names('한라산 등반'), unorderedEquals(['1100도로', '5·16도로']));
     expect(names('올레길'), isEmpty);
     expect(names('자전거 섬 일주'), isEmpty);

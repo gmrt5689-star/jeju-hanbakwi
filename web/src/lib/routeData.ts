@@ -86,6 +86,13 @@ export const ROADS: { name: string; points: LatLng[]; labelAt: number; label?: L
     points: [[33.505, 126.56], [33.47, 126.64], [33.43, 126.71], [33.38, 126.78], [33.33, 126.83]].map(([lat, lng]) => ({ lat, lng })),
     labelAt: 2,
   },
+  {
+    // 구좌(세화) 해안에서 비자림을 지나 번영로로 이어지는 길: 성산·구좌에서 비자림 같은 중산간으로 갈 때 이 길을 탑니다.
+    name: "비자림로",
+    points: [[33.523, 126.846], [33.4887, 126.8095], [33.46, 126.765], [33.44, 126.725], [33.43, 126.71]].map(([lat, lng]) => ({ lat, lng })),
+    labelAt: 1,
+    label: { lat: 33.4887, lng: 126.8095, dx: 12, dy: -10, anchor: "start" },
+  },
 ];
 export const RING_ROAD_NAME = "일주도로";
 

@@ -42,3 +42,16 @@ describe("roadPath: 섬 가운데를 가로지르던 구간", () => {
     expect(p.length).toBeGreaterThan(2);
   });
 });
+
+describe("roadPath: 성산 → 비자림(중산간)", () => {
+  it("해안 일주도로에서 비자림로로 빠져 비자림에 닿고, 곧장도 멀리 돌지도 않는다", () => {
+    const seongsan = { lat: 33.4581, lng: 126.9425 };
+    const bijarim = { lat: 33.4887, lng: 126.8095 };
+    const p = roadPath(seongsan, bijarim);
+    expect(p.length).toBeGreaterThan(2);
+    const len = p.slice(1).reduce((n, q, i) => n + distanceKm(p[i], q), 0);
+    expect(len).toBeLessThan(distanceKm(seongsan, bijarim) * 2.2);
+    // 비자림로 위의 점(구좌 해안 33.523,126.846)을 지난다
+    expect(p.some((q) => Math.abs(q.lat - 33.523) < 0.01 && Math.abs(q.lng - 126.846) < 0.01)).toBe(true);
+  });
+});

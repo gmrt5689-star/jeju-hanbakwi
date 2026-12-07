@@ -23,7 +23,7 @@ const sum = (legs: Leg[], key: "minutes" | "km") => legs.reduce((n, l) => n + l[
 
 export function useRoutePlanner() {
   const [picked, setPicked] = useState<string[]>([]);
-  const [fromAirport, setFromAirport] = useState(true);
+  const [fromAirport, setFromAirport] = useState(false); // 기본: 표시한 첫 곳부터 길을 그음(공항 출발은 켜서 쓰기)
   const [optimize, setOptimize] = useState(false);
   // 마지막에 공항으로 돌아올지: 돌아가는 비행기 시간을 맞추려면 돌아오는 길까지 계산해야 합니다.
   const [returnHome, setReturnHome] = useState(false);

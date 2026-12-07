@@ -65,7 +65,7 @@ export function trailsFor(topic: string | null): (keyof typeof TRAILS)[] {
 
 // 주제마다 숨길 큰길(일주도로는 ROADS 에 없고 따로 그려서 늘 남습니다).
 // 한라산 등반은 산을 가로지르는 1100도로·5·16도로만, 올레길·자전거는 해안을 도니까 큰길을 모두 숨깁니다.
-const HIDE_ROADS: Record<string, string[] | "all"> = { "한라산 등반": ["평화로", "번영로"], 올레길: "all", "자전거 섬 일주": "all" };
+const HIDE_ROADS: Record<string, string[] | "all"> = { "한라산 등반": ["평화로", "번영로", "비자림로"], 올레길: "all", "자전거 섬 일주": "all" };
 
 /** 지도에 그릴 큰길: 주제에 따라 몇 개를 숨깁니다. 이름 글자도 이 목록으로 그립니다. */
 export function roadsFor<T extends { name: string }>(topic: string | null, roads: T[]): T[] {

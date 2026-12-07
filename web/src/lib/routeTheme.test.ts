@@ -79,11 +79,11 @@ describe("권역 띄우기", () => {
 
 describe("주제별 큰길", () => {
   const names = (topic: string | null) => roadsFor(topic, ROADS).map((r) => r.name);
-  it("평소와 다른 주제는 큰길 4개 그대로", () => {
-    expect(names(null)).toHaveLength(4);
-    expect(names("승마")).toHaveLength(4);
+  it("평소와 다른 주제는 큰길 5개 그대로", () => {
+    expect(names(null)).toHaveLength(5);
+    expect(names("승마")).toHaveLength(5);
   });
-  it("한라산 등반은 평화로·번영로를 숨기고 1100도로·5·16도로만", () => {
+  it("한라산 등반은 평화로·번영로·비자림로를 숨기고 1100도로·5·16도로만", () => {
     expect(names("한라산 등반").sort()).toEqual(["1100도로", "5·16도로"].sort());
   });
   it("올레길·자전거 섬 일주는 큰길을 모두 숨김(일주도로만 남음)", () => {
