@@ -196,7 +196,7 @@ export const ROUTE_SPOTS: RouteSpot[] = [
   { id: "osulloc", name: "오설록 녹차밭", region: "west", emoji: "🌱", lat: 33.3058, lng: 126.2895 },
   { id: "panpo", name: "판포포구", region: "west", emoji: "🤿", lat: 33.3667, lng: 126.203 },
   { id: "cheonjiyeon", name: "천지연폭포", region: "south", emoji: "🌊", lat: 33.2447, lng: 126.5594, label: "left" },
-  { id: "jusangjeolli", name: "주상절리", region: "south", emoji: "🪨", lat: 33.2378, lng: 126.4253 },
+  { id: "jusangjeolli", name: "주상절리", region: "south", emoji: "🪨", icon: "icons/jusangjeolli.png", lat: 33.2378, lng: 126.4253 },
   { id: "saeyeongyo", name: "새연교", region: "south", emoji: "🌉", lat: 33.2387, lng: 126.5604 },
   { id: "soesokkak", name: "쇠소깍", region: "south", emoji: "🛶", lat: 33.2522, lng: 126.6228 },
   { id: "sangumburi", name: "산굼부리", region: "city", emoji: "🌾", lat: 33.4344, lng: 126.6847 },

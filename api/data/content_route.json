@@ -1439,6 +1439,7 @@
    "name": "주상절리",
    "region": "south",
    "emoji": "🪨",
+   "icon": "icons/jusangjeolli.png",
    "lat": 33.2378,
    "lng": 126.4253
   },
