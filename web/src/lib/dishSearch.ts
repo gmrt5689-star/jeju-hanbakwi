@@ -25,7 +25,7 @@ const READINGS: [string, string][] = [
   ["類", "るい"], ["焼", "や"], ["物", "もの"], ["香", "こう"], ["鮑", "あわび"], ["鯖", "さば"], ["海", "うみ"], ["牛", "ぎゅう"],
 ];
 const KANJI = /[一-鿿]/;
-function readingOf(word: string): string | null {
+export function readingOf(word: string): string | null {
   if (!KANJI.test(word)) return null;
   let out = word;
   for (const [k, r] of READINGS) out = out.split(k).join(r);

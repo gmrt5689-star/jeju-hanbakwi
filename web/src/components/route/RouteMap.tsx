@@ -308,9 +308,10 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
                     stroke={t.color}
                     strokeWidth={7}
                     strokeOpacity={0.85}
-                    strokeLinecap="round"
+                    strokeLinecap="butt"
                     strokeLinejoin="round"
-                    strokeDasharray={`${hold.holding.ratio} 1`}
+                    // 둥근 끝이 앞서 보이지 않게 butt, 원과 속도를 맞추려고 처음엔 살짝 느리게(끝은 같이 1)
+                    strokeDasharray={`${hold.holding.ratio ** 1.3} 1`}
                   />
                 )}
                 {/* 정석 이동 방향: 구간 한가운데 화살표(올레는 1코스부터 시계 방향, 자전거는 용두암부터 시계 반대 방향) */}

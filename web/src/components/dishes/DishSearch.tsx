@@ -21,7 +21,7 @@ import { SPICE_UI } from "@/lib/spice";
 
 export function DishSearch() {
   const s = useDishSearch();
-  const { query, setQuery, typed, lang, groups, category } = s;
+  const { query, setQuery, typeQuery, imeMode, setImeMode, candidates, typed, lang, groups, category } = s;
   const ui = DISH_UI[lang];
   const total = groups.reduce((n, g) => n + g.dishes.length, 0);
 
@@ -35,7 +35,7 @@ export function DishSearch() {
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => typeQuery(e.target.value)}
             placeholder={DISHES_PAGE_COPY.placeholder}
             autoFocus
             className="w-full bg-transparent text-base outline-none placeholder:text-muted/70 [&::-webkit-search-cancel-button]:hidden"
@@ -46,6 +46,34 @@ export function DishSearch() {
             </button>
           )}
         </label>
+
+        {/* 입력기: ABC(그대로) · あ(영문→일본어 가나) · 中(병음→한자). 후보를 누르면 그 말로 찾습니다. */}
+        <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs">
+          {([["abc", "ABC", "한국어·영어 그대로"], ["ja", "あ", "영문으로 일본어 입력"], ["zh", "中", "병음으로 중국어 입력"]] as const).map(([id, label, hint]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setImeMode(id)}
+              aria-pressed={imeMode === id}
+              title={hint}
+              className={`rounded-pill border px-3 py-1 font-bold ${imeMode === id ? "border-primary bg-primary text-white" : "border-line bg-surface text-muted hover:text-ink"}`}
+            >
+              {label}
+            </button>
+          ))}
+          {candidates.length > 0 && (
+            <ul className="flex flex-wrap items-center gap-1" aria-label="후보">
+              {candidates.map((w, i) => (
+                <li key={w}>
+                  <button type="button" onClick={() => setQuery(w)} lang={imeMode === "ja" ? "ja" : "zh"} className="rounded-pill bg-sand px-2.5 py-1 font-semibold text-ink hover:bg-secondary hover:text-white">
+                    <span className="mr-1 text-muted">{i + 1}</span>
+                    {w}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
         {typed ? (
           <p className="flex items-center justify-center gap-1.5 text-xs text-muted" aria-live="polite">
