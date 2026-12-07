@@ -200,6 +200,19 @@ List<LatLng> stampPath(RouteTrail t, String id) {
   return i < 0 ? const [] : [t.marks[i].at, t.marks[(i + 1) % t.marks.length].at];
 }
 
+/// 지도 번호 밑에 작게 붙이는 장소 줄임말: 괄호 안은 빼고, 한글 이름은 앞 3글자, 그 밖의 언어는 첫 낱말.
+String shortPlace(String name) {
+  final base = name.replaceAll(RegExp(r'\(.*?\)'), '').trim();
+  if (RegExp(r'[가-힣]').hasMatch(base)) return String.fromCharCodes(base.runes.take(3));
+  return base.split(RegExp(r'\s+')).first;
+}
+
+/// 지도 글씨: 출발→도착 줄임말 한 줄. 출발=도착(우도 1-1코스)이면 이름 하나만.
+String legCaption(String from, String to) {
+  final a = shortPlace(from), b = shortPlace(to);
+  return a == b ? a : '$a→$b';
+}
+
 /// 도장 칸: 도장과 도장 사이(올레는 코스 하나, 자전거는 인증센터 사이 한 구간).
 /// id 는 시작 도장의 번호(올레 "1"…"21", "1-1" / 자전거 "①"…"⑩"). 마지막 칸은 첫 도장으로 돌아옵니다.
 typedef StampCell = ({String id, String label, String from, String to, double km, double lo, double hi, int level});

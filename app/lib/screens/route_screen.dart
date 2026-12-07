@@ -185,6 +185,34 @@ class RouteMap extends StatelessWidget {
                       for (var i = 0; i < spots.length; i++) _label(spots[i], spotAt[i], t),
                       // 올레·자전거 코스 번호(도장 자리)는 명소보다 위에, 크게
                       Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _TrailMarks(controller, marks, markAt)))),
+                      // 도장판을 다 채웠을 때: 나타났다가 5초 뒤 사라지는 축하 표시
+                      if (controller.congrats && trailOf(controller.topic) != null)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: Center(
+                              child: TweenAnimationBuilder<double>(
+                                key: const ValueKey('map-congrats'),
+                                tween: Tween(begin: 0, end: 1),
+                                duration: const Duration(milliseconds: 500),
+                                curve: Curves.easeOutBack,
+                                builder: (context, v, child) => Transform.scale(scale: v.clamp(0.0, 1.2), child: child),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    border: Border.all(color: trailColor(trailOf(controller.topic)!), width: 3),
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                    Text(Brand.stampCongrats,
+                                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: trailColor(trailOf(controller.topic)!))),
+                                    Text(Brand.stampComplete, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                                  ]),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       // 방금 찍은 칸: 도장이 크게 번쩍했다가 안착하고, 그 구간 선이 그려지듯 칠해집니다.
                       if (controller.freshStamp != null)
                         Positioned.fill(
@@ -276,6 +304,29 @@ class _TrailMarks extends CustomPainter {
     if (key == null) return;
     final color = trailColor(key);
     final done = c.stamps[key] ?? const [];
+    final trail = c.content?.trails[key];
+    // 누르는 동안: 찍기 전인 칸의 구간 선이 출발 쪽부터 길 색으로 차오릅니다(원보다 살짝 느리게 시작해 끝에서 같이 도착).
+    if (trail != null && c.content != null && c.holdId != null && c.holdRatio > 0 && !done.contains(c.holdId)) {
+      final pts = stampPath(trail, c.holdId!);
+      if (pts.length >= 2) {
+        final path = Path();
+        for (var i = 0; i < pts.length; i++) {
+          final p = project(pts[i], c.content!.bounds, size.width, size.height);
+          i == 0 ? path.moveTo(p.x, p.y) : path.lineTo(p.x, p.y);
+        }
+        if (c.holdId == trail.loopLabel?.label) path.close();
+        final line = Paint()
+          ..color = color.withValues(alpha: 0.85)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 6
+          ..strokeJoin = StrokeJoin.round;
+        final t = math.pow(c.holdRatio, 1.3).toDouble();
+        for (final metric in path.computeMetrics()) {
+          canvas.drawPath(metric.extractPath(0, metric.length * t), line);
+        }
+      }
+    }
+    final cells = c.stampCellsOf(key);
     for (var i = 0; i < marks.length; i++) {
       final m = marks[i];
       final at = Offset(this.at[i].x, this.at[i].y);
@@ -311,6 +362,21 @@ class _TrailMarks extends CustomPainter {
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
+      // 이 번호에서 시작하는 코스·구간: 출발→도착 줄임말과 길이(공식 거리)
+      final idx = cells.indexWhere((x) => x.id == m.label);
+      if (idx >= 0) {
+        final cell = cells[idx];
+        final halo = [for (final o in const [Offset(-1, 0), Offset(1, 0), Offset(0, -1), Offset(0, 1)]) Shadow(color: Colors.white, offset: o)];
+        final cap = TextPainter(
+          text: TextSpan(children: [
+            TextSpan(text: '${legCaption(cell.from, cell.to)}\n', style: TextStyle(color: AppColors.ink, fontSize: 7.5, fontWeight: FontWeight.w700, height: 1.15, shadows: halo)),
+            TextSpan(text: '${cell.km}km', style: TextStyle(color: color, fontSize: 7.5, fontWeight: FontWeight.w700, height: 1.15, shadows: halo)),
+          ]),
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.ltr,
+        )..layout();
+        cap.paint(canvas, at + Offset(-cap.width / 2, r + 3));
+      }
     }
   }
 

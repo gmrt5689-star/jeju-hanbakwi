@@ -512,6 +512,14 @@ void main() {
     expect(find.textContaining('0/22 코스 · 0%'), findsOneWidget);
   });
 
+  test('지도 글씨: 출발→도착 앞 3글자, 괄호는 뺌, 출발=도착이면 하나', () {
+    expect(shortPlace('시흥초등학교'), '시흥초');
+    expect(shortPlace('다락쉼터(애월)'), '다락쉼');
+    expect(legCaption('시흥초등학교', '광치기해변'), '시흥초→광치기');
+    expect(legCaption('우도', '우도'), '우도');
+    expect(shortPlace('Siheung Elementary School'), 'Siheung');
+  });
+
   test('도장판 완주 축하 문구가 올레·자전거 모두 있다', () {
     expect(Brand.stampCongrats, contains('축하합니다'));
     expect(Brand.stampCompleteOlle, contains('올레길'));
