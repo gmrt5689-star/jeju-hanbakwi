@@ -263,11 +263,11 @@ class RouteController extends ChangeNotifier with SafeNotifier {
     RouteSpotStop? prev = fromAirport ? _airport : null;
     var first = true;
     for (final s in r) {
-      if (prev != null) legs.add(legBetween(prev, stopOf(s), c, first && fromAirport ? 'car' : move));
+      if (prev != null) legs.add(legBetween(prev, stopOf(s), c, first && fromAirport ? (moveChoice ?? 'car') : move));
       prev = stopOf(s);
       first = false;
     }
-    if (returnHome && r.isNotEmpty) legs.add(legBetween(stopOf(r.last), _airport!, c, 'car'));
+    if (returnHome && r.isNotEmpty) legs.add(legBetween(stopOf(r.last), _airport!, c, moveChoice ?? 'car'));
     return legs;
   }
 

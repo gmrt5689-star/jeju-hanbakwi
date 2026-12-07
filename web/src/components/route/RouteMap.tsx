@@ -476,7 +476,7 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
         {/* 이동 수단: 고르면 구간 시간이 그에 맞게 다시 계산됩니다(공항에서 첫 장소까지와 돌아오는 길은 늘 차). */}
         <div role="group" aria-label={C.moveTitle} className="space-y-1">
           <p className="text-xs font-semibold text-muted">{C.moveTitle}</p>
-          <div className="grid grid-cols-4 gap-1">
+          <div className="grid grid-cols-2 gap-1">
             {(["car", "bus", "walk", "bike"] as const).map((k) => (
               <button key={k} type="button" aria-pressed={move === k} onClick={() => setMoveChoice(k)}
                 className={`rounded-pill border px-2 py-1.5 text-sm font-semibold ${move === k ? "border-primary bg-primary text-white" : "border-line bg-surface hover:bg-sand"}`}>

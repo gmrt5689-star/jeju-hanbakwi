@@ -36,7 +36,7 @@ export const ROUTE_COPY_EN: typeof ROUTE_PAGE_COPY = {
   moveLabel: { car: "🚗 Car", walk: "🚶 Walk", bike: "🚲 Bike", bus: "🚌 Bus", hike: "🥾 Hike", ferry: "⛴ Boat" },
   moveTitle: "Travel by",
   moveNames: { car: "🚗 Car", walk: "🚶 Walk", bike: "🚲 Bike", bus: "🚌 Bus" },
-  moveNote: "Times follow the mode you pick (car 45 km/h, bus 25 km/h incl. waiting, walk 4 km/h, bike 15 km/h) as typical times. If none is picked, Olle Trail uses walking, the round-island bike route uses cycling, and the rest use a car. The trip from the airport to the first stop and back to the airport is counted by car. Rest breaks are not included.",
+  moveNote: "Times follow the mode you pick (car 45 km/h, bus 25 km/h incl. waiting, walk 4 km/h, bike 15 km/h) as typical times. If none is picked, Olle Trail uses walking, the round-island bike route uses cycling, and the rest use a car. The trips from and back to the airport use the mode you pick, or a car if none is picked. Rest breaks are not included.",
   reset: "Start over",
   note: "A rough estimate: straight-line distance x 1.3 at an average of 45 km/h. For Udo, we count a car to Seongsan Port, then a boat (⛴ blue dotted line). Real roads, traffic and boat times will vary.",
   open: "Plan a route on the map",

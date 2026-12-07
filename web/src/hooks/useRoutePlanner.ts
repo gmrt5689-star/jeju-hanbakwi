@@ -9,11 +9,12 @@ import { moveOf } from "@/lib/routeTheme";
 import { AIRPORT, FERRY, ROUTE_SPOTS, TRAIL, type RegionId, type RouteSpot } from "@/lib/routeData";
 
 // 공항에서 첫 장소까지는 차로, 장소와 장소 사이는 주제에 맞는 수단(걷기·자전거·차)으로 계산합니다.
-function legsOf(start: Stop | null, stops: Stop[], move: Move): Leg[] {
+// 공항 쪽 구간은 기본 차, 이동 수단을 직접 골랐으면 그 수단으로 (골랐는데 시간이 안 바뀌면 이상하니까)
+function legsOf(start: Stop | null, stops: Stop[], move: Move, airportMove: Move): Leg[] {
   const legs: Leg[] = [];
   let prev = start;
   for (const s of stops) {
-    if (prev) legs.push(stopLeg(prev, s, FERRY, TRAIL, prev === start ? "car" : move));
+    if (prev) legs.push(stopLeg(prev, s, FERRY, TRAIL, prev === start ? airportMove : move));
     prev = s;
   }
   return legs;
@@ -41,25 +42,26 @@ export function useRoutePlanner() {
   const result = useMemo(() => {
     const spots = picked.map((id) => ROUTE_SPOTS.find((s) => s.id === id)).filter((s): s is RouteSpot => Boolean(s));
     const start = fromAirport ? AIRPORT : null;
+    const airportMove: Move = moveChoice ?? "car";
     const end = returnHome ? AIRPORT : null;
     const bestRoute = bestOrder(start, spots, end).map((i) => spots[i]);
     const route = optimize ? bestRoute : spots;
     // 공항으로 돌아오는 마지막 구간(우도에서 바로 돌아오면 배 구간 포함)
     const backOf = (r: Stop[]) => {
       const last = r[r.length - 1];
-      return end && last ? stopLeg(last, end, FERRY, TRAIL) : null;
+      return end && last ? stopLeg(last, end, FERRY, TRAIL, airportMove) : null;
     };
-    const legs = legsOf(start, route, move);
+    const legs = legsOf(start, route, move, airportMove);
     const returnLeg = backOf(route);
     const all = returnLeg ? [...legs, returnLeg] : legs;
     const total = (r: Stop[]) => {
       const back = backOf(r);
-      return sum(legsOf(start, r, move), "minutes") + (back ? back.minutes : 0);
+      return sum(legsOf(start, r, move, airportMove), "minutes") + (back ? back.minutes : 0);
     };
     // 누른 순서 대비 가장 짧은 순서로 줄어드는 시간(분)
     const saved = total(spots) - total(bestRoute);
     return { route, legs, returnLeg, km: Math.round(sum(all, "km") * 10) / 10, minutes: sum(all, "minutes"), saved };
-  }, [picked, fromAirport, optimize, returnHome, move]);
+  }, [picked, fromAirport, optimize, returnHome, move, moveChoice]);
 
   return {
     picked,
