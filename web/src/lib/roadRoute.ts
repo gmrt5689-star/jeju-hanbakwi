@@ -8,6 +8,7 @@ const MID = { lat: 33.38, lng: 126.55 };
 export const RING: LatLng[] = COASTLINE.map((p) => ({ lat: MID.lat + (p.lat - MID.lat) * 0.955, lng: MID.lng + (p.lng - MID.lng) * 0.955 }));
 
 const OFF_ROAD = 1.8; // 길 밖(명소 → 가장 가까운 길)은 이만큼 더 먼 것으로 쳐서, 되도록 길을 타게 합니다.
+const MAX_DETOUR = 2.2; // 길을 타느라 곧장 가는 것보다 이 배수 넘게 돌면 그냥 곧장.
 const JOIN_KM = 9; // 큰길의 끝이 다른 길에서 이 거리 안이면 이어진 것으로 봅니다.
 
 type Seg = { poly: number; a: number; b: number }; // 길 조각: 점 번호 a → b
@@ -70,7 +71,7 @@ const cache = new Map<string, LatLng[]>();
 
 /**
  * a → b 로 가는 길을 큰길을 따라 가는 점들로 돌려줍니다(a, b 포함).
- * 길 타는 길이 바로 가는 것(길 밖 가중치 적용)보다 낫지 않으면 곧장 가는 선(두 점)을 돌려줍니다.
+ * 길을 타는 것이 곧장 가는 것의 2.2배를 넘게 돌아야 하면 곧장 가는 선(두 점)을 돌려줍니다.
  */
 export function roadPath(a: LatLng, b: LatLng): LatLng[] {
   const key = `${a.lat},${a.lng}|${b.lat},${b.lng}`;
@@ -127,8 +128,11 @@ function compute(a: LatLng, b: LatLng): LatLng[] {
       }
     }
   }
-  if (!isFinite(dist[start + 1]) || dist[start + 1] >= straight * OFF_ROAD) return direct;
+  if (!isFinite(dist[start + 1])) return direct;
   const path: LatLng[] = [];
   for (let u = start + 1; u >= 0; u = prev[u]) path.push(g.nodes[u]);
-  return path.reverse();
+  path.reverse();
+  // 실제로 달리는 길이가 곧장 가는 것의 MAX_DETOUR 배를 넘게 돌아가야 하면 곧장 갑니다.
+  const real = path.slice(1).reduce((n, q, i) => n + distanceKm(path[i], q), 0);
+  return real > straight * MAX_DETOUR ? direct : path;
 }

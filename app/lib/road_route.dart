@@ -6,6 +6,7 @@ import 'route_math.dart';
 import 'models/route_content.dart';
 
 const _offRoad = 1.8; // 길 밖(명소 → 가장 가까운 길)은 이만큼 더 먼 것으로 쳐서, 되도록 길을 타게 합니다.
+const _maxDetour = 2.2; // 길을 타느라 곧장 가는 것보다 이 배수 넘게 돌면 그냥 곧장.
 const _joinKm = 9.0; // 큰길의 끝이 다른 길에서 이 거리 안이면 이어진 것으로 봅니다.
 
 class _Seg {
@@ -137,11 +138,17 @@ class RoadNetwork {
         }
       }
     }
-    if (dist[start + 1].isInfinite || dist[start + 1] >= straight * _offRoad) return direct;
+    if (dist[start + 1].isInfinite) return direct;
     final out = <LatLng>[];
     for (var u = start + 1; u >= 0; u = prev[u]) {
       out.add(g.nodes[u]);
     }
-    return out.reversed.toList();
+    final path = out.reversed.toList();
+    // 길을 타느라 곧장 가는 것의 _maxDetour 배를 넘게 돌아야 하면 곧장 갑니다.
+    var real = 0.0;
+    for (var i = 1; i < path.length; i++) {
+      real += distanceKm(path[i - 1], path[i]);
+    }
+    return real > straight * _maxDetour ? direct : path;
   }
 }

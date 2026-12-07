@@ -35,3 +35,10 @@ describe("roadPath", () => {
     expect(roadPath(AIRPORT, SAEYEON)).toEqual(roadPath(AIRPORT, SAEYEON));
   });
 });
+
+describe("roadPath: 섬 가운데를 가로지르던 구간", () => {
+  it("성산항 → 성판악(한라산 들머리)도 곧장 가지 않고 길을 탄다", () => {
+    const p = roadPath({ lat: 33.4744, lng: 126.9341 }, { lat: 33.3849, lng: 126.6196 });
+    expect(p.length).toBeGreaterThan(2);
+  });
+});
