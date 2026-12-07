@@ -201,11 +201,18 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
             })}
           {/* 큰길 이름: 길의 노란 가운데 선과 같은 색, 짙은 테두리로 또렷하게 */}
           {roads.map((r) => {
-            const p = xy(r.points[r.labelAt]);
-            // 길 오른쪽에 쓰고, 아이콘에 걸리면 왼쪽에, 양쪽 다 걸리면 숨깁니다.
+            // 길 오른쪽에 쓰고, 아이콘에 걸리면 왼쪽에 씁니다. 정해 둔 자리가 양쪽 다 걸리면(5·16도로는 한라산 아이콘이 가까움)
+            // 길을 따라 다른 점으로 옮겨 가며 빈 자리를 찾고, 어디에도 없으면 숨깁니다.
             const w = tr(r.name, lang).length * (lang === "en" ? 8 : 13);
-            const right = !blocked(p.x + 10, p.y, w);
-            if (!right && blocked(p.x - 10 - w, p.y, w)) return null;
+            const order = [r.labelAt, ...r.points.map((_, i) => i).filter((i) => i !== r.labelAt)];
+            let spot: { p: { x: number; y: number }; right: boolean } | null = null;
+            for (const i of order) {
+              const q = xy(r.points[i]);
+              if (!blocked(q.x + 10, q.y, w)) { spot = { p: q, right: true }; break; }
+              if (!blocked(q.x - 10 - w, q.y, w)) { spot = { p: q, right: false }; break; }
+            }
+            if (!spot) return null;
+            const { p, right } = spot;
             return (
               <text key={r.name} x={right ? p.x + 10 : p.x - 10} y={p.y} textAnchor={right ? "start" : "end"} fontSize={13} fontWeight={800} fill="var(--map-road-line)" paintOrder="stroke" stroke="var(--map-road-edge)" strokeWidth={4} strokeLinejoin="round">
                 {tr(r.name, lang)}
