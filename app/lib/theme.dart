@@ -32,7 +32,7 @@ class AppColors {
   static const roadEdge = Color(0xFF5C616B);
   static const roadLine = Color(0xFFF2C230);
   // 동선이 3구간 이상일 때 구간마다 바뀌는 선 색(웹 --route-1~6, 1번은 primary)
-  static const routeLegs = <Color>[Color(0xFFF26B1D), Color(0xFF1B9AAA), Color(0xFF8E44AD), Color(0xFFD9467A), Color(0xFF7A8F1F), Color(0xFFA0522D)];
+  static const routeLegs = <Color>[Color(0xFFF26B1D), Color(0xFF2563EB), Color(0xFF16A34A), Color(0xFF9333EA), Color(0xFFDB2777), Color(0xFF334155)];
 }
 
 class AppRadius {
