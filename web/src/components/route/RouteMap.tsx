@@ -299,6 +299,20 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
                     strokeLinejoin="round"
                   />
                 ))}
+                {/* 누르는 동안: 찍기 전인 칸의 구간 선이 출발 쪽부터 길 색으로 차오릅니다 */}
+                {hold.holding && !stampBook.stamps[k].includes(hold.holding.id) && stampPath(k, hold.holding.id).length > 0 && (
+                  <path
+                    d={toPath(stampPath(k, hold.holding.id), hold.holding.id === t.loopLabel?.label)}
+                    pathLength={1}
+                    fill="none"
+                    stroke={t.color}
+                    strokeWidth={7}
+                    strokeOpacity={0.85}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeDasharray={`${hold.holding.ratio} 1`}
+                  />
+                )}
                 {/* 정석 이동 방향: 구간 한가운데 화살표(올레는 1코스부터 시계 방향, 자전거는 용두암부터 시계 반대 방향) */}
                 {legArrows(t.marks.map(xy), true).map((a, i) => (
                   <path key={i} d="M-7,-8 L9,0 L-7,8 L-3,0 Z" transform={`translate(${a.x},${a.y}) rotate(${a.deg})`} fill={t.color} stroke="white" strokeWidth={1.5} strokeLinejoin="round" aria-hidden="true" />
