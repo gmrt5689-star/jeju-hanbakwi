@@ -325,20 +325,18 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
 
           {alongSegments.flatMap((runs, i) => {
             const g = segments[i];
+            // 기본은 실선(차 · 자전거 · 걷기), 배와 산 걷기는 점선, 같은 길을 다시 지나는 부분은 점선으로 바꿉니다.
             return runs.map((run, j) => (
               <path
                 key={`${i}-${j}`}
                 d={toPath(run.pts)}
                 strokeLinejoin="round"
                 fill="none"
-                stroke={run.overlap ? "var(--map-overlap)" : g.hike ? "var(--color-secondary)" : g.ferry ? "var(--chart-domestic)" : "var(--color-primary)"}
-                strokeWidth={run.overlap ? 5 : 4}
+                stroke={g.hike ? "var(--color-secondary)" : g.ferry ? "var(--chart-domestic)" : "var(--color-primary)"}
+                strokeWidth={4}
                 strokeLinecap="round"
-                strokeDasharray={g.hike ? "2 6" : g.ferry ? "4 7" : "10 8"}
-              >
-                <animate attributeName="stroke-dashoffset" from="36" to="0" dur="1s" repeatCount="indefinite" />
-                {run.overlap && <animate attributeName="opacity" values="1;0.35;1" dur="0.9s" repeatCount="indefinite" />}
-              </path>
+                strokeDasharray={g.hike ? "2 6" : g.ferry ? "4 7" : run.overlap ? "10 8" : undefined}
+              />
             ));
           })}
           {/* 성산항(배 타는 곳): 배 구간이 있을 때만 */}
@@ -542,8 +540,7 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
           {C.returnHome}
         </label>
         {hasOverlap && (
-          <p role="status" className="flex items-center gap-2 text-xs font-semibold" style={{ color: "var(--map-overlap)" }}>
-            <span aria-hidden="true" className="inline-block h-1 w-5 rounded-pill" style={{ background: "var(--map-overlap)" }} />
+          <p role="status" className="text-xs font-semibold text-primary">
             {C.overlapNote}
           </p>
         )}

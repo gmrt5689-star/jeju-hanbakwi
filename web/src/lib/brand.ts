@@ -177,7 +177,7 @@ export const ROUTE_PAGE_COPY = {
   intro: "지도에서 가고 싶은 곳을 누른 순서대로 길을 그어 드려요. 원하면 가장 짧은 순서로 바꿔 드려요.",
   mapLabel: "제주 지도: 권역별 색과 고를 수 있는 명소",
   fromAirport: "제주공항에서 출발",
-  overlapNote: "같은 길을 다시 지나는 구간은 보라색으로 반짝여요",
+  overlapNote: "같은 길을 다시 지나는 구간은 점선으로 보여요",
   returnHome: "마지막에 공항으로 돌아오기",
   returnRow: "제주공항 (돌아오기)",
   optimize: "가장 짧은 순서로 바꾸기",
