@@ -69,9 +69,9 @@
     "olle": "코스",
     "bike": "구간"
    },
-   "doneKm": "간 거리",
+   "doneKm": "이동한 거리",
    "leftKm": "남은 거리",
-   "doneTime": "간 시간",
+   "doneTime": "이동한 시간",
    "leftTime": "남은 시간",
    "complete": "한 바퀴 완주! 🎉",
    "reset": "도장 모두 지우기",

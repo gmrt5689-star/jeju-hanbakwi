@@ -12,9 +12,9 @@ class Brand {
   static const Map<String, String> stampTitle = {'olle': '올레 도장 찍기', 'bike': '인증센터 도장 찍기'};
   static const Map<String, String> stampUnit = {'olle': '코스', 'bike': '구간'};
   static const String stampHint = '다녀온 칸이나 지도의 번호를 1초 남짓 꾹 누르면 도장이 찍혀요. 찍힌 칸은 다시 꾹 누르거나 한 번 눌러 지워요. 순서는 상관없고, 이 기기에 저장돼요.';
-  static const String trailDoneKm = '간 거리';
+  static const String trailDoneKm = '이동한 거리';
   static const String trailLeftKm = '남은 거리';
-  static const String trailDoneTime = '간 시간';
+  static const String trailDoneTime = '이동한 시간';
   static const String trailLeftTime = '남은 시간';
   static const String stampComplete = '한 바퀴 완주! 🎉';
   static const String stampReset = '도장 모두 지우기';

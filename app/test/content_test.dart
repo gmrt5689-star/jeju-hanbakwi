@@ -505,7 +505,7 @@ void main() {
     await g.up();
     await tester.pumpAndSettle();
     expect(find.textContaining('1/22 코스 · 4%'), findsOneWidget);
-    expect(find.textContaining('간 거리 13.2km'), findsOneWidget);
+    expect(find.textContaining('이동한 거리 13.2km'), findsOneWidget);
     // 찍힌 칩은 짧게 눌러도 지워짐
     await tester.tap(find.text('✓ 1-1코스'), warnIfMissed: false);
     await tester.pumpAndSettle();
