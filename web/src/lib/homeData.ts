@@ -364,7 +364,7 @@ export const HALLASAN_SPOTS: WestSpot[] = [
     photo: {
       src: "/photos/halla-gwaneumsa.jpg",
       alt: "눈 덮인 한라산 숲 속 탐방로",
-      credit: "CC BY-SA 3.0",
+      credit: "Emilynoh · CC BY-SA 3.0",
       sourceUrl: "https://commons.wikimedia.org/wiki/File:Halla_mountain_winter_trail.jpg",
     },
     scenery:
@@ -377,7 +377,7 @@ export const HALLASAN_SPOTS: WestSpot[] = [
     photo: {
       src: "/photos/halla-seongpanak.jpg",
       alt: "한라산 북쪽 야영장 일대의 숲과 하늘 풍경",
-      credit: "panoramio · CC BY 3.0",
+      credit: "gary4now · CC BY 3.0",
       sourceUrl: "https://commons.wikimedia.org/wiki/File:Hallasan_northern_campground_-_panoramio.jpg",
     },
     scenery:
@@ -390,7 +390,7 @@ export const HALLASAN_SPOTS: WestSpot[] = [
     photo: {
       src: "/photos/halla-baengnokdam.jpg",
       alt: "한라산 정상의 분화구 호수 백록담",
-      credit: "CC BY 4.0",
+      credit: "Sadopaul · CC BY 4.0",
       sourceUrl: "https://commons.wikimedia.org/wiki/File:Baengnokdam_(2025-01)_3.jpg",
     },
     scenery:
