@@ -362,6 +362,14 @@ function DishCard({ dish, lang, koLabel }: { dish: Dish; lang: MenuLang; koLabel
             </span>
           </p>
         )}
+        {/* 다른 나라 말 이름도 작게: 영어로 찾아도 일본어·중국어 이름이 함께 보입니다(같은 글자는 한 번만) */}
+        {lang !== "ko" && (
+          <p className="flex flex-wrap justify-center gap-x-2 text-[11px] text-muted">
+            {otherNames(dish.name, lang).map(([l, n]) => (
+              <span key={l} lang={l}>{n}</span>
+            ))}
+          </p>
+        )}
         <p lang={lang} className="text-xs leading-relaxed text-muted">
           {dish.desc[lang]}
         </p>
@@ -373,4 +381,16 @@ function DishCard({ dish, lang, koLabel }: { dish: Dish; lang: MenuLang; koLabel
       </div>
     </li>
   );
+}
+
+/** 지금 보는 언어와 한국어를 뺀 다른 언어 이름들(같은 글자는 하나만). */
+function otherNames(name: Record<MenuLang, string>, lang: MenuLang): [MenuLang, string][] {
+  const seen = new Set<string>([name[lang], name.ko]);
+  const out: [MenuLang, string][] = [];
+  for (const l of ["en", "ja", "zh", "zh-Hant"] as MenuLang[]) {
+    if (l === lang || seen.has(name[l])) continue;
+    seen.add(name[l]);
+    out.push([l, name[l]]);
+  }
+  return out;
 }
