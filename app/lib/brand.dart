@@ -17,6 +17,9 @@ class Brand {
   static const String trailDoneTime = '이동한 시간';
   static const String trailLeftTime = '남은 시간';
   static const String stampComplete = '한 바퀴 완주! 🎉';
+  static const String stampCongrats = '🎉 축하합니다! 🎉';
+  static const String stampCompleteOlle = '올레길 모든 코스를 걸어서 완주했어요. 제주를 두 발로 한 바퀴 돌았어요!';
+  static const String stampCompleteBike = '자전거 섬 일주 모든 구간을 완주했어요. 제주를 자전거로 한 바퀴 돌았어요!';
   static const String stampReset = '도장 모두 지우기';
   // 한라산·올레·자전거: 현장 QR 을 찍으면 열리는 웹 길 안내(손님 휴대폰 언어로)
   static const String trailGuideOpen = 'QR 길 안내 보기 · 5개 언어';

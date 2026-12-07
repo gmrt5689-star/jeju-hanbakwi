@@ -512,6 +512,12 @@ void main() {
     expect(find.textContaining('0/22 코스 · 0%'), findsOneWidget);
   });
 
+  test('도장판 완주 축하 문구가 올레·자전거 모두 있다', () {
+    expect(Brand.stampCongrats, contains('축하합니다'));
+    expect(Brand.stampCompleteOlle, contains('올레길'));
+    expect(Brand.stampCompleteBike, contains('자전거'));
+  });
+
   testWidgets('동선 짜기: 한라산 권역은 정상 코스 두 길만 넣은 까닭을 보여 준다', (tester) async {
     await pumpApp(tester, ContentApi());
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);

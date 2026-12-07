@@ -45,7 +45,14 @@ export function TrailStamps({ lang, k, cells, done, progress: p, onToggle, onCle
       <div className="h-2 overflow-hidden rounded-pill bg-surface ring-1 ring-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p.percent}>
         <div className="h-full rounded-pill transition-[width]" style={{ width: `${p.percent}%`, background: color }} />
       </div>
-      {p.count === p.total && <p className="text-center text-xs font-bold" style={{ color }}>{COPY.complete}</p>}
+      {p.count === p.total && (
+        // 도장판을 다 채우면 눈에 띄는 축하 카드(한 번 팡 나타남)
+        <div role="status" className="stamp-pop rounded-xl border-2 p-3 text-center" style={{ borderColor: color, background: `color-mix(in srgb, ${color} 12%, white)` }}>
+          <p className="text-lg font-extrabold" style={{ color }}>🎉 {COPY.congrats} 🎉</p>
+          <p className="mt-0.5 text-xs font-semibold">{COPY.completeBody[k]}</p>
+          <p className="mt-0.5 text-[11px] font-bold" style={{ color }}>{COPY.complete}</p>
+        </div>
+      )}
       <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] tabular-nums">
         <div className="flex justify-between"><dt className="text-muted">{COPY.doneKm}</dt><dd className="font-semibold">{p.doneKm}km</dd></div>
         <div className="flex justify-between"><dt className="text-muted">{COPY.leftKm}</dt><dd className="font-semibold">{p.leftKm}km</dd></div>

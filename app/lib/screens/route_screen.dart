@@ -960,7 +960,24 @@ class _TrailStamps extends StatelessWidget {
             ),
             if (p.count == p.total) ...[
               const SizedBox(height: 6),
-              Center(child: Text(Brand.stampComplete, style: TextStyle(fontWeight: FontWeight.w800, color: color))),
+              // 도장판을 다 채우면 눈에 띄는 축하 카드
+              Container(
+                key: const ValueKey('stamp-congrats'),
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  border: Border.all(color: color, width: 2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(children: [
+                  Text(Brand.stampCongrats, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: color)),
+                  const SizedBox(height: 2),
+                  Text(k == 'bike' ? Brand.stampCompleteBike : Brand.stampCompleteOlle, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(Brand.stampComplete, style: TextStyle(fontWeight: FontWeight.w800, color: color)),
+                ]),
+              ),
             ],
             const SizedBox(height: 8),
             Text('${Brand.trailDoneKm} ${_km(p.doneKm)} · ${Brand.trailLeftKm} ${_km(p.totalKm - p.doneKm)}'),

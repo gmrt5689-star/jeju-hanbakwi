@@ -1,6 +1,6 @@
 // 동선 짜기 영어: 언어 고르기, 시간 표기, 영어 표가 빠짐없는지 확인합니다.
 import { describe, expect, it } from "vitest";
-import { aboutMinutes, courseLabel, hoursRange, pickRouteLang, routeDisplayStrings, spotName, tr } from "./routeI18n";
+import { aboutMinutes, courseLabel, hoursRange, pickRouteLang, routeCopy, routeDisplayStrings, spotName, tr } from "./routeI18n";
 import { ROUTE_EN } from "./routeI18nEn";
 
 describe("동선 짜기 언어", () => {
@@ -26,5 +26,14 @@ describe("동선 짜기 언어", () => {
     expect(spotName("udo", "우도", "en")).toBe("Udo Island");
     expect(spotName("udo", "우도", "ko")).toBe("우도");
     expect(tr("없는 말", "en")).toBe("없는 말");
+  });
+  it("도장판을 다 채웠을 때 보이는 축하 문구가 두 언어·두 길 모두 있다", () => {
+    for (const lang of ["ko", "en"] as const) {
+      const c = routeCopy(lang).stamps;
+      expect(c.congrats).toBeTruthy();
+      expect(c.completeBody.olle).toBeTruthy();
+      expect(c.completeBody.bike).toBeTruthy();
+    }
+    expect(routeCopy("ko").stamps.congrats).toBe("축하합니다!");
   });
 });
