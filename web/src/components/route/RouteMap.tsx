@@ -157,6 +157,7 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
     <div className={mapOnly ? "grid gap-4" : "grid gap-4 lg:grid-cols-[1fr_300px]"}>
       <div className="relative overflow-hidden rounded-card bg-[var(--section-regions)] ring-1 ring-line">
         <p className="pointer-events-none absolute left-3 top-2 z-10 text-lg font-black text-ink">{C.mapTitle}</p>
+        <p aria-hidden="true" className="pointer-events-none absolute bottom-2 right-3 z-10 text-3xl leading-none">🗿🌴</p>
         <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="block w-full touch-manipulation select-none" role="group" aria-label={C.mapLabel}>
           <defs>
             <clipPath id="island">
