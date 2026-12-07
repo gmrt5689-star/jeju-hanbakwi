@@ -88,9 +88,9 @@ export function driveMinutes(km: number): number {
   return moveMinutes(km, "car");
 }
 
-// 이동 수단별 통상적인 속도(시속 km). 걷기 4km, 자전거 15km, 차 45km. 길은 직선보다 1.3배 길게 칩니다.
-export type Move = "car" | "walk" | "bike";
-export const MOVE_KMH: Record<Move, number> = { car: 45, walk: 4, bike: 15 };
+// 이동 수단별 통상적인 속도(시속 km). 걷기 4km, 자전거 15km, 차 45km, 버스 25km(정류장 기다림 포함). 길은 직선보다 1.3배 길게 칩니다.
+export type Move = "car" | "walk" | "bike" | "bus";
+export const MOVE_KMH: Record<Move, number> = { car: 45, walk: 4, bike: 15, bus: 25 };
 export function moveMinutes(km: number, move: Move): number {
   return Math.round(((km * 1.3) / MOVE_KMH[move]) * 60);
 }
@@ -146,7 +146,7 @@ export function stopLeg(a: Stop, b: Stop, ferry: Ferry, trail: Trail, move: Move
 
 /** 전체 이동 시간을 수단별로 나눕니다(차 · 걷기 · 자전거 · 하이킹 · 배). 화면에서 "따로" 보여 주려는 것. */
 export function splitMinutes(legs: Leg[]): Record<Move | "hike" | "ferry", number> {
-  const out = { car: 0, walk: 0, bike: 0, hike: 0, ferry: 0 };
+  const out = { car: 0, walk: 0, bike: 0, bus: 0, hike: 0, ferry: 0 };
   for (const l of legs) {
     const hike = l.hikeMin ?? 0;
     const boat = l.ferryMin ?? 0;

@@ -180,7 +180,7 @@ void main() {
         (minutes: 100, km: 10, move: 'car', ferryMin: 45, hikeMin: 0, via: null),
         (minutes: 300, km: 5, move: 'walk', ferryMin: 0, hikeMin: 270, via: null),
       ]);
-      expect(out, {'car': 55, 'walk': 30, 'bike': 0, 'hike': 270, 'ferry': 45});
+      expect(out, {'car': 55, 'walk': 30, 'bike': 0, 'bus': 0, 'hike': 270, 'ferry': 45});
     });
 
     test('주제에 따라 수단과 길이 바뀐다', () {

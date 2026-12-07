@@ -166,6 +166,7 @@ describe("이동 수단별 시간", () => {
   it("같은 거리라도 걷기 > 자전거 > 차 순으로 오래 걸린다", () => {
     expect(moveMinutes(10, "car")).toBe(17); // 13km / 45
     expect(moveMinutes(10, "bike")).toBe(52); // 13km / 15
+    expect(moveMinutes(10, "bus")).toBe(31); // 13km / 25
     expect(moveMinutes(10, "walk")).toBe(195); // 13km / 4
     expect(driveMinutes(10)).toBe(moveMinutes(10, "car"));
   });
@@ -177,7 +178,7 @@ describe("이동 수단별 시간", () => {
       { minutes: 300, km: 15, ferry: false, move: "car", hike: true, hikeMin: 270 },
       { minutes: 55, km: 5, ferry: true, move: "car", ferryMin: 45 },
     ]);
-    expect(parts).toEqual({ car: 80, walk: 100, bike: 0, hike: 270, ferry: 45 });
+    expect(parts).toEqual({ car: 80, walk: 100, bike: 0, bus: 0, hike: 270, ferry: 45 });
   });
 });
 

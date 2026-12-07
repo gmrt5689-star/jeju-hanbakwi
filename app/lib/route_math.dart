@@ -134,7 +134,7 @@ RouteSpotStop stopOf(RouteSpot s) => (at: s.at, ferry: s.ferry, hike: s.hike);
 
 /// 전체 이동 시간을 수단별로 나눕니다(car · walk · bike · hike · ferry).
 Map<String, int> splitMinutes(List<Leg> legs) {
-  final out = {'car': 0, 'walk': 0, 'bike': 0, 'hike': 0, 'ferry': 0};
+  final out = {'car': 0, 'walk': 0, 'bike': 0, 'bus': 0, 'hike': 0, 'ferry': 0};
   for (final l in legs) {
     out['hike'] = out['hike']! + l.hikeMin;
     out['ferry'] = out['ferry']! + l.ferryMin;

@@ -476,8 +476,8 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
         {/* 이동 수단: 고르면 구간 시간이 그에 맞게 다시 계산됩니다(공항에서 첫 장소까지와 돌아오는 길은 늘 차). */}
         <div role="group" aria-label={C.moveTitle} className="space-y-1">
           <p className="text-xs font-semibold text-muted">{C.moveTitle}</p>
-          <div className="grid grid-cols-3 gap-1">
-            {(["car", "walk", "bike"] as const).map((k) => (
+          <div className="grid grid-cols-4 gap-1">
+            {(["car", "bus", "walk", "bike"] as const).map((k) => (
               <button key={k} type="button" aria-pressed={move === k} onClick={() => setMoveChoice(k)}
                 className={`rounded-pill border px-2 py-1.5 text-sm font-semibold ${move === k ? "border-primary bg-primary text-white" : "border-line bg-surface hover:bg-sand"}`}>
                 {C.moveNames[k]}
@@ -525,7 +525,7 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
                       </Link>
                       {leg && (
                         <span className="text-xs text-muted tabular-nums">
-                          {leg.hike ? "🥾 " : leg.ferry ? "⛴ " : leg.move === "walk" ? "🚶 " : leg.move === "bike" ? "🚲 " : ""}{aboutMinutes(leg.minutes, lang)}
+                          {leg.hike ? "🥾 " : leg.ferry ? "⛴ " : leg.move === "walk" ? "🚶 " : leg.move === "bike" ? "🚲 " : leg.move === "bus" ? "🚌 " : ""}{aboutMinutes(leg.minutes, lang)}
                         </span>
                       )}
                     </div>
@@ -557,7 +557,7 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
                   </span>
                   <span className="flex-1 font-semibold">{C.returnRow}</span>
                   <span className="text-xs text-muted tabular-nums">
-                    {returnLeg.hike ? "🥾 " : returnLeg.ferry ? "⛴ " : returnLeg.move === "walk" ? "🚶 " : returnLeg.move === "bike" ? "🚲 " : ""}{aboutMinutes(returnLeg.minutes, lang)}
+                    {returnLeg.hike ? "🥾 " : returnLeg.ferry ? "⛴ " : returnLeg.move === "walk" ? "🚶 " : returnLeg.move === "bike" ? "🚲 " : returnLeg.move === "bus" ? "🚌 " : ""}{aboutMinutes(returnLeg.minutes, lang)}
                   </span>
                 </li>
               )}
