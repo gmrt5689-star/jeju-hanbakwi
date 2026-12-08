@@ -502,6 +502,32 @@ void main() {
     c.dispose();
   });
 
+  testWidgets('앱 지도: 올레길도 다 채우면 축하 표시가 나오고, 다 채운 채 앱을 다시 켜도 나온다', (tester) async {
+    final store = MemoryStampStore();
+    final c = RouteController(api: ContentApi(), stampStore: store);
+    await tester.runAsync(c.load);
+    c.pickTopic('올레길');
+    for (final x in c.stampCellsOf('olle')) {
+      c.toggleStampOf('olle', x.id);
+    }
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    c.dispose();
+
+    final again = RouteController(api: ContentApi(), stampStore: store);
+    await tester.runAsync(() async {
+      await again.load();
+      await again.stampsLoaded;
+    });
+    again.pickTopic('올레길');
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: ListenableBuilder(listenable: again, builder: (_, __) => RouteMap(controller: again))),
+    ));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(again.stampProgressOf('olle').count, again.stampCellsOf('olle').length);
+    expect(find.byKey(const ValueKey('map-congrats')), findsOneWidget);
+    again.dispose();
+  });
+
   test('RouteController: 도장을 찍고 지우면 저장소에 남고, 다시 켜면 읽어 온다', () async {
     final store = MemoryStampStore();
     final c = RouteController(api: ContentApi(), stampStore: store);
