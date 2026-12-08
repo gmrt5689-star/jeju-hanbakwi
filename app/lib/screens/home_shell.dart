@@ -4,19 +4,15 @@ import '../app_scope.dart';
 import '../brand.dart';
 import '../theme.dart';
 import 'chat_sheet.dart';
-import 'explore_screen.dart';
 import 'home_screen.dart';
-import 'my_trips_screen.dart';
 
-/// 탭 3개를 담는 틀(기업 주제·AI 플래너 탭은 뺐습니다. 화면 파일은 남아 있어 다시 넣을 수 있어요).
-/// 좁은 화면은 하단 탭, 넓은 화면(웹)은 왼쪽 메뉴.
+/// 화면을 담는 틀. 지금은 홈 하나만 보여 줍니다(탐색·내 여행·기업 주제·AI 플래너 탭은 뺐습니다. 화면 파일은 남아 있어 다시 넣을 수 있어요).
+/// 탭이 2개 이상이면 좁은 화면은 하단 탭, 넓은 화면(웹)은 왼쪽 메뉴를 보여 주고, 하나뿐이면 메뉴 없이 홈만 보여 줍니다.
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
   static const _tabs = [
     (icon: Icons.home_outlined, selected: Icons.home, label: '홈'),
-    (icon: Icons.explore_outlined, selected: Icons.explore, label: '탐색'),
-    (icon: Icons.luggage_outlined, selected: Icons.luggage, label: '내 여행'),
   ];
 
   @override
@@ -28,7 +24,7 @@ class HomeShell extends StatelessWidget {
         // IndexedStack: 탭을 바꿔도 각 화면이 상태(검색 결과, 입력 중인 글)를 유지합니다.
         final body = IndexedStack(
           index: shell.tab,
-          children: const [HomeScreen(), ExploreScreen(), MyTripsScreen()],
+          children: const [HomeScreen()],
         );
         final wide = MediaQuery.sizeOf(context).width >= 768;
         // 어느 탭에서든 챗봇을 열 수 있게 오른쪽 아래에 둡니다(웹의 💬 단추와 같은 자리).
@@ -39,6 +35,10 @@ class HomeShell extends StatelessWidget {
           onPressed: () => ChatSheet.open(context),
           child: const Icon(Icons.chat_bubble_outline),
         );
+        // 탭이 하나뿐이면 메뉴(NavigationBar·Rail)는 필요 없습니다(2개 미만이면 위젯이 오류를 냅니다).
+        if (_tabs.length < 2) {
+          return Scaffold(body: body, floatingActionButton: chatButton);
+        }
         if (wide) {
           return Scaffold(
             floatingActionButton: chatButton,

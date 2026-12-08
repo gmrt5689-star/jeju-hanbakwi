@@ -184,8 +184,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(JejuApp(api: FakeApi(), auth: FakeAuth(loggedIn: true)));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('내 여행')));
-    await tester.pumpAndSettle();
+    await openMyTrips(tester);
     expect(find.text('찜한 곳'), findsOneWidget);
     expect(find.text('저장한 일정'), findsNothing);
     expect(find.byType(TabBar), findsNothing);

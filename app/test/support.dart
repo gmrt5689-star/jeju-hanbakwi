@@ -9,6 +9,8 @@ import 'package:jeju_hanbakwi/models/spot.dart';
 import 'package:jeju_hanbakwi/models/topic.dart';
 import 'package:jeju_hanbakwi/models/trip.dart';
 import 'package:jeju_hanbakwi/models/weather.dart';
+import 'package:jeju_hanbakwi/screens/explore_screen.dart';
+import 'package:jeju_hanbakwi/screens/my_trips_screen.dart';
 import 'package:jeju_hanbakwi/screens/planner_screen.dart';
 
 import 'topics_support.dart';
@@ -19,6 +21,15 @@ export 'topics_support.dart';
 Future<void> openPlanner(WidgetTester tester) async {
   final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
   nav.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: PlannerScreen())));
+  await tester.pumpAndSettle();
+}
+
+/// 탐색·내 여행도 탭에서 뺐지만 화면은 남아 있어, 테스트에서는 앱 위에 직접 엽니다.
+Future<void> openExplore(WidgetTester tester) => _openOver(tester, const ExploreScreen());
+Future<void> openMyTrips(WidgetTester tester) => _openOver(tester, const MyTripsScreen());
+Future<void> _openOver(WidgetTester tester, Widget screen) async {
+  final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+  nav.push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: screen)));
   await tester.pumpAndSettle();
 }
 

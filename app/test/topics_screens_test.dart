@@ -39,19 +39,16 @@ Future<void> openCard(WidgetTester tester, String title) async {
 }
 
 void main() {
-  testWidgets('탭: 기업 주제·AI 플래너는 빠지고 홈 · 탐색 · 내 여행 세 개', (tester) async {
-    tester.view.physicalSize = const Size(400, 1400); // 폰 크기(넓으면 아래 탭 대신 왼쪽 메뉴)
+  testWidgets('탭: 탐색·내 여행·기업 주제·AI 플래너는 빠지고 홈 하나뿐이라 하단 메뉴가 없다', (tester) async {
+    tester.view.physicalSize = const Size(400, 1400); // 폰 크기
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(JejuApp(api: FakeApi(), auth: AuthService.disabled()));
     await tester.pumpAndSettle();
-    final bar = find.byType(NavigationBar);
-    expect(tester.widget<NavigationBar>(bar).destinations, hasLength(3));
-    expect(find.descendant(of: bar, matching: find.text('기업 주제')), findsNothing);
-    expect(find.descendant(of: bar, matching: find.text('AI 플래너')), findsNothing);
-    await tester.tap(find.descendant(of: bar, matching: find.text('내 여행')));
-    await tester.pumpAndSettle();
-    expect(tester.widget<NavigationBar>(bar).selectedIndex, 2);
+    expect(find.byType(NavigationBar), findsNothing);
+    for (final label in ['탐색', '내 여행', '기업 주제', 'AI 플래너']) {
+      expect(find.text(label), findsNothing);
+    }
   });
 
   testWidgets('기업 주제 화면: 카드 3장이 보인다', (tester) async {

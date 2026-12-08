@@ -26,8 +26,7 @@ void main() {
   testWidgets('탐색: 칩 A → 칩 B 를 누르고 B 응답이 먼저, A 응답이 나중에 와도 B 결과가 남는다', (tester) async {
     final api = GatedApi(total: 1);
     await pumpApp(tester, api);
-    await tester.tap(find.text('탐색'));
-    await tester.pumpAndSettle();
+    await openExplore(tester);
     api.gated = true;
 
     await tester.tap(exploreText('바다'));
@@ -49,8 +48,7 @@ void main() {
   testWidgets('탐색: "더 보기" 요청 중 칩을 바꾸면 옛 조건의 다음 묶음이 섞이지 않는다', (tester) async {
     final api = GatedApi(spots: sampleSpots(2), total: 40);
     await pumpApp(tester, api);
-    await tester.tap(find.text('탐색'));
-    await tester.pumpAndSettle();
+    await openExplore(tester);
     api.gated = true;
 
     await tester.tap(find.text('더 보기'));
@@ -75,11 +73,12 @@ void main() {
     final api = FakeApi(spots: sampleSpots(20), total: 45);
     await pumpApp(tester, api);
 
-    await tester.tap(find.text('탐색'));
-    await tester.pumpAndSettle();
+    await openExplore(tester);
     expect(find.text('총 45곳'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('더 보기'), 400, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.text('더 보기'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('더 보기'));
     await tester.pumpAndSettle();
     expect(api.spotCalls.last, containsPair('cursor', 20));
@@ -89,8 +88,7 @@ void main() {
     final api = FakeApi(spots: const []);
     await pumpApp(tester, api);
 
-    await tester.tap(find.text('탐색'));
-    await tester.pumpAndSettle();
+    await openExplore(tester);
     expect(find.textContaining('조건에 맞는 곳이 없어요'), findsOneWidget);
   });
 
@@ -98,8 +96,7 @@ void main() {
     final api = FakeApi(spots: sampleSpots(1), failSpots: true);
     await pumpApp(tester, api);
 
-    await tester.tap(find.text('탐색'));
-    await tester.pumpAndSettle();
+    await openExplore(tester);
     expect(find.textContaining('서버에 연결할 수 없어요'), findsWidgets);
 
     api.failSpots = false;
@@ -112,12 +109,11 @@ void main() {
     final api = FakeApi(spots: sampleSpots(1));
     await pumpApp(tester, api);
 
-    await tester.tap(find.text('내 여행'));
-    await tester.pumpAndSettle();
+    await openMyTrips(tester);
     expect(find.text('로그인 설정이 아직 없어요'), findsOneWidget);
   });
 
-  testWidgets('넓은 화면(웹): 왼쪽 메뉴가 보이고 홈·탐색이 깨지지 않는다', (tester) async {
+  testWidgets('넓은 화면(웹): 탭이 홈 하나뿐이라 메뉴 없이 홈이 깨지지 않고, 탐색 화면도 열린다', (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -125,10 +121,9 @@ void main() {
     await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled()));
     await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
     expect(find.byType(NavigationBar), findsNothing);
-    await tester.tap(find.text('탐색'));
-    await tester.pumpAndSettle();
+    await openExplore(tester);
     expect(find.text('총 6곳'), findsOneWidget);
   });
 
