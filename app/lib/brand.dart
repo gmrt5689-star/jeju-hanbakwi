@@ -2,6 +2,9 @@
 class Brand {
   static const String name = '제주 한 바퀴';
   static const String greeting = '어디를 가고 싶으세요?';
+  // 홈 맨 아래 "자세히보기": 웹 서비스(배포 주소)를 브라우저로 엽니다.
+  static const String detailOpen = '자세히보기';
+  static const String detailUrl = 'https://jeju-hanbakwi-git-my-jeju-imhyunbin.vercel.app/';
   static const String searchHint = '가고 싶은 곳, 하고 싶은 것을 검색해 보세요';
   // 홈의 세 기능
   static const String routeCardTitle = '동선 짜기';

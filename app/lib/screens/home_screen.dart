@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app_scope.dart';
 import '../brand.dart';
 import '../controllers/content_controllers.dart';
+import '../theme.dart';
 import '../widgets/presentation_sections.dart';
 import '../widgets/state_views.dart';
 import 'route_screen.dart';
@@ -71,6 +73,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       builder: (context, _) => _route!.content == null
                           ? const SizedBox.shrink()
                           : RouteMap(controller: _route!, onTap: () => RouteScreen.open(context)),
+                    ),
+                  ),
+                  // 맨 아래에 작게: 누르면 웹 서비스 페이지가 브라우저로 열립니다.
+                  Center(
+                    child: TextButton(
+                      key: const ValueKey('detail-link'),
+                      onPressed: () => launchUrl(Uri.parse(Brand.detailUrl), mode: LaunchMode.externalApplication),
+                      child: const Text(Brand.detailOpen, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ),
                   ),
                 ],
