@@ -18,7 +18,7 @@
 > 첫 제주 여행을 쉽고 만족스럽게 만들어 다시 오게 하는 여행 도우미입니다. (웹 · 서버 · 안드로이드 앱)
 
 - 웹 서비스: https://jeju-hanbakwi-git-my-jeju-imhyunbin.vercel.app/
-- 소개 영상(약 3분 21초): [`presentation/Jeju_Again_and_Again_소개영상.mp4`](presentation/Jeju_Again_and_Again_소개영상.mp4) · 발표 자료: [`presentation/Jeju_Again_and_Again_발표.pptx`](presentation/Jeju_Again_and_Again_발표.pptx)
+- 소개 영상(약 3분 21초): [`portfolio/Jeju_Again_and_Again_소개영상.mp4`](portfolio/Jeju_Again_and_Again_소개영상.mp4) · 발표 자료: [`portfolio/Jeju_Again_and_Again_발표.pptx`](portfolio/Jeju_Again_and_Again_발표.pptx)
 
 ## 왜 만들었나
 
