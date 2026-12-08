@@ -37,7 +37,8 @@ class HomeShell extends StatelessWidget {
         );
         // 탭이 하나뿐이면 메뉴(NavigationBar·Rail)는 필요 없습니다(2개 미만이면 위젯이 오류를 냅니다).
         if (_tabs.length < 2) {
-          return Scaffold(body: body, floatingActionButton: chatButton);
+          // 요청으로 오른쪽 아래 챗봇 단추는 홈에서 뺐습니다(ChatSheet 파일은 남아 있어 다시 달 수 있어요).
+          return Scaffold(body: body);
         }
         if (wide) {
           return Scaffold(

@@ -8,6 +8,7 @@ import 'package:jeju_hanbakwi/controllers/chat_controller.dart';
 import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/spot.dart';
 import 'package:jeju_hanbakwi/screens/chat_sheet.dart';
+import 'package:jeju_hanbakwi/screens/home_shell.dart';
 
 import 'api_client_test.dart' show jsonResponse;
 import 'screens_test.dart' show pumpApp;
@@ -100,10 +101,11 @@ void main() {
     expect(r.sources.single.title, '만장굴');
   });
 
-  testWidgets('화면: 💬 단추로 창을 열고 예시 질문을 누르면 답과 관광지 칩이 보인다', (tester) async {
+  testWidgets('화면: 챗봇 창을 열고 예시 질문을 누르면 답과 관광지 칩이 보인다', (tester) async {
     final api = ChatApi();
     await pumpApp(tester, api);
-    await tester.tap(find.byTooltip(Brand.chatOpen));
+    expect(find.byTooltip(Brand.chatOpen), findsNothing); // 홈에서 단추는 뺐음
+    ChatSheet.open(tester.element(find.byType(HomeShell)));
     await tester.pumpAndSettle();
     expect(find.text(Brand.chatGreeting), findsOneWidget);
 
