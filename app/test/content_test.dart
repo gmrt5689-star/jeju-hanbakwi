@@ -288,11 +288,11 @@ void main() {
     expect(find.text(RouteContent.fromJson(routeJson).text('empty')), findsOneWidget); // 아직 고른 곳이 없음
   });
 
-  testWidgets('홈: 맨 아래에 작은 "자세히보기" 단추가 있고, 웹 서비스 주소를 가리킨다', (tester) async {
+  testWidgets('홈: 맨 아래에 작은 "웹에서 자세히 보기" 단추가 있고, 웹 서비스 주소를 가리킨다', (tester) async {
     await pumpApp(tester, ContentApi());
     final scroll = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.byKey(const ValueKey('detail-link')), 600, scrollable: scroll);
-    expect(find.text('자세히보기'), findsOneWidget);
+    expect(find.text('웹에서 자세히 보기'), findsOneWidget);
     expect(Brand.detailUrl, 'https://jeju-hanbakwi-git-my-jeju-imhyunbin.vercel.app/');
   });
 
