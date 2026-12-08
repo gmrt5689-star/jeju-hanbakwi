@@ -30,16 +30,30 @@ class RouteScreen extends StatefulWidget {
 class _RouteScreenState extends State<RouteScreen> {
   RouteController? _controller;
   HomeContentController? _intro; // 권역 소개 글(홈 자료). 못 받으면 소개만 빠집니다.
+  final _scroll = ScrollController();
+  int _seenCompletions = 0;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _controller ??= RouteController(api: AppScope.of(context).api, stampStore: DeviceStampStore())..load();
+    if (_controller == null) {
+      _controller = RouteController(api: AppScope.of(context).api, stampStore: DeviceStampStore())..load();
+      _controller!.addListener(_scrollUpOnComplete);
+    }
     _intro ??= HomeContentController(api: AppScope.of(context).api)..load();
+  }
+
+  /// 도장판을 마지막 칸까지 채우면 맨 위 지도로 올라가, 지도 위 축하 표시가 바로 보이게 합니다.
+  void _scrollUpOnComplete() {
+    final n = _controller!.completions;
+    if (n == _seenCompletions) return;
+    _seenCompletions = n;
+    if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 500), curve: Curves.easeOut);
   }
 
   @override
   void dispose() {
+    _scroll.dispose();
     _controller?.dispose();
     _intro?.dispose();
     super.dispose();
@@ -64,6 +78,7 @@ class _RouteScreenState extends State<RouteScreen> {
           final content = c.content!;
           return CenteredBody(
             child: ListView(
+              controller: _scroll,
               padding: const EdgeInsets.all(16),
               children: [
                 Text(content.text('intro'), style: const TextStyle(color: AppColors.muted)),

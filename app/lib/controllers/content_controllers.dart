@@ -122,6 +122,8 @@ class RouteController extends ChangeNotifier with SafeNotifier {
   Timer? _freshTimer;
   // 도장판을 다 채우면 지도 위에 축하 표시를 계속 띄웁니다. 카드의 단추로 끄고 켤 수 있습니다.
   bool congratsOn = true;
+  // 도장판을 새로 다 채운 횟수. 화면이 이 숫자가 바뀐 걸 보고 지도(맨 위)로 올라가 축하 표시를 보여 줍니다.
+  int completions = 0;
 
   void toggleCongrats() {
     congratsOn = !congratsOn;
@@ -148,7 +150,10 @@ class RouteController extends ChangeNotifier with SafeNotifier {
           _flash(id);
           final total = stampCellsOf(k).length;
           // 다 채운 순간에는 켜서 보여 줍니다(전에 껐더라도 새로 완주하면 다시 축하)
-          if (total > 0 && (stamps[k]?.length ?? 0) == total) congratsOn = true;
+          if (total > 0 && (stamps[k]?.length ?? 0) == total) {
+            congratsOn = true;
+            completions++;
+          }
         }
       }
       notifyListeners();

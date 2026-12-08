@@ -5,7 +5,7 @@
 // 지도는 라이브러리 없이 SVG 로 그립니다. 권역 색은 권역 중심에서 둥글게 번지게 칠하고,
 // 일주도로·5·16도로·평화로 같은 큰길을 흔한 도로 지도처럼(테두리 있는 흰·연주황 선) 대강 그립니다.
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Clock, Plane, PlaneLanding, QrCode, RotateCcw, Sparkles } from "lucide-react";
 import { useRoutePlanner } from "@/hooks/useRoutePlanner";
 import { ThemePicker } from "@/components/route/ThemePicker";
@@ -108,6 +108,7 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
   const [fresh, setFresh] = useState<string | null>(null);
   // 도장판이 다 차면 지도 위에 축하 글씨를 계속 띄워 둡니다(오른쪽 카드의 단추로 끄고 켤 수 있음).
   const [showCongrats, setShowCongrats] = useState(true);
+  const mapRef = useRef<SVGSVGElement>(null);
   const hold = useHoldPress((id) => {
     if (!stampTrail) return;
     const was = stampBook.stamps[stampTrail].includes(id);
@@ -116,7 +117,11 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
       setFresh(id);
       setTimeout(() => setFresh((f) => (f === id ? null : f)), 1200);
       // 다 채운 순간에는 켜서 보여 줍니다(전에 껐더라도 새로 완주하면 다시 축하)
-      if (stampBook.stamps[stampTrail].length + 1 === stampBook.cellsOf(stampTrail).length) setShowCongrats(true);
+      if (stampBook.stamps[stampTrail].length + 1 === stampBook.cellsOf(stampTrail).length) {
+        setShowCongrats(true);
+        // 마지막 칸은 아래 도장판에서 누르므로, 지도가 화면 밖이면 지도로 올라가 축하 표시를 보여 줍니다.
+        mapRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     }
   });
   const orderOf = (id: string) => route.findIndex((s) => s.id === id);
@@ -157,7 +162,7 @@ export function RouteMap({ mapOnly = false, onRegionPick }: { mapOnly?: boolean;
     <div className={mapOnly ? "grid gap-4" : "grid gap-4 lg:grid-cols-[1fr_300px]"}>
       <div className="relative self-start overflow-hidden rounded-card bg-[var(--section-regions)] ring-1 ring-line">
         <p className="pointer-events-none absolute left-3 top-2 z-10 text-lg font-black text-ink">{C.mapTitle}</p>
-        <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="block w-full touch-manipulation select-none" role="group" aria-label={C.mapLabel}>
+        <svg ref={mapRef} viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="block w-full touch-manipulation select-none" role="group" aria-label={C.mapLabel}>
           <defs>
             <clipPath id="island">
               <path d={coastPath} />

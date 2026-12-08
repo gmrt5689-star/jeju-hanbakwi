@@ -479,6 +479,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1300));
     expect(c.stampProgressOf('bike').count, ids.length);
     expect(c.congratsOn, isTrue); // 새로 완주하면 다시 켜짐
+    expect(c.completions, 1); // 화면이 지도로 올라가는 신호
     c.toggleCongrats();
     expect(c.congratsOn, isFalse);
     c.endHold();
