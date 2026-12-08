@@ -20,6 +20,12 @@
 - 웹 서비스: https://jeju-hanbakwi-git-my-jeju-imhyunbin.vercel.app/
 - 소개 영상(약 3분 21초): [`portfolio/Jeju_Again_and_Again_소개영상.mp4`](portfolio/Jeju_Again_and_Again_소개영상.mp4) · 발표 자료: [`portfolio/Jeju_Again_and_Again_발표.pptx`](portfolio/Jeju_Again_and_Again_발표.pptx)
 
+<p align="center">
+  <img src="portfolio/screens/01_home.png" width="280" alt="앱 홈 화면">
+  <img src="portfolio/screens/02_route.png" width="280" alt="동선 짜기 화면">
+</p>
+<p align="center">앱 홈 화면(왼쪽) · 동선 짜기(오른쪽)</p>
+
 ## 왜 만들었나
 
 - 제주는 세계적으로도 관광 자원이 다양하고 우수한 곳이지만, **잘 알려지지 않았거나 말이 통하지 않을까 하는 걱정** 때문에 찾지 못하는 손님이 많습니다.
