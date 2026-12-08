@@ -80,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: TextButton(
                       key: const ValueKey('detail-link'),
                       onPressed: () => launchUrl(Uri.parse(Brand.detailUrl), mode: LaunchMode.externalApplication),
-                      child: const Text(Brand.detailOpen, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      child: const Text(Brand.detailOpen, style: TextStyle(fontSize: 12, color: AppColors.muted, decoration: TextDecoration.underline)),
                     ),
                   ),
                 ],
